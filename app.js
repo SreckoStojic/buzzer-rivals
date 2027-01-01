@@ -152,7 +152,8 @@ function picker(pool, cb, showClub = true, source = P) {
   available = pool;
   choose = cb;
   $("#pick").innerHTML =
-    '<input id="q" autocomplete="off" placeholder="Pretraži igrače…" oninput="filterNames()"><div id="opts"></div>';
+    '<div class="searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="Pretraži igrače" autocomplete="off" placeholder="Pretraži igrače…" oninput="filterNames()"></div><div id="opts"></div>';
+  mobilePicker();
   window.filterNames = () => {
     $("#opts").innerHTML =
       available
@@ -160,7 +161,13 @@ function picker(pool, cb, showClub = true, source = P) {
         .slice(0, source === P ? 500 : 100)
         .map(
           (p) =>
-            `<button class="row" onclick="choose(${source.indexOf(p)})">${p[0]}<span class="muted">${showClub ? p[1].map((c) => clubs[c]).join(" / ") : ""}</span></button>`,
+            `<button class="row" onclick="choose(${source.indexOf(p)})"><span class="person"><i>${p[0]
+              .split(" ")
+              .slice(0, 2)
+              .map((n) => n[0])
+              .join(
+                "",
+              )}</i>${p[0]}</span><span class="muted">${showClub ? p[1].map((c) => clubs[c]).join(" / ") : ""}</span></button>`,
         )
         .join("") || "Nema rezultata";
   };
@@ -250,6 +257,18 @@ async function remote(a) {
     if (token === epoch) busy = false;
   }
 }
+function updateClock(t) {
+  const el = $("#clock");
+  if (!el) return;
+  el.textContent = String(Math.max(0, t)).padStart(2, "0");
+  el.classList.toggle("urgent", t <= 5);
+  if ($(".expanded .seconds"))
+    $(".expanded .seconds").textContent = el.textContent;
+  el.style.setProperty(
+    "--time",
+    Math.min(1, Math.max(0, t / 24)) * 360 + "deg",
+  );
+}
 function tick() {
   if (room && Date.now() > poll) {
     poll = Date.now() + 950;
@@ -257,7 +276,7 @@ function tick() {
   }
   if (g?.phase !== "live") return;
   let t = Math.max(0, Math.ceil((g.until - Date.now() - offset) / 1000));
-  if ($("#clock")) $("#clock").textContent = t;
+  if ($("#clock")) updateClock(t);
   if (!room && !t) move("skip");
 }
 function move(type, index) {
@@ -266,7 +285,17 @@ function move(type, index) {
   if (act(g, g.who, a, P)) render();
 }
 function render(voted) {
-  scrollTo(0, 0);
+  const restore =
+    document.querySelector("#clock") &&
+    document.querySelector("#q") &&
+    g?.phase === "live"
+      ? {
+          value: document.querySelector("#q").value,
+          category: document.querySelector("#category")?.value,
+          scroll: document.querySelector("#opts").scrollTop,
+        }
+      : null;
+  if (!restore) scrollTo(0, 0);
   if (!g)
     return page(
       `<small>Privatna soba</small><h2>Čekamo rivala</h2><p>Pošalji prijatelju ovaj kod za ulazak.</p><strong>${room.code}</strong><button onclick="navigator.clipboard.writeText(room.code).then(()=>this.textContent='Kopirano')">Kopiraj kod</button>`,
@@ -274,7 +303,7 @@ function render(voted) {
   let mine = !room || room.id === g.who,
     done = g.phase === "done",
     live = g.phase === "live";
-  let board = `<div class="row"><small>Euro ${g.total} &nbsp; / &nbsp; Runda ${g.round} od 12</small>${live ? '<span id="clock">24</span>' : ""}</div><div class="${g.names.length === 2 ? "grid" : ""}">${g.names.map((n, i) => `<div class="score ${!done && g.who === i ? "active" : ""}">${n}${room?.id === i ? " (ti)" : ""}<strong>${g.score[i]}</strong></div>`).join("")}</div>`;
+  let board = `<div class="row game-head"><small>Euro ${g.total} &nbsp; / &nbsp; Runda ${g.round} od 12</small>${live ? '<span id="clock">24</span>' : ""}</div><div class="${g.names.length === 2 ? "grid" : ""}">${g.names.map((n, i) => `<div class="score ${!done && g.who === i ? "active" : ""}"><div class="score-name">${n}${room?.id === i ? " (ti)" : ""}</div><strong>${g.score[i]}</strong><div class="progress"><div style="width:${(100 * g.score[i]) / g.total}%"></div></div></div>`).join("")}</div>`;
   let history = g.log.map(
     (l) =>
       `<div class="history row"><span>${l.round}. ${g.names[l.id]} · ${l.name} ${l.k ? " / " + stats[l.k] : ""}</span><b>${l.bust ? "BUST " + l.v : "−" + l.v}</b></div>`,
@@ -295,9 +324,9 @@ function render(voted) {
     content = `<h2>${title}</h2><div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : "Revanš"}</button>${shareBtn}</div>`;
   } else if (!mine) content = "<p>Na potezu je " + g.names[g.who] + ".</p>";
   else if (!live)
-    content = `<h2>${g.names[g.who]}, na potezu si</h2>${history[0] || ""}<br><button class="go" onclick="move('ready')">Pokreni 24 s →</button>`;
+    content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni 24 s →</button>`;
   else
-    content = `<p>${season}</p><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label><div id="pick"></div><div class="actions"><button onclick="move('skip')">Preskoči</button>${g.bonus[g.who] ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
+    content = `<div class="category"><div class="muted">${season}</div><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label></div><div id="pick"></div><div class="actions"><button onclick="move('skip')">Preskoči</button>${g.bonus[g.who] ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
   page(
     board +
       content +
@@ -310,6 +339,12 @@ function render(voted) {
       ),
       (i) => move("pick", i),
     );
+  if (restore && $("#q")) {
+    $("#q").value = restore.value;
+    filterNames();
+    $("#opts").scrollTop = restore.scroll;
+    if (restore.category) $("#category").value = restore.category;
+  }
   tick();
 }
 const clubs = {
@@ -383,7 +418,12 @@ function guess(used = [], pts = 0, last = "") {
   ];
   function show() {
     page(
-      `<small>Pogodi igrača · ${used.length + 1}/5 · ${pts} PTS</small><p>${season}</p>${!used.length && !i ? '<select aria-label="Sezona" onchange="era=+this.value;guess()"><option value="0">Sve sezone</option>' + seasonOptions(years) + "</select>" : ""}${last ? '<div class="notice">' + last + "</div>" : ""}<h2>${clues[0]}</h2><p>${clues.slice(1, i + 1).join(" / ")}</p><div class="row"><button onclick="choose(-1)">${i < 4 ? "Novi trag" : "Predaj se"}</button><b>${100 - i * 20} pts</b></div><div id="pick"></div>`,
+      `<small>Pogodi igrača · ${used.length + 1}/5 · ${pts} PTS</small><p>${season}</p>${!used.length && !i ? '<select aria-label="Sezona" onchange="era=+this.value;guess()"><option value="0">Sve sezone</option>' + seasonOptions(years) + "</select>" : ""}${last ? '<div class="notice">' + last + "</div>" : ""}<div class="cluebox"><div class="row"><small>Klubovi</small><div class="markers" aria-label="Trag ${i + 1} od 5">${clues.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div></div><h2>${clues[0]}</h2>${clues
+        .slice(1, i + 1)
+        .map((h) => `<div class="clueline">${h}</div>`)
+        .join(
+          "",
+        )}</div><div class="row"><button onclick="choose(-1)">${i < 4 ? "Novi trag" : "Predaj se"}</button><b>${100 - i * 20} pts</b></div><div id="pick"></div>`,
     );
     if ($("section select")) $("section select").value = era;
     picker(
@@ -455,7 +495,7 @@ function grid() {
     msg = "";
   function draw() {
     page(
-      `<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${clubs[rows[Math.floor(i / 3)]]}<br>${cols[order[i % 3]]}<br><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? shareBtn : ""}`,
+      `<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button class="${c ? "filled" : ""}" ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${clubs[rows[Math.floor(i / 3)]]}<span>${cols[order[i % 3]]}</span><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? shareBtn : ""}`,
     );
   }
   window.chooseCell = (i) => {
@@ -564,7 +604,7 @@ function basket(quick = false) {
         let end = Date.now() + 24000;
         loop = setInterval(() => {
           let t = Math.ceil((end - Date.now()) / 1000);
-          $("#clock").textContent = t;
+          updateClock(t);
           if (t <= 0) choose(-1);
         }, 100);
         choose = (i) => {
@@ -666,7 +706,9 @@ function lineup(missing) {
     (y) => league.starts.filter((l) => l[4] == y).length >= 5,
   );
   const season = "Evroliga · " + league.starts.length + " proverenih petorki";
-  let chosenYear = 0;
+  let chosenYear = 0,
+    target = -1,
+    missed = new Set();
 
   let team = "",
     current,
@@ -680,7 +722,7 @@ function lineup(missing) {
     played = [],
     title = missing ? "Ko nedostaje?" : "Početna petorka";
   page(
-    `<small>${season}</small><h2>${title}</h2><p>${missing ? "Pogodi petog startera na pet utakmica. Za svaku imaš tri pokušaja." : "Pogodi svih pet startera na jednoj utakmici. Imaš tri dozvoljena promašaja."} Svaki dres vredi 100 poena. Trag skida 20 poena sa tog dresa.</p><label>Sezona<select id="year"><option value="0">Sve dostupne</option>${seasonOptions(playable)}</select></label><label>Izaberi klub<select id="team"></select></label><button id="begin" class="go">Igraj →</button>`,
+    `<small>${season}</small><h2>${title}</h2><p>${missing ? "Pogodi petog startera na pet utakmica. Za svaku imaš tri pokušaja." : "Pogodi svih pet startera na jednoj utakmici. Imaš tri dozvoljena promašaja."} Svaki dres vredi 100 poena. Klikni na dres za besplatan trag. Svaki dodatni trag smanjuje vrednost tog dresa za 20 poena.</p><label>Sezona<select id="year"><option value="0">Sve dostupne</option>${seasonOptions(playable)}</select></label><label>Izaberi klub<select id="team"></select></label><button id="begin" class="go">Igraj →</button>`,
   );
   $("#year").onchange = () => {
     chosenYear = +$("#year").value;
@@ -710,6 +752,9 @@ function lineup(missing) {
       ),
     );
     played.push(current);
+    target = -1;
+    missed.clear();
+    scrollTo(0, 0);
     round++;
     solved = Array(5).fill(missing);
     if (missing) solved[Math.floor(Math.random() * 5)] = false;
@@ -722,38 +767,72 @@ function lineup(missing) {
   function draw() {
     let [r, c, opp, five] = current,
       done = over && (!missing || round === 5);
-    let target = solved.indexOf(false);
+
     if (done) save(title, points, points + "/500");
-    let court = `<div class="court"><svg viewBox="0 0 500 300" preserveAspectRatio="none"><path d="M27 0v72a223 190 0 0 0 446 0V0M170 0v116h160V0M250 0v26m-34 0h68"/><circle cx="250" cy="116" r="42"/><circle cx="250" cy="38" r="11"/></svg>${five.map(([i], j) => `<div class="jersey ${j === target && clues[j] && !over ? "hinted" : ""} ${solved[j] ? "hit" : over ? "miss" : ""}"><span>${solved[j] || over ? "#" + five[j][1] : "?"}</span>${solved[j] || over ? P[i][0] : posName[archive.bio[i][0]] || "Igrač"}</div>`).join("")}</div>`;
-    let hints = "";
-    if (!over) {
-      let [i, d, pts] = five[target],
-        bio = archive.bio[i];
-      hints = [
-        "Dres " + (target + 1) + " po redosledu visine",
-        bio[1] ? "Visina · " + bio[1] + " cm" : "Država · " + bio[2],
-        "Dres · " + d,
-        "Poeni na meču · " + pts,
-        "Inicijali · " +
-          P[i][0]
-            .split(" ")
-            .map((s) => s[0])
-            .join(". "),
-      ]
-        .slice(1, 1 + clues[target])
-        .join(" / ");
-      if (hints) hints = (posName[bio[0]] || "Igrač") + " · " + hints;
+    const position = (j) => posName[archive.bio[five[j][0]][0]] || "Igrač";
+    const court = `<div class="court"><svg class="lines" viewBox="0 0 500 360" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0v94a225 196 0 0 0 450 0V0M170 0v132h160V0M250 0v25m-34 0h68M194 360a56 56 0 0 1 112 0"/><circle cx="250" cy="132" r="49"/><circle cx="250" cy="39" r="11"/><path d="M214 39a36 36 0 0 0 72 0"/></svg>${five
+      .map(([i, d], j) => {
+        const revealed = solved[j] || over;
+        return `<button data-slot="${j}" class="jersey ${solved[j] ? "hit" : over ? "miss" : ""}" aria-pressed="false" aria-label="${revealed ? P[i][0] : position(j) + " " + (j + 1) + ", prikaži trag"}">
+      <svg viewBox="0 0 72 80" aria-hidden="true"><path fill="currentColor" d="M23 3Q36 19 49 3L60 7Q58 28 69 34L67 76Q36 81 5 76L3 34Q14 28 12 7Z"/>
+      <path d="M19 5Q36 27 53 5M16 7Q18 27 4 38M56 7Q54 27 68 38M5 70Q36 74 67 70" stroke="var(--trim)" stroke-width="3" fill="none"/>
+      <path fill="#0001" d="M6 74L64 35L67 76Q36 80 6 74Z"/>
+      <text x="36" y="58" text-anchor="middle">${revealed ? d : "?"}</text></svg>
+      <span>${revealed ? P[i][0] : position(j)}</span></button>`;
+      })
+      .join("")}</div>`;
+    page(`<div class="match-top"><div><small>${title} ${missing ? " · " + round + "/5" : ""}</small><h2>${clubs[c]} <em>vs</em> ${clubs[opp]}</h2><div class="muted">Evroliga ${yearName(current[4])} · ${r}. kolo</div></div><div class="tally">${points}<span> / 500</span></div></div>
+      <div class="formation"><div>${court}<div class="row statusline"><span>${missing ? "Pogodi petog startera" : solved.filter(Boolean).length + " od 5 pogođenih"}</span><span class="lives" aria-label="Preostalo grešaka: ${tries}">${[1, 2, 3].map((n) => '<i class="' + (n <= tries ? "left" : "") + '">♥</i>').join("")}</span></div></div>
+      <div class="roster"><div class="row"><h3>${clubs[c]}</h3>${over ? "" : '<button id="give">Otkrij rešenje</button>'}</div>
+      <div id="guide" aria-live="polite"></div>
+      ${message ? '<div class="feedback ' + (message.includes("nije starter") ? "danger" : "good") + '" role="status">' + message + "</div>" : ""}
+      ${over ? `<div class="actions"><button id="next" class="go">${done ? "Nova igra" : "Sledeća →"}</button>${done ? shareBtn : ""}</div>` : '<div id="pick"></div>'}</div></div>`);
+    const buttons = [...document.querySelectorAll(".jersey")];
+    function guide() {
+      buttons.forEach((b, j) =>
+        b.setAttribute("aria-pressed", String(j === target)),
+      );
+      const el = $("#guide");
+      if (target < 0) {
+        el.innerHTML = over
+          ? "Klikni na dres za učinak igrača."
+          : "Klikni na dres za prvi besplatan trag.";
+        return;
+      }
+      let [idx, num, pts] = five[target],
+        bio = archive.bio[idx],
+        known = solved[target] || over;
+      let hints = [
+        bio[1] ? bio[1] + " cm" : bio[2] || position(target),
+        "Dres " + num,
+        pts + " poena",
+        P[idx][0]
+          .split(" ")
+          .map((s) => s[0])
+          .join(". ") + ".",
+      ];
+      el.innerHTML = `<div class="row"><b>${known ? P[idx][0] : position(target) + " · " + (100 - 20 * clues[target]) + " bodova"}</b>${!known && clues[target] < 3 ? '<button id="hint">Trag −20</button>' : ""}</div><div class="chips">${hints
+        .slice(0, known ? 3 : 1 + clues[target])
+        .map((h) => "<span>" + h + "</span>")
+        .join("")}</div>`;
+      if ($("#hint"))
+        $("#hint").onclick = () => {
+          clues[target]++;
+          guide();
+        };
     }
-    page(`<small>${title} · ${missing ? round + "/5 · " : ""}${points} PTS</small><h2>${clubs[c]} – ${clubs[opp]}</h2><div class="muted">Evroliga ${yearName(current[4])} · ${r}. kolo · Pogodi startere kluba ${clubs[c]}</div>${court}<div class="row"><b>${message || "Preostalo grešaka · " + tries}</b>${!over ? '<button id="hint" ' + (clues[target] >= 4 ? "disabled" : "") + ">Trag −20</button>" : ""}</div>
- ${over ? `<p>${five.map(([i, d]) => "#" + d + " " + P[i][0]).join(" · ")}</p><div class="actions"><button id="next" class="go">${done ? "Nova igra" : "Sledeća →"}</button>${done ? shareBtn : ""}</div>` : `<p>${hints}</p><div id="pick"></div><button id="give">Otkrij rešenje</button>`}`);
+    buttons.forEach(
+      (btn, j) =>
+        (btn.onclick = () => {
+          target = j;
+          guide();
+        }),
+    );
+    guide();
     if (over) {
       $("#next").onclick = () => (done ? lineup(missing) : next());
       return;
     }
-    $("#hint").onclick = () => {
-      clues[target]++;
-      draw();
-    };
     $("#give").onclick = () => {
       over = true;
       message = "Rešenje";
@@ -766,6 +845,7 @@ function lineup(missing) {
             ([idx, t]) => t === c && P[idx] === p,
           ) ||
             five.some(([idx]) => P[idx] === p)) &&
+          !missed.has(p) &&
           !five.some(([i], j) => P[i] === p && solved[j]),
       ).sort((a, b) => a[0].localeCompare(b[0])),
       (id) => {
@@ -773,7 +853,8 @@ function lineup(missing) {
         if (j >= 0) {
           solved[j] = true;
           points += 100 - 20 * clues[j];
-          message = "Pogodak! " + P[id][0];
+          message = "Pogodak! " + P[id][0] + " +" + (100 - 20 * clues[j]);
+          if (target === j) target = -1;
         } else {
           tries--;
           message = "Nije starter · preostalo pokušaja: " + tries;
@@ -1063,4 +1144,63 @@ function scoreQuiz() {
       $("#next").onclick = n < 5 ? next : scoreQuiz;
     };
   }
+}
+function fitSearch() {
+  const panel = $("#pick.expanded");
+  if (!panel) return;
+  if (
+    !matchMedia("(max-width: 850px), (max-height:500px) and (pointer:coarse)")
+      .matches
+  ) {
+    panel.classList.remove("expanded");
+    return;
+  }
+  const viewport = window.visualViewport;
+  panel.style.setProperty(
+    "--visible-height",
+    (viewport?.height || innerHeight) + "px",
+  );
+  panel.style.setProperty("--visible-top", (viewport?.offsetTop || 0) + "px");
+}
+window.visualViewport?.addEventListener("resize", fitSearch);
+window.visualViewport?.addEventListener("scroll", fitSearch);
+window.addEventListener("resize", fitSearch);
+function mobilePicker() {
+  const panel = $("#pick"),
+    input = $("#q");
+  panel.classList.remove("expanded");
+  const bar = document.createElement("div");
+  bar.className = "search-context";
+  bar.innerHTML =
+    '<div></div><span class="seconds"></span><button type="button" aria-label="Zatvori pretragu">×</button>';
+  panel.prepend(bar);
+  const close = () => {
+    panel.classList.remove("expanded");
+    input.blur();
+  };
+  bar.querySelector("button").onclick = close;
+  panel.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    }
+  };
+  panel.onclick = (e) => {
+    if (e.target.closest("#opts button")) close();
+  };
+  input.onfocus = () => {
+    const cat = $("#category");
+    const txt = (sel) => $(sel)?.innerText.replaceAll("\n", " · ");
+    bar.firstChild.textContent = cat
+      ? txt(".score.active") + " · " + cat.selectedOptions[0].textContent
+      : txt(".matrix .active")?.replace(" · +", "") ||
+        txt("#guide .chips") ||
+        txt(".cluebox h2") ||
+        txt(".route") ||
+        txt("section h2") ||
+        "Pretraga";
+    bar.querySelector(".seconds").textContent = $("#clock")?.textContent || "";
+    panel.classList.add("expanded");
+    fitSearch();
+  };
 }

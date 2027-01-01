@@ -75,6 +75,7 @@ const { chromium } = require("playwright-core"),
     await q.click(".logo");
     await q.click(".extra button:nth-child(2)");
     await q.click("#begin");
+    await q.click(".jersey:not(.hit)");
     await q.click("#hint");
     await q.waitForTimeout(350);
     await q.screenshot({ path: "court.tmp", type: "jpeg", fullPage: true });
@@ -82,6 +83,7 @@ const { chromium } = require("playwright-core"),
       for (let m of [true, false]) {
         lineup(m);
         $("#begin").click();
+        $(".jersey:not(.hit)").click();
         $("#hint").click();
         if (document.querySelectorAll(".jersey").length !== 5)
           throw Error("formation");
