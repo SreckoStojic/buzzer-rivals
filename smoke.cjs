@@ -48,14 +48,27 @@ const { chromium } = require("playwright-core"),
       era = 0;
       home();
     });
+
+    if (process.env.URL)
+      throw Error("Run profile tests on local test database only");
+    for (const x of [p, q]) {
+      await x.click("#profileBtn");
+      await x.click("#toggle");
+      await x.fill(
+        "#username",
+        "test" + require("crypto").randomBytes(5).toString("hex"),
+      );
+      await x.fill("#password", require("crypto").randomUUID());
+      await x.click("#login button");
+      await x.waitForSelector(".hero");
+    }
     await p.click(".hero .actions button:last-child");
-    await p.fill("#one", "Marko");
     await p.click(".go");
     await p.waitForSelector("strong");
     let code = await p.innerText("strong");
-    await q.click(".join");
-    await q.fill("#one", "Nikola");
-    await q.fill("#code", code);
+    await q.goto(await p.inputValue("#invite"));
+    await q.waitForSelector("#code");
+    assert.equal(await q.inputValue("#code"),code);
     await q.click(".go");
     await Promise.all([p, q].map((x) => x.waitForSelector(".score")));
     let [a, c] = (await p.locator(".go").count()) ? [p, q] : [q, p];

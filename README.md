@@ -17,3 +17,8 @@ EuroLeague men's competition, starting 2000/01. Season labels use start year. Th
 Committed players.js and league.json allow offline builds. To refresh, use the official https://api-live.euroleague.net/v2/competitions/E/seasons/E2023/people?limit=2000 and /games?limit=2000 endpoints for 2000 through 2026. Save as seasonYEAR.tmp and gamesYEAR.tmp. Save game stats from /games/NUMBER/stats under box-YEAR-NUMBER.tmp. Respect Retry-After. For E2023 regular season use https://live.euroleague.net/api/Boxscore?gamecode=1&seasoncode=E2023 changing gamecode from 1 to 306 and saving NUMBER.tmp. Then run node data.cjs. Raw responses are ignored. Regeneration requires the complete roster and schedule files. Check coverage before committing. No automatic release of local downloads.
 
 Original independent quiz. Barlow font licenses included. Verify data redistribution rights before commercial use.
+
+## Incremental stats
+Run node download-stats.cjs and node sync-stats.cjs --watch on the signing computer. The downloader skips saved games and backs off on rate limits. The watcher signs batches for the production API, which ignores existing game keys. No local Turso credentials are required. Keep the private DPAPI file out of source control. Restart both processes after a reboot. Only completed regular-season club records with starters are eligible for season lineups.
+
+Production needs GOOGLE_CLIENT_ID for Google sign-in. Configure the production origin in Google Cloud. Online rooms require two different profiles. A join URL contains only the room code.

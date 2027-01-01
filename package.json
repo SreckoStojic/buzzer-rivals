@@ -24,10 +24,12 @@
   "devDependencies": {
     "@fontsource/barlow": "^6.0.3",
     "@fontsource/barlow-condensed": "^6.0.3",
+    "flag-icons": "^7.10.0",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
   },
   "dependencies": {
-    "@libsql/client": "^0.18.0"
+    "@libsql/client": "^0.18.0",
+    "google-auth-library": "^11.4.1"
   }
 }

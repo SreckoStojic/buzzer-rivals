@@ -1,3 +1,5 @@
+process.env.TURSO_DATABASE_URL = "file:dev.tmp";
+require("node:child_process").execFileSync(process.execPath, ["migrate.cjs"]);
 const http = require("http"),
   fs = require("fs"),
   crypto = require("crypto"),
@@ -5,6 +7,8 @@ const http = require("http"),
   { create, act } = require("./engine");
 const rooms = new Map(),
   types = {
+    svg: "image/svg+xml",
+    webmanifest: "application/manifest+json",
     html: "text/html",
     css: "text/css",
     js: "text/javascript",
@@ -14,6 +18,13 @@ const rooms = new Map(),
 const files = [
   "index.html",
   "app.js",
+  "profile.js","crests.js","sw.js",
+  "squads.js",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
+  "manifest.webmanifest",
+  "flags.js",
   "engine.js",
   "players.js",
   "style.css",
@@ -36,77 +47,36 @@ const server = http.createServer(async (req, res) => {
       .on("error", () => res.destroy())
       .pipe(res);
   }
-  if (
-    file !== "room" ||
-    req.method !== "POST" ||
-    req.headers["content-type"] !== "application/json"
-  )
-    return send({}, 404);
+
+  const routes = new Map([
+    ["room", "room"],
+    ["api/auth", "auth"],
+    ["api/squads", "squads"],
+  ]);
+  if (!routes.has(file)) return send({}, 404);
   try {
-    let body = "";
-    for await (const part of req) {
-      body += part;
-      if (body.length > 1500) return send({}, 413);
+    let raw = "";
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 12000) return send({}, 413);
     }
-    let a = JSON.parse(body),
-      code = a.code,
-      r = rooms.get(code),
-      key = a.key,
-      name =
-        String(a.name || "")
-          .replace(/[^\p{L}0-9 _-]/gu, "")
-          .trim()
-          .slice(0, 16) || "Gost";
-    if (a.type === "new") {
-      if (rooms.size >= 500) return send({ error: "Server je pun." }, 429);
-      do {
-        code = crypto.randomBytes(3).toString("hex").toUpperCase();
-      } while (rooms.has(code));
-      key = crypto.randomUUID();
-      r = {
-        keys: [key],
-        name,
-        total: [301, 501, 1001].includes(a.total) ? a.total : 501,
-      };
-      rooms.set(code, r);
-    } else if (!r)
-      return send({ error: "Soba ne postoji ili je istekla." }, 404);
-    if (a.type === "join") {
-      if (r.game) return send({ error: "Soba je puna." }, 409);
-      key = crypto.randomUUID();
-      r.keys.push(key);
-      r.game = create([r.name, name], r.total);
-    }
-    let id = r.keys.indexOf(key);
-    if (id < 0) return send({}, 403);
-    r.last = Date.now();
-    if (r.game) {
-      if (r.game.phase === "live" && Date.now() >= r.game.until)
-        act(r.game, r.game.who, {}, P);
-      else if (a.type === "rematch" && r.game.phase === "done") {
-        r.votes ??= new Set();
-        r.votes.add(id);
-        if (r.votes.size === 2) {
-          r.game = create(r.game.names, r.total);
-          r.votes = null;
-        }
-      } else if (a.seq === r.game.log.length) act(r.game, id, a, P);
-    }
-    send({
-      code,
-      key,
-      id,
-      game: r.game,
-      now: Date.now(),
-      voted: r.votes?.has(id),
-    });
+    req.body = raw ? JSON.parse(raw) : {};
+    req.query = Object.fromEntries(
+      new URL(req.url, "http://localhost").searchParams,
+    );
+    res.status = (n) => {
+      res.statusCode = n;
+      return res;
+    };
+    res.json = (data) => {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(data));
+    };
+    await require("./api/" + routes.get(file) + ".js")(req, res);
   } catch {
-    send({ error: "Neispravan zahtev." }, 400);
+    send({}, 400);
   }
 });
-setInterval(() => {
-  for (let [c, r] of rooms) if (Date.now() - r.last > 3600000) rooms.delete(c);
-}, 60000).unref();
 server.listen(process.env.PORT || 43241, process.env.HOST || "127.0.0.1");
 server.once("listening", () =>
   console.log(

@@ -17,11 +17,9 @@ module.exports = async (req, res) => {
     const a = req.body;
     if (!a || JSON.stringify(a).length > 1500)
       return fail(400, "Neispravan zahtev");
-    const name =
-      String(a.name || "")
-        .replace(/[^\p{L}0-9 _-]/gu, "")
-        .trim()
-        .slice(0, 16) || "Gost";
+    const profile = await require("../session.cjs").user(req, db);
+    if (!profile) return fail(401, "Prijavi se za online duel.");
+    const name = profile.username;
     let { key, code } = a;
     const now = Date.now(),
       expiry = now + 3600000;
@@ -32,6 +30,7 @@ module.exports = async (req, res) => {
       r = {
         name,
         keys: [key],
+        users: [profile.id],
         votes: [],
         total: [301, 501, 1001].includes(a.total) ? a.total : 501,
       };
@@ -58,12 +57,16 @@ module.exports = async (req, res) => {
       if (a.type === "join") {
         if (r.game) return fail(409, "Soba je puna");
         key = crypto.randomUUID();
+        if (!r.users || r.users.includes(profile.id))
+          return fail(409, "Potreban je drugi profil.");
+        r.users.push(profile.id);
         r.keys.push(key);
         r.game = create([r.name, name], r.total);
       }
     }
     let id = r.keys.indexOf(key);
-    if (id < 0) return fail(403, "Nevažeća sesija");
+    if (id < 0 || r.users?.[id] !== profile.id)
+      return fail(403, "Nevažeća sesija");
     if (r.game) {
       if (r.game.phase === "live" && Date.now() >= r.game.until)
         act(r.game, r.game.who, {}, P);
@@ -84,16 +87,14 @@ module.exports = async (req, res) => {
       if (!update.rowsAffected)
         return fail(409, "Potez se promenio, pokušaj ponovo.");
     }
-    res
-      .status(200)
-      .json({
-        id,
-        key,
-        code,
-        game: r.game,
-        voted: r.votes.includes(id),
-        now: Date.now(),
-      });
+    res.status(200).json({
+      id,
+      key,
+      code,
+      game: r.game,
+      voted: r.votes.includes(id),
+      now: Date.now(),
+    });
   } catch (e) {
     console.error("Room", e.code || e.name);
     return fail(500, "Greška pri povezivanju sa sobom");

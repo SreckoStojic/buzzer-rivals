@@ -1537,3 +1537,168 @@ input::placeholder {
     font-size: 14px;
   }
 }
+#profileBtn {
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 10px 15px;
+  color: #ffb28c;
+  background: #35251f;
+  border-color: #794129;
+}
+.authbox {
+  max-width: 390px;
+  margin: auto;
+}
+.authbox button {
+  width: 100%;
+}
+.authbox #toggle {
+  margin-top: 10px;
+  background: transparent;
+}
+.authbox #google {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.authbox label {
+  display: block;
+  text-align: left;
+}
+section:has(.authbox) {
+  max-width: 490px;
+  text-align: center;
+}
+.authbox input {
+  height: 48px;
+}
+.benchTitle h3 {
+  font-size: 21px;
+}
+.benchTitle span {
+  color: var(--mute);
+}
+.bench {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.bench button {
+  padding: 9px 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+.bench b {
+  display: block;
+  font-size: 18px;
+}
+.bench .hit {
+  background: #19332f;
+  color: var(--mint);
+}
+.bench [aria-pressed="true"] {
+  border-color: var(--orange);
+}
+[data-slot] img {
+  position: absolute;
+  top: 4px;
+  left: 56%;
+  box-shadow: 0 2px 6px #0009;
+  border-radius: 3px;
+  outline: 1px solid #ffffff55;
+}
+.chips img {
+  vertical-align: middle;
+  margin-right: 7px;
+  border-radius: 3px;
+}
+.formation > .roster {
+  position: sticky;
+  top: 14px;
+  align-self: start;
+}
+@media (max-width: 850px) {
+  .formation > div:first-child {
+    display: contents;
+  }
+  .formation > .roster {
+    position: static;
+    grid-row: 3;
+  }
+  .formation .benchTitle {
+    grid-row: 4;
+  }
+  .bench {
+    grid-row: 5;
+  }
+  .formation .roster #opts {
+    max-height: 155px;
+  }
+  .formation #pick {
+    margin-top: 5px;
+  }
+  .bench button {
+    min-height: 58px;
+  }
+  .roster:has(#pick) #opts:has(button:nth-child(5)) {
+    max-height: 155px;
+  }
+}
+@media (max-width: 650px) {
+  #profileBtn {
+    padding: 8px;
+    font-size: 14px;
+    max-width: 24%;
+    min-height: 42px;
+  }
+  nav {
+    gap: 7px;
+  }
+  .join {
+    padding: 7px;
+  }
+  .logo {
+    font-size: 21px;
+  }
+  .logo svg {
+    width: 25px;
+  }
+}
+@media (max-width: 420px) {
+  .join {
+    font-size: 0;
+  }
+  .join:after {
+    content: "+ Soba";
+    font-size: 14px;
+  }
+  .logo {
+    font-size: 19px;
+  }
+  nav {
+    gap: 5px;
+  }
+  .logo svg {
+    width: 23px;
+  }
+}
+.timeline{display:grid;gap:14px;position:relative;padding:5px 0;margin-top:12px}
+.timeline:before{content:'';position:absolute;left:30px;top:25px;bottom:25px;width:2px;background:#596271}
+.transfer{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:15px;position:relative}
+.crest{display:grid;place-items:center;border-radius:16px;background:#f3f5fc;color:#192130;width:60px;height:60px;font:22px D;box-shadow:0 4px 12px #0003}
+.crest img{width:47px;height:47px;object-fit:contain}.crest img+span{display:none}
+.transfer b{color:#fff;font:24px/1.1 D;text-transform:uppercase;overflow-wrap:anywhere}
+.period,.pause{color:#c1c9d9;font-size:15px}.pause{margin-left:75px;font-size:14px}
+.arrival{font:14px B;background:#463329;color:#ffac7e;border-radius:8px;padding:6px 10px}
+.cluebox{background:#1e2530;border-color:#38404c}.clueline img{vertical-align:middle}
+@media(max-width:600px){.transfer{grid-template-columns:44px 1fr;gap:11px}.crest{width:44px;height:44px;border-radius:12px}.crest img{width:35px;height:35px}.transfer b{font-size:21px}.period{font-size:14px}.timeline:before{left:21px}.arrival{display:none}.pause{margin-left:55px}}
+.logo {font-family:Arial,sans-serif;font-weight:1000;font-size:21px;letter-spacing:-1.1px;font-style:normal;gap:0}
+.logo img{margin-right:8px}
+.logo span{margin-left:3px;color:#ff773d}
+#install:not([hidden]){display:block;margin:12px auto 0;padding:9px 16px;border-radius:24px;background:#242b36;color:white;font:600 14px system-ui}
+@media(max-width:600px){.logo{font-size:15px;letter-spacing:-.7px}.logo img{width:29px;height:29px;margin-right:4px}}
+@media(max-width:390px){.logo{font-size:13px}.logo img{width:25px;height:25px}}
+ .logo{transform:none}

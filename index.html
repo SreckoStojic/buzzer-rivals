@@ -6,6 +6,9 @@
     <meta name="theme-color" content="#0c0d10" />
     <title>Buzzer Rivals • Košarkaški kviz</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <header>
@@ -15,28 +18,41 @@
           onclick="home()"
           aria-label="Buzzer Rivals početna"
         >
-          <svg width="42" height="42" viewBox="0 0 44 44">
-            <circle cx="22" cy="22" r="20" fill="#ff681b" />
-            <path
-              d="M3 22H41M22 2V42M9 6Q29 22 9 38M35 6Q15 22 35 38"
-              transform="rotate(30 22 22)"
-              fill="none"
-              stroke="#101012"
-              stroke-width="2.7"
-            /></svg
-          >BUZZER<span>RIVALS</span></button
+          <img src="icon.svg" width="42" height="42" alt="">BUZZER<span>RIVALS</span></button
         ><button class="navlink" onclick="home()">Igre</button
         ><button class="navlink" onclick="records()">Moji rezultati</button
         ><button class="join" onclick="join()">＋ Uđi u sobu</button>
+        <button id="profileBtn" onclick="account()">Prijava</button>
       </nav>
     </header>
     <main></main>
-    <footer>
+    <footer><button hidden id="install">↓ Instaliraj aplikaciju</button>
       <span>BUZZER RIVALS &nbsp; / &nbsp; Nezavisni košarkaški kviz</span
       ><button onclick="records()">Moji rezultati ↗</button>
     </footer>
     <script src="players.js"></script>
     <script src="engine.js"></script>
-    <script src="app.js"></script>
-  </body>
+    <script src="flags.js"></script>
+    <script src="squads.js"></script>
+    <script src="profile.js"></script>
+    <script src="crests.js"></script><script src="app.js"></script>
+  <script>
+    const installBtn=document.querySelector('#install')
+    let promptInstall
+    window.addEventListener('beforeinstallprompt',event=>{
+      event.preventDefault()
+      promptInstall=event
+      installBtn.hidden=false
+      document.querySelector('main').before(installBtn)
+    })
+    installBtn.onclick=async()=>{
+      const event=promptInstall
+      if(!event)return
+      promptInstall=null
+      installBtn.hidden=true
+      await event.prompt()
+    }
+    window.addEventListener('appinstalled',()=>{installBtn.hidden=true;promptInstall=null})
+    if('serviceWorker' in navigator && location.protocol!=='file:')navigator.serviceWorker.register('/sw.js')
+    </script></body>
 </html>

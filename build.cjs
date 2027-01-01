@@ -14,6 +14,13 @@ for (let name of [
   "players.js",
   "engine.js",
   "app.js",
+  "profile.js","crests.js","sw.js",
+  "squads.js",
+  "icon.svg",
+  "icon-192.png",
+  "icon-512.png",
+  "manifest.webmanifest",
+  "flags.js",
   ...fs
     .readdirSync(".")
     .filter((x) => x.endsWith(".woff2") || x.endsWith("-LICENSE.txt")),

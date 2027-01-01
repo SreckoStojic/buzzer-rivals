@@ -4,12 +4,13 @@ const { execFileSync } = require("node:child_process");
 process.env.TURSO_DATABASE_URL = "file:dev.tmp";
 for (let i = 0; i < 2; i++)
   execFileSync(process.execPath, ["migrate.cjs"], { stdio: "inherit" });
-async function request(body, status = 200) {
+let cookie="",cookies={}
+async function request(body, status = 200,route=handler) {
   let data;
-  await handler(
-    { method: "POST", headers: { "content-type": "application/json" }, body },
+  if(body.game) delete body.game; await route(
+    { method: "POST", headers: {cookie:cookies[body.key]||cookie, "content-type": "application/json" }, body },
     {
-      setHeader() {},
+      setHeader(k,v){if(k.toLowerCase()==="set-cookie") cookie=String(v).split(";")[0]},
       status(n) {
         assert.equal(n, status);
         return this;
@@ -22,8 +23,16 @@ async function request(body, status = 200) {
   return data;
 }
 (async () => {
-  const a = await request({ type: "new", name: "A" }),
-    b = await request({ type: "join", code: a.code, name: "B" });
+  await request({type:"new"},401)
+  const auth=require("./api/auth.js"),register=()=>request({action:"register",username:"u"+Date.now(),password:require("crypto").randomUUID()},200,auth)
+  await register()
+  const a=await request({type:"new"})
+  cookies[a.key]=cookie
+  await request({type:"join",code:a.code},409)
+  cookie=""
+  await register()
+  const b=await request({type:"join",code:a.code})
+  cookies[b.key]=cookie
   await request({ type: "join", code: a.code, name: "C" }, 409);
   const [first, second] = b.game.who ? [b, a] : [a, b];
   let g = await request({ ...first, type: "ready", seq: 0 });

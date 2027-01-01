@@ -46,8 +46,6 @@ const { chromium } = require("playwright-core"),
       await snap("lineup");
       await p.evaluate(() => {
         setup("duel");
-        $("#one").value = "Marko";
-        $("#two").value = "Nikola";
         start();
         move("ready");
       });
