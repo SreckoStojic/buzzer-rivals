@@ -25,7 +25,7 @@ const files = [
   "icon-512.png",
   "manifest.webmanifest",
   "flags.js",
-  "engine.js",
+  "engine.js","modes.js","online.js",
   "players.js",
   "style.css",
   "hero.png",

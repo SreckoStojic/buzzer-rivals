@@ -177,6 +177,7 @@ function setup(mode) {
   if (mode === "online" && !me) return account(false, () => setup(mode));
   reset();
   again = mode;
+  if(mode==="online")return onlineMenu();
   page(`<small>${season}</small><h2>${mode === 1 ? "Solo trening" : mode === "online" ? "Privatna soba" : "Duel na istom uređaju"}</h2>
  <div class="notice">${displayName()}${mode === "duel" ? " · Gost" : ""}</div>
  <label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label>
@@ -210,12 +211,12 @@ async function connect(a) {
   }
 }
 let poll = 0;
-async function remote(a) {
+async function remote(a,retries=2) {
   if (busy) {
-    if (a.type !== "poll" && a.seq !== undefined) {
+    if (a.type !== "poll" && (a.seq !== undefined || a.match)) {
       let token = epoch;
       setTimeout(() => {
-        if (epoch === token && a.seq === g?.log.length) remote(a);
+        if (epoch === token && (a.match ? a.match===g?.match&&a.step===g.step : a.seq === g?.log.length)) remote(a);
       }, 120);
     }
     return;
@@ -232,13 +233,14 @@ async function remote(a) {
     let d = await res.json();
     if (token !== epoch) return;
     if (!res.ok) {
+      if(res.status===409&&a.match&&retries>0){busy=false;return await remote(a,retries-1)}
       if (res.status === 404 || res.status === 403) {
         sessionStorage.removeItem("brRoom");
         clearInterval(loop);
       }
       throw Error(d.error || "Neuspešan ulazak");
     }
-    room = { code: d.code, key: d.key, id: d.id };
+    room = { code: d.code, key: d.key, id: d.id, mode:d.mode||"euro" };
     offset = d.now - Date.now();
     g = d.game;
     let state = JSON.stringify([g, d.voted]);
@@ -271,6 +273,7 @@ function tick() {
     poll = Date.now() + 950;
     remote({ type: "poll" });
   }
+  if(g?.mode){if($("#clock"))updateClock(Math.ceil((g.until-Date.now()-offset)/1000));return}
   if (g?.phase !== "live") return;
   let t = Math.max(0, Math.ceil((g.until - Date.now() - offset) / 1000));
   if ($("#clock")) updateClock(t);
@@ -282,6 +285,7 @@ function move(type, index) {
   if (act(g, g.who, a, P)) render();
 }
 function render(voted) {
+  if(g?.mode)return renderOnline(voted);
   const restore =
     document.querySelector("#clock") &&
     document.querySelector("#q") &&
@@ -295,7 +299,7 @@ function render(voted) {
   if (!restore) scrollTo(0, 0);
   if (!g)
     return page(
-      `<small>Privatna soba · 1 na 1</small><h2>Čekamo rivala</h2><p>Podeli link sa prijateljem ili mu pošalji kod sobe.</p><strong>${room.code}</strong><input id="invite" readonly aria-label="Link za poziv" value="${location.origin}/?join=${room.code}" onclick="this.select()"><div class="actions"><button class="go" onclick="sendInvite(this,true)">Pozovi prijatelja ↗</button><button onclick="sendInvite(this,false)">Kopiraj link</button></div>`,
+      `<small>${duelModes[room.mode||"euro"][0]} · 1 na 1</small><h2>Čekamo rivala</h2><p>Podeli link sa prijateljem ili mu pošalji kod sobe.</p><strong>${room.code}</strong><input id="invite" readonly aria-label="Link za poziv" value="${location.origin}/?join=${room.code}" onclick="this.select()"><div class="actions"><button class="go" onclick="sendInvite(this,true)">Pozovi prijatelja ↗</button><button onclick="sendInvite(this,false)">Kopiraj link</button></div>`,
     );
   let mine = !room || room.id === g.who,
     done = g.phase === "done",

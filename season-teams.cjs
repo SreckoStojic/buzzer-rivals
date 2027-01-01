@@ -53,7 +53,9 @@ if (require.main === module) {
   );
   require("fs").writeFileSync(
     "squads.js",
-    "const offlineSquads=" + JSON.stringify(teams),
+    "const offlineSquads=" +
+      JSON.stringify(teams) +
+      ';\nif(typeof module!=="undefined")module.exports=offlineSquads\n',
   );
   console.log(teams.length, [...new Set(teams.map((t) => t[0]))]);
 }

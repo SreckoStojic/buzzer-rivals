@@ -12,7 +12,7 @@ for (let name of [
   "style.css",
   "hero.png",
   "players.js",
-  "engine.js",
+  "engine.js","modes.js","online.js",
   "app.js",
   "profile.js","crests.js","sw.js",
   "squads.js",

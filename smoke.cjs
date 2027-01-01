@@ -68,7 +68,7 @@ const { chromium } = require("playwright-core"),
     let code = await p.innerText("strong");
     await q.goto(await p.inputValue("#invite"));
     await q.waitForSelector("#code");
-    assert.equal(await q.inputValue("#code"),code);
+    assert.equal(await q.inputValue("#code"), code);
     await q.click(".go");
     await Promise.all([p, q].map((x) => x.waitForSelector(".score")));
     let [a, c] = (await p.locator(".go").count()) ? [p, q] : [q, p];
@@ -85,6 +85,27 @@ const { chromium } = require("playwright-core"),
       await p.locator("strong").allTextContents(),
       await q.locator("strong").allTextContents(),
     );
+
+    await p.click(".logo");
+    await p.click(".hero .actions button:last-child");
+    await p.click('[data-mode="winner"]');
+    await p.click(".modeInfo .go");
+    await p.waitForSelector("#invite");
+    await q.goto(await p.inputValue("#invite"));
+    await q.click(".go");
+    const both = (fn) => Promise.all([p, q].map(fn));
+    await both((x) => x.waitForSelector(".onlineBoard"));
+    await both((x) => x.click(".go"));
+    await both((x) => x.waitForSelector(".duelAnswers"));
+    assert.deepEqual(
+      await p.locator(".duelAnswers button").allTextContents(),
+      await q.locator(".duelAnswers button").allTextContents(),
+    );
+    await both((x) => x.click(".duelAnswers button:first-child"));
+    await both((x) => x.waitForSelector(".correct", { timeout: 6500 }));
+    await p.reload();
+    await p.waitForSelector(".onlineBoard");
+    console.log("Online quiz OK");
     await q.click(".logo");
     await q.click(".extra button:nth-child(2)");
     await q.click("#begin");

@@ -1735,3 +1735,15 @@ section:has(.authbox) {
 .authbox #toggle {color:var(--warm,#ff945c);font-weight:700;margin-left:3px}
 .authbox #toggle:hover {text-decoration:underline}
 @media(max-width:480px){section:has(.authbox){padding-block:19px}.authbox img{width:44px;height:44px}.authbox h2{font-size:26px}}
+.modeGrid,.duelAnswers,.onlineBoard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.modeGrid button,.duelAnswers button{padding:13px;text-align:left;overflow-wrap:anywhere}
+.modeGrid small{display:block;color:var(--mute);font:13px B;margin-top:4px;text-transform:none}
+.modeGrid [aria-pressed=true],.duelAnswers .picked{background:var(--peach,#38241b);border-color:var(--orange);box-shadow:inset 3px 0 var(--orange)}
+.modeInfo .go{width:100%;white-space:normal}
+.modeInfo [hidden]{display:none}
+.duelAnswers button:disabled{opacity:.87}
+.duelAnswers .correct{background:#a7f5d4;color:#0d2220;border-color:#32b890}
+.onlineBoard .score-name{overflow-wrap:anywhere}
+.onlineBoard .score{min-width:0}
+@media(min-width:730px){.modeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.modeGrid button{padding:10px;font-size:15px}.duelAnswers{grid-template-columns:1fr}.onlineBoard .score{padding:10px}.onlineBoard .score-name{font-size:14px}}

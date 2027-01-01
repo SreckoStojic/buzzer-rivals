@@ -1,6 +1,13 @@
 const crypto = require("crypto"),
   P = require("../players"),
   { create, act } = require("../engine");
+const online = require("../online.cjs"),
+  modes = require("../modes.js");
+function gameFor(r, names) {
+  return !r.mode || r.mode === "euro"
+    ? create(names, r.total)
+    : online.create(r.mode, names);
+}
 let db;
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -25,10 +32,16 @@ module.exports = async (req, res) => {
       expiry = now + 3600000;
     let r, row;
     if (a.type === "new") {
+      if (
+        a.mode !== undefined &&
+        (typeof a.mode !== "string" || !Object.hasOwn(modes, a.mode))
+      )
+        return fail(400, "Nepoznata igra");
       code = crypto.randomBytes(3).toString("hex").toUpperCase();
       key = crypto.randomUUID();
       r = {
         name,
+        mode: a.mode || "euro",
         keys: [key],
         users: [profile.id],
         votes: [],
@@ -61,22 +74,25 @@ module.exports = async (req, res) => {
           return fail(409, "Potreban je drugi profil.");
         r.users.push(profile.id);
         r.keys.push(key);
-        r.game = create([r.name, name], r.total);
+        r.game = gameFor(r, [r.name, name]);
       }
     }
     let id = r.keys.indexOf(key);
     if (id < 0 || r.users?.[id] !== profile.id)
       return fail(403, "Nevažeća sesija");
     if (r.game) {
-      if (r.game.phase === "live" && Date.now() >= r.game.until)
+      if (r.game.mode && r.game.phase !== "done")
+        online.act(r.game, id, a, now);
+      else if (r.game.phase === "live" && Date.now() >= r.game.until)
         act(r.game, r.game.who, {}, P);
       else if (a.type === "rematch" && r.game.phase === "done") {
         if (!r.votes.includes(id)) r.votes.push(id);
         if (r.votes.length === 2) {
-          r.game = create(r.game.names, r.total);
+          r.game = gameFor(r, r.game.names);
           r.votes = [];
         }
-      } else if (a.seq === r.game.log.length) act(r.game, id, a, P);
+      } else if (!r.game.mode && a.seq === r.game.log.length)
+        act(r.game, id, a, P);
     }
     let state = JSON.stringify(r);
     if (row && state !== row.state) {
@@ -91,7 +107,8 @@ module.exports = async (req, res) => {
       id,
       key,
       code,
-      game: r.game,
+      mode: r.mode || "euro",
+      game: r.game?.mode ? online.view(r.game, id) : r.game,
       voted: r.votes.includes(id),
       now: Date.now(),
     });
