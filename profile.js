@@ -61,7 +61,7 @@ async function account(register = false, after = null) {
     "</svg>";
   const title = register ? "Napravi profil" : "Prijavi se";
   page(`<div class="authbox">
-    <img src="icon.svg" alt="" width="56" height="56">
+    <img src="icon.svg?v=2" alt="" width="56" height="56">
     <h2>${title}</h2>
     <p>${after ? "Prijavi se da nastaviš duel." : "Jedan profil za sve igre i duele."}</p>
     <div id="google"></div>

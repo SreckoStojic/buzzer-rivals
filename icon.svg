@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#11151f"/><circle cx="64" cy="64" r="50" fill="#ff702e"/><g fill="none" stroke="#11151f" stroke-width="6" transform="rotate(-25 64 64)"><path d="M14 64h100M64 14v100M29 28q45 36 0 72M99 28q-45 36 0 72"/></g><path d="M73 19 34 73H57L51 111 95 54H71L80 19Z" stroke="#11151f" stroke-width="5" fill="#fff6da" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 434">
+  <defs>
+    <linearGradient id="orange" x2="1" y2="1">
+      <stop stop-color="#ff5000"/>
+      <stop offset=".55" stop-color="#ff7300"/>
+      <stop offset="1" stop-color="#ff5000"/>
+    </linearGradient>
+  </defs>
+  <rect width="434" height="434" rx="84" fill="#050506"/>
+  <g fill="url(#orange)" transform="translate(-550 -41)">
+    <path d="M603 234C621 145 692 88 771 90C822 91 865 115 894 153C840 178 794 209 776 238L818 150L682 278C698 277 716 279 731 290C686 282 649 297 613 316Q607 300 605 280C643 220 717 158 796 137C709 144 649 177 603 234Z"/>
+    <path d="M776 238C828 249 884 246 926 220Q930 231 930 248C901 309 814 366 738 384C812 377 886 336 927 292C902 374 840 426 758 426C719 426 684 413 657 393Q692 335 731 290Q748 286 769 285L730 357L832 251L772 250L776 238Z"/>
+  </g>
+</svg>
