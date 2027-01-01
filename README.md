@@ -1,23 +1,19 @@
 # Buzzer Rivals
 
-Basketball arcade in Serbian. Start with Node 22 and npm start, then open http://127.0.0.1:43241. No runtime packages needed. Opening index.html directly works for local games only.
+Node 22+, npm ci, npm start. Open http://127.0.0.1:43241. Offline play is also available through index.html. The local server uses in-memory rooms. The production /room endpoint uses a Vercel function and Turso, with optimistic version checks and one hour expiry from the last room change.
 
-## Games
+## Release workflow
 
-- Euro 301, 501 and 1001. Play on one screen, practice alone or create a two-browser room. 24 seconds per move plus one 15-second timeout. Overshooting loses the turn. Player lock covers both sides. Below 51, choose among available exact finishes. If all exact options are exhausted, use games played. After 12 rounds the lower score wins. Equal scores draw.
-- Basket 21 with steals and a first-to-21 win-by-two rule, plus a five-attack quick duel.
-- Higher or lower, guess the player, replayable daily grid (UTC).
-- Starting five and missing starter. Filter by club. The formation is illustrative. Jersey numbers and starter selections come from each box score.
-- Career path, missing club, two clubs, chronological order. Clues reduce points. Only players in the 2023/24 regular-season pool are eligible.
+Use development for local work. There is no Vercel preview for development. Run npm test, npm run smoke (installed Chrome), npm run test:db (local dev.tmp), npm run build. Merge tested changes into main to release. Vercel builds dist and serves api/room.js. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN only in production. Never commit credentials.
 
-## Data
+Production builds run npm run migrate first. Put ordered additive SQL files in migrations/. Statements are split at semicolons. Avoid triggers, embedded semicolons and transaction control. Each file runs in a transaction with its checksum. Never edit an applied migration. A failed migration stops deployment, previous completed migrations remain. Use backward compatible changes since the previous app can still serve requests during a build. Imports are idempotent upserts grouped by dataset, with per-group hashes. IDs and club codes come from the league. Imported data is not deleted automatically.
 
-Derived from EuroLeague public match box scores and season rosters. This is an independent prototype. Review data usage terms before public distribution. The game uses registration periods, not verified on-court appearances for the career timeline. A club can recur after a gap. Competition coverage is limited to EuroLeague.
+## Coverage
 
-To rebuild players.js, save the 306 regular-season box scores as 1.tmp through 306.tmp from https://live.euroleague.net/api/Boxscore?gamecode=1&seasoncode=E2023 changing gamecode. Save https://api-live.euroleague.net/v2/competitions/E/seasons/E2023/people?limit=2000 changing the start year for 2010 through 2023 as season2010.tmp through season2023.tmp. Run node data.cjs. Raw responses are excluded from git.
+EuroLeague men's competition, starting 2000/01. Season labels use start year. The career and player directory use official registration records, not appearance claims. Game scores use played fixtures. Box scores are a partial collection; only sides with five distinct identified starters can be played. The positions on the diagram are illustrative. 501, higher/lower, daily grid, quick duel and Basket 21 use complete 2023/24 regular-season totals. Historical coverage is separate. Daily grid resets at midnight UTC. Records are local.
 
-## Development
+## Rebuild
 
-Run npm ci and npm test. npm run smoke starts a temporary server on port 43761 and tests two Chrome clients (installed Chrome required). Set URL to test an existing instance instead. Fonts are bundled under their respective OFL licenses.
+Committed players.js and league.json allow offline builds. To refresh, use the official https://api-live.euroleague.net/v2/competitions/E/seasons/E2023/people?limit=2000 and /games?limit=2000 endpoints for 2000 through 2026. Save as seasonYEAR.tmp and gamesYEAR.tmp. Save game stats from /games/NUMBER/stats under box-YEAR-NUMBER.tmp. Respect Retry-After. For E2023 regular season use https://live.euroleague.net/api/Boxscore?gamecode=1&seasoncode=E2023 changing gamecode from 1 to 306 and saving NUMBER.tmp. Then run node data.cjs. Raw responses are ignored. Regeneration requires the complete roster and schedule files. Check coverage before committing. No automatic release of local downloads.
 
-The server binds to loopback by default. HOST and PORT override the binding. Rooms live in one Node process, expire after an hour of inactivity and disappear on restart. Only 501 variants support network play. Results remain in local storage. No user accounts, public leaderboards or persistent room database. Use HTTPS, rate limiting and persistent storage before production use.
+Original independent quiz. Barlow font licenses included. Verify data redistribution rights before commercial use.

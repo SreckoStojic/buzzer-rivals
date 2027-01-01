@@ -746,3 +746,47 @@ select:disabled {
 #give {
   margin-top: 15px;
 }
+.era {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(115deg, #211c19, #16171c);
+  border: 1px solid #393031;
+  padding: 20px 24px;
+  border-radius: 16px;
+}
+.era h3 {
+  margin: 3px 0;
+}
+.era > div {
+  margin-right: auto;
+}
+.era button {
+  font-size: 16px;
+}
+#profile {
+  margin-top: 18px;
+}
+#count {
+  color: var(--mute);
+  font-size: 14px;
+  margin: 4px 0;
+}
+@media (max-width: 730px) {
+  .era {
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 8px;
+  }
+  .era > div {
+    width: 100%;
+  }
+  .era button {
+    flex: auto;
+    font-size: 14px;
+    padding: 10px 5px;
+  }
+  .era h3 {
+    font-size: 23px;
+  }
+}

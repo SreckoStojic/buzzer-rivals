@@ -1,0 +1,6 @@
+{
+  "git": { "deploymentEnabled": { "development": false } },
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/room", "destination": "/api/room" }]
+}

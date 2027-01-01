@@ -25,6 +25,29 @@ const { chromium } = require("playwright-core"),
     }
     let p = await open(1366, 830, 0.6),
       q = await open(390, 844, 1);
+    await q.evaluate(() => {
+      directory();
+      $("#yr").value = "2000";
+      $("#yr").onchange();
+      if (available.length < 300) throw Error("2000 roster");
+      $("#yr").value = "0";
+      $("#yr").onchange();
+      $("#q").value = "Bodiroga";
+      filterNames();
+      $("#opts button").click();
+      if (!$("#profile").textContent.includes("Bodiroga"))
+        throw Error("profile");
+      scoreQuiz();
+      $("#start").click();
+      choose(true);
+      for (let yr = 2000; yr <= 2026; yr++) {
+        era = yr;
+        guess();
+        if (!$("#opts button")) throw Error("no guesses");
+      }
+      era = 0;
+      home();
+    });
     await p.click(".hero .actions button:last-child");
     await p.fill("#one", "Marko");
     await p.click(".go");

@@ -5,7 +5,10 @@
   "scripts": {
     "test": "node test.cjs",
     "start": "node server.cjs",
-    "smoke": "node smoke.cjs"
+    "smoke": "node smoke.cjs",
+    "build": "node build.cjs",
+    "migrate": "node migrate.cjs",
+    "test:db": "node db-test.cjs"
   },
   "repository": {
     "type": "git",
@@ -23,5 +26,8 @@
     "@fontsource/barlow-condensed": "^6.0.3",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }

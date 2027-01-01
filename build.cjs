@@ -1,0 +1,21 @@
+const fs = require("fs");
+if (
+  process.env.VERCEL_ENV === "production" ||
+  (!process.env.VERCEL && process.env.TURSO_DATABASE_URL)
+)
+  require("child_process").execFileSync(process.execPath, ["migrate.cjs"], {
+    stdio: "inherit",
+  });
+fs.mkdirSync("dist", { recursive: true });
+for (let name of [
+  "index.html",
+  "style.css",
+  "hero.png",
+  "players.js",
+  "engine.js",
+  "app.js",
+  ...fs
+    .readdirSync(".")
+    .filter((x) => x.endsWith(".woff2") || x.endsWith("-LICENSE.txt")),
+])
+  fs.copyFileSync(name, "dist/" + name);

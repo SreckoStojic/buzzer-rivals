@@ -1,0 +1,101 @@
+const crypto = require("crypto"),
+  P = require("../players"),
+  { create, act } = require("../engine");
+let db;
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const fail = (status, error) => res.status(status).json({ error });
+  if (
+    req.method !== "POST" ||
+    req.headers["content-type"] !== "application/json"
+  )
+    return fail(405, "POST JSON");
+  if (!process.env.TURSO_DATABASE_URL)
+    return fail(503, "Sobe nisu aktivne u ovoj verziji.");
+  try {
+    db ??= require("../db.cjs")();
+    const a = req.body;
+    if (!a || JSON.stringify(a).length > 1500)
+      return fail(400, "Neispravan zahtev");
+    const name =
+      String(a.name || "")
+        .replace(/[^\p{L}0-9 _-]/gu, "")
+        .trim()
+        .slice(0, 16) || "Gost";
+    let { key, code } = a;
+    const now = Date.now(),
+      expiry = now + 3600000;
+    let r, row;
+    if (a.type === "new") {
+      code = crypto.randomBytes(3).toString("hex").toUpperCase();
+      key = crypto.randomUUID();
+      r = {
+        name,
+        keys: [key],
+        votes: [],
+        total: [301, 501, 1001].includes(a.total) ? a.total : 501,
+      };
+      await db.batch(
+        [
+          { sql: "DELETE FROM br_rooms WHERE expires<?", args: [now] },
+          {
+            sql: "INSERT INTO br_rooms(code,state,expires) VALUES(?,?,?)",
+            args: [code, JSON.stringify(r), expiry],
+          },
+        ],
+        "write",
+      );
+    } else {
+      if (!/^[A-F0-9]{6}$/.test(code)) return fail(400, "Proveri kod sobe");
+      row = (
+        await db.execute({
+          sql: "SELECT state,version FROM br_rooms WHERE code=? AND expires>?",
+          args: [code, now],
+        })
+      ).rows[0];
+      if (!row) return fail(404, "Soba je istekla ili ne postoji");
+      r = JSON.parse(row.state);
+      if (a.type === "join") {
+        if (r.game) return fail(409, "Soba je puna");
+        key = crypto.randomUUID();
+        r.keys.push(key);
+        r.game = create([r.name, name], r.total);
+      }
+    }
+    let id = r.keys.indexOf(key);
+    if (id < 0) return fail(403, "Nevažeća sesija");
+    if (r.game) {
+      if (r.game.phase === "live" && Date.now() >= r.game.until)
+        act(r.game, r.game.who, {}, P);
+      else if (a.type === "rematch" && r.game.phase === "done") {
+        if (!r.votes.includes(id)) r.votes.push(id);
+        if (r.votes.length === 2) {
+          r.game = create(r.game.names, r.total);
+          r.votes = [];
+        }
+      } else if (a.seq === r.game.log.length) act(r.game, id, a, P);
+    }
+    let state = JSON.stringify(r);
+    if (row && state !== row.state) {
+      let update = await db.execute({
+        sql: "UPDATE br_rooms SET state=?,version=version+1,expires=? WHERE code=? AND version=?",
+        args: [state, expiry, code, row.version],
+      });
+      if (!update.rowsAffected)
+        return fail(409, "Potez se promenio, pokušaj ponovo.");
+    }
+    res
+      .status(200)
+      .json({
+        id,
+        key,
+        code,
+        game: r.game,
+        voted: r.votes.includes(id),
+        now: Date.now(),
+      });
+  } catch (e) {
+    console.error("Room", e.code || e.name);
+    return fail(500, "Greška pri povezivanju sa sobom");
+  }
+};

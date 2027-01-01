@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS br_rooms(code TEXT PRIMARY KEY, state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS br_expiration ON br_rooms(expires);

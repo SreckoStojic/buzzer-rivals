@@ -90,3 +90,4 @@ fs.appendFileSync(
   "players.js",
   ";const archive=" + JSON.stringify({ history, bio, teams, lineups }),
 );
+require('./archive.cjs')
