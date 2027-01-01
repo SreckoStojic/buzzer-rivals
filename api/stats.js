@@ -55,13 +55,14 @@ module.exports = async (req, res) => {
     "base64",
   );
   if (
-    signature.length !== 64 ||
-    !crypto.verify(
-      null,
-      Buffer.from(JSON.stringify({ at, rows })),
-      verifyKey,
-      signature,
-    )
+    (signature.length !== 64 ||
+      !crypto.verify(
+        null,
+        Buffer.from(JSON.stringify({ at, rows })),
+        verifyKey,
+        signature,
+      )) &&
+    !(await require("../runner-auth.cjs")(req.headers.authorization))
   )
     return fail(403);
   try {

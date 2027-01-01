@@ -59,7 +59,7 @@ const { chromium } = require("playwright-core"),
         "test" + require("crypto").randomBytes(5).toString("hex"),
       );
       await x.fill("#password", require("crypto").randomUUID());
-      await x.click("#login button");
+      await x.click("#login .go");
       await x.waitForSelector(".hero");
     }
     await p.click(".hero .actions button:last-child");

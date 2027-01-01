@@ -55,13 +55,44 @@ async function account(register = false, after = null) {
     };
     return;
   }
-  page(`<div class="authbox"><small>BUZZER RIVALS</small><h2>${register ? "Napravi profil" : "Prijavi se"}</h2><p>Jedno ime za sve igre i duele.</p>
- <div id="google"></div>
- <form id="login"><label>Korisničko ime<input required id="username" autocomplete="username" minlength="3" maxlength="16" placeholder="3–16 slova, brojeva ili _"></label><label>Lozinka<input id="password" required minlength="12" maxlength="128" type="password" placeholder="Najmanje 12 znakova" autocomplete="${register ? "new-password" : "current-password"}"></label><button class="go">${register ? "Napravi profil" : "Prijavi se"} →</button></form><button id="toggle">${register ? "Već imaš profil? Prijavi se" : "Nemaš profil? Registruj se"}</button></div>`);
+  const glyph = (path) =>
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    path +
+    "</svg>";
+  const title = register ? "Napravi profil" : "Prijavi se";
+  page(`<div class="authbox">
+    <img src="icon.svg" alt="" width="56" height="56">
+    <h2>${title}</h2>
+    <p>${after ? "Prijavi se da nastaviš duel." : "Jedan profil za sve igre i duele."}</p>
+    <div id="google"></div>
+    <div class="divider">ili</div>
+    <form id="login">
+      <label for="username">Korisničko ime</label>
+      <div class="entry">${glyph('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}
+        <input required id="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="16" placeholder="${register ? "3–16 slova, brojeva ili _" : "Tvoje korisničko ime"}">
+      </div>
+      <label for="password">Lozinka</label>
+      <div class="entry">${glyph('<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>')}
+        <input id="password" required minlength="12" maxlength="128" type="password" placeholder="${register ? "Najmanje 12 znakova" : "Tvoja lozinka"}" autocomplete="${register ? "new-password" : "current-password"}">
+        <button type="button" id="reveal" aria-label="Prikaži lozinku">${glyph('<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/>')}</button>
+      </div>
+      <button type="submit" class="go">${title} ${glyph('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
+    </form>
+    <div class="switchAuth">${register ? "Već imaš profil?" : "Nemaš profil?"} <button id="toggle">${register ? "Prijavi se" : "Registruj se"}</button></div>
+  </div>`);
+  $("#reveal").onclick = (e) => {
+    const input = $("#password"),
+      show = input.type === "password";
+    input.type = show ? "text" : "password";
+    e.currentTarget.setAttribute(
+      "aria-label",
+      show ? "Sakrij lozinku" : "Prikaži lozinku",
+    );
+  };
   $("#toggle").onclick = () => account(!register, after);
   async function send(data) {
     if (token !== epoch) return;
-    let button = $("#login button");
+    let button = $("#login .go");
     button.disabled = true;
     try {
       await authRequest(data);
@@ -91,8 +122,10 @@ async function account(register = false, after = null) {
       google.accounts.id.renderButton($("#google"), {
         theme: "filled_black",
         size: "large",
-        shape: "pill",
-        width: Math.min(340, $("#google").clientWidth),
+        shape: "rectangular",
+        locale: "sr-Latn",
+        text: "continue_with",
+        width: Math.min(400, $("#google").clientWidth),
       });
     };
     if (window.google?.accounts) renderGoogle();
