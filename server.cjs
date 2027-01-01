@@ -17,7 +17,7 @@ const rooms = new Map(),
   };
 const files = [
   "index.html",
-  "app.js",
+  "app.js","locale.js",
   "profile.js","crests.js","sw.js",
   "squads.js",
   "icon.svg",
@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
 
   const routes = new Map([
     ["room", "room"],
-    ["api/auth", "auth"],
+    ["api/auth", "auth"],["api/overview","overview"],
     ["api/squads", "squads"],
   ]);
   if (!routes.has(file)) return send({}, 404);

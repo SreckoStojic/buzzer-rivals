@@ -30,6 +30,7 @@ const icons = [
   "M5 4h14l3 6-4 2v9H6v-9l-4-2zM9 4q3 8 6 0M10 12h4v5h-4z",
 ];
 function reset() {
+  stopSearch();
   if (room) sessionStorage.removeItem("brRoom");
   clearInterval(loop);
   epoch++;
@@ -64,8 +65,8 @@ const seasonOptions = (years) =>
     .join("");
 function home() {
   reset();
-  main.innerHTML = `<div class="hero"><div class="tag">1 NA 1 &nbsp; / &nbsp; 24 SEKUNDE</div><h1>EURO <span>501</span></h1><p>Biraj košarkaše i oduzimaj njihov učinak. Ko prvi stigne tačno do nule?</p><div class="actions"><button class="go" onclick="setup('duel')">Igraj duel &nbsp; →</button><button onclick="setup('online')">Kreiraj sobu</button></div></div>
- <div class="era"><div><small>ARHIVA EVROLIGE</small><h3>${league.names.length.toLocaleString("sr-Latn")} igrača · 27 sezona</h3></div><button onclick="directory()">Istraži igrače ↗</button><button onclick="scoreQuiz()">Ko je pobedio? →</button></div><div class="title">Solo igre <span>Evroliga</span></div><div class="tiles">${[
+  main.innerHTML = `<div class="hero"><div class="tag">1 NA 1 &nbsp; / &nbsp; 24 SEKUNDE</div><h1>EURO <span>501</span></h1><p>Biraj košarkaše i oduzimaj njihov učinak. Ko prvi stigne tačno do nule?</p><div class="actions"><button class="go" onclick="setup('queue')">Nađi rivala &nbsp; →</button><button id="createRoom" onclick="setup('online')">Kreiraj sobu</button><button id="joinRoom" onclick="join()">Uđi u sobu</button></div></div>
+ <div class="era"><div><small>ARHIVA EVROLIGE</small><div id="overview" aria-live="polite">Učitavanje…</div></div><button onclick="directory()">Istraži igrače ↗</button><button onclick="scoreQuiz()">Ko je pobedio? →</button></div><div class="title">Solo igre <span>Evroliga</span></div><div class="tiles">${[
    [
      "Više ili manje",
      "Uporedi statistiku i produži niz.",
@@ -82,8 +83,35 @@ function home() {
    )
    .join(
      "",
-   )}</div>${archiveTiles()}<div class="title">Još duela <span>Na istom uređaju</span></div><div class="grid"><button class="duo" onclick="basket()"><em>21</em><div><h3>Basket 21</h3>Biraj šut za 1, 2 ili 3 poena.</div></button><button class="duo" onclick="basket(true)"><em>5×</em><div><h3>Brzi duel</h3>Po pet napada za pobedu.</div></button></div>`;
+   )}</div>${archiveTiles()}`;
+  watchOverview();
 }
+window.addEventListener("brlanguage",()=>document.querySelector("#overview")?.draw?.())
+function watchOverview(){
+ const panel=document.querySelector("#overview")
+ if(!panel)return
+ let timer
+ async function refresh(){
+ if(!panel.isConnected)return
+ try{
+ const response=await fetch("/api/overview",{signal:AbortSignal.timeout(8000)})
+ if(!response.ok)throw Error()
+ const data=await response.json()
+ if(!["players","seasons","clubs","imported","played","coverage"].every(k=>Number.isFinite(data[k])))throw Error()
+ panel.draw=()=>{const fmt=n=>n.toLocaleString(english?"en":"sr-Latn")
+ panel.innerHTML=`<div class="archiveCounts">${[["players","Igrači"],["seasons","Sezone"],["clubs","Klubovi"]].map(([key,label])=>`<div><b>${fmt(data[key])}</b>${label}</div>`).join("")}</div>
+ <div class="archiveMeta"><span>Statistika za ${fmt(data.imported)} od ${fmt(data.played)} utakmica</span><b>${fmt(data.coverage)}%</b></div>
+ <progress aria-label="Preuzeta statistika" max="100" value="${data.coverage}"></progress>`};panel.draw()
+ }catch{
+ panel.innerHTML='Pregled trenutno nije dostupan. <button type="button">Pokušaj ponovo</button>'
+ panel.querySelector("button").onclick=()=>{clearTimeout(timer);panel.textContent="Učitavanje…";refresh()}
+ }
+ if(panel.isConnected)timer=setTimeout(refresh,60000)
+ }
+ if(location.protocol==="file:"){panel.textContent="Za statistiku otvori sajt.";return}
+ refresh()
+}
+
 function save(game, value, text) {
   resultText = "Buzzer Rivals • " + game + " • " + text;
   try {
@@ -141,10 +169,10 @@ function records() {
 }
 async function share(el) {
   try {
-    await navigator.clipboard.writeText(resultText);
+    await navigator.clipboard.writeText(tr(resultText));
     el.textContent = "Kopirano ✓";
   } catch {
-    prompt("Kopiraj rezultat", resultText);
+    prompt(tr("Kopiraj rezultat"), tr(resultText));
   }
 }
 const shareBtn = '<button onclick="share(this)">Podeli rezultat</button>';
@@ -174,15 +202,15 @@ function picker(pool, cb, showClub = true, source = P) {
   filterNames();
 }
 function setup(mode) {
-  if (mode === "online" && !me) return account(false, () => setup(mode));
+  if (mode !== 1 && !me) return account(false, () => setup(mode));
   reset();
   again = mode;
-  if(mode==="online")return onlineMenu();
-  page(`<small>${season}</small><h2>${mode === 1 ? "Solo trening" : mode === "online" ? "Privatna soba" : "Duel na istom uređaju"}</h2>
- <div class="notice">${displayName()}${mode === "duel" ? " · Gost" : ""}</div>
+  if(mode!==1)return onlineMenu(mode==="queue");
+  page(`<small>${season}</small><h2>Solo trening</h2>
+ <div class="notice">${displayName()}</div>
  <label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label>
- <p>Za 24 sekunde izaberi košarkaša. Njegov sezonski zbir se oduzima od tvog rezultata. Pređeš li nulu, gubiš potez. Svako ime možeš koristiti samo jednom u meču.</p><p>Na 50 ili manje biraš kategoriju. Posle 12 rundi bliži nuli pobeđuje. Oba igrača imaju jednak broj poteza.</p>
- <button class="go" onclick="start()">${mode === "online" ? "Otvori sobu" : "Počni"} →</button>`);
+ <p>Za 24 sekunde izaberi košarkaša. Njegov sezonski zbir se oduzima od tvog rezultata. Pređeš li nulu, gubiš potez. Svako ime možeš koristiti samo jednom u meču.</p><p>Na 50 ili manje biraš kategoriju. Imaš 12 rundi da stigneš do nule.</p>
+ <button class="go" onclick="start()">Počni →</button>`);
 }
 function join() {
   if (!me) return account(false, join);
@@ -193,8 +221,7 @@ function join() {
 }
 function start() {
   let total = +$("#total").value;
-  if (again === "online") return connect({ type: "new", total });
-  g = create(again === 1 ? [displayName()] : [displayName(), "Gost"], total);
+  g = create([displayName()],total);
   offset = 0;
   render();
   loop = setInterval(tick, 150);
@@ -534,102 +561,6 @@ if(location.protocol!=='file:'&&/^[0-9A-F]{6}$/.test(invited)&&JSON.parse(sessio
   page("Povezivanje…");
   remote({ type: "poll" });
   loop = setInterval(tick, 150);
-}
-function basket(quick = false) {
-  reset();
-  page(`<small>Na istom uređaju • ${season}</small><h2>${quick ? "Brzi duel" : "Basket 21"}</h2>
- <div class="notice">${displayName()} · Gost</div>
- <p>${quick ? "Svako ima pet napada. Pogodi ko je najbolji u prikazanoj kategoriji. Ako ste izjednačeni, oboje dobijate novi pokušaj." : "Biraj šut za 1, 2 ili 3 poena. Što više vredi, to su razlike manje. Ako promašiš, rival može da ukrade poene. Igra se do 21, uz dva razlike."}</p><button class="go" id="start">Počni →</button>`);
-  $("#start").onclick = () => {
-    let names = [displayName(), "Gost"],
-      total = [0, 0],
-      attacker = rand([0, 1]),
-      pos = 0,
-      feedback = "",
-      question,
-      steal = false;
-    const board = () =>
-      `<small>${quick ? "Brzi duel" : "Basket 21"} • Napad ${pos + 1}</small><div class="grid">${names.map((n, i) => `<div class="score ${i === (steal ? 1 - attacker : attacker) ? "active" : ""}">${n}<strong>${total[i]}</strong></div>`).join("")}</div>`;
-    function prepare() {
-      let over = quick
-        ? pos >= 10 && pos % 2 === 0 && total[0] !== total[1]
-        : Math.max(...total) >= 21 && Math.abs(total[0] - total[1]) >= 2;
-      if (over) {
-        let winner = names[total[0] > total[1] ? 0 : 1];
-        save(
-          quick ? "Brzi duel" : "Basket 21",
-          Math.max(...total),
-          winner + " pobeđuje · " + total.join(" / "),
-        );
-        return page(
-          board() +
-            `<h2>${winner} pobeđuje!</h2><p>${feedback}</p><div class="actions"><button class="go" onclick="basket(${quick})">Revanš</button>${shareBtn}</div>`,
-        );
-      }
-      page(
-        board() +
-          `<p>${feedback}</p><h3>${names[steal ? 1 - attacker : attacker]} · ${steal ? "Ukradi " + question.value + "!" : quick ? "Na potezu" : "Izaberi šut"}</h3><div class="actions">${(quick || steal ? [1] : [1, 2, 3]).map((v) => `<button class="go" onclick="choose(${v})">${quick || steal ? "Kreni" : "+" + v}</button>`).join("")}</div>`,
-      );
-      choose = (v) => {
-        if (!steal) {
-          let k = rand([3, 4, 5, 6, 7]),
-            sorted = P.filter((p) => p[10] > 12).sort((a, b) => b[k] - a[k]);
-          sorted = sorted.filter((p, i) => !i || p[k] !== sorted[i - 1][k]);
-          let start = Math.floor(
-              Math.random() * Math.min(35, sorted.length - 5),
-            ),
-            step = Math.max(
-              1,
-              Math.floor(
-                (sorted.length - start - 1) / [1, 4, 10, 35][quick ? 2 : v],
-              ),
-            );
-          let picks = [0, 1, 2, 3].map((i) => sorted[start + step * i]);
-          question = {
-            k,
-            value: v,
-            best: picks[0],
-            choices: picks.sort(() => Math.random() - 0.5),
-          };
-        }
-        let { k, value, best, choices } = question;
-        page(
-          board() +
-            `<div class="row"><h3>Ko ima najviše?</h3><span id="clock">24</span></div><small>${stats[k]} / ${season}</small><div class="answers">${choices.map((p, i) => `<button onclick="choose(${i})">${p[0]}</button>`).join("")}</div>`,
-        );
-        let end = Date.now() + 24000;
-        loop = setInterval(() => {
-          let t = Math.ceil((end - Date.now()) / 1000);
-          updateClock(t);
-          if (t <= 0) choose(-1);
-        }, 100);
-        choose = (i) => {
-          clearInterval(loop);
-          if (Date.now() >= end) i = -1;
-          let ok = choices[i] === best;
-          if (ok) total[steal ? 1 - attacker : attacker] += value;
-          if (!ok && !quick && !steal) {
-            if (i >= 0) choices.splice(i, 1);
-            steal = true;
-            feedback = "Promašaj! Rival ima šansu za krađu.";
-          } else {
-            feedback =
-              (ok ? "Pogodak! " : "Promašaj. ") +
-              best[0] +
-              " · " +
-              stats[k] +
-              " " +
-              best[k];
-            steal = false;
-            attacker = 1 - attacker;
-            pos++;
-          }
-          prepare();
-        };
-      };
-    }
-    prepare();
-  };
 }
 function archiveTiles() {
   const games = [
@@ -1231,9 +1162,9 @@ function mobilePicker() {
 async function sendInvite(button,share){
  const url=$('#invite').value
  try{
- if(share&&navigator.share)await navigator.share({title:'Buzzer Rivals',text:'Izazivam te na duel 1 na 1!',url})
+ if(share&&navigator.share)await navigator.share({title:'Buzzer Rivals',text:tr('Izazivam te na duel 1 na 1!'),url})
  else{await navigator.clipboard.writeText(url);button.textContent='Link kopiran ✓'}
- }catch(e){if(e.name!=='AbortError')prompt('Kopiraj poziv',url)}
+ }catch(e){if(e.name!=='AbortError')prompt(tr('Kopiraj poziv'),url)}
 }
 function timeline(steps,hidden=-1){
  return '<div class="timeline">'+steps.map(([code,start,end],i)=>{

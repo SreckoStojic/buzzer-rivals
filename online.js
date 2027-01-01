@@ -1,5 +1,5 @@
-function onlineMenu() {
-  page(`<small>Online · 1 na 1</small><h2>Izaberi igru</h2>
+function onlineMenu(random = false) {
+  page(`<small>${random ? "Nađi rivala" : "Privatna soba"} · 1 na 1</small><h2>Izaberi igru</h2>
  <div class="modeGrid">${Object.entries(duelModes)
    .map(
      ([key, [title, , limit]]) =>
@@ -18,9 +18,12 @@ function onlineMenu() {
       (n
         ? " Oboje imate 24 sekunde po pitanju. Tačan odgovor vredi 100 poena."
         : "");
-    $(".modeInfo .go").textContent = "Otvori sobu · " + name + " →";
+    $(".modeInfo .go").textContent =
+      (random ? "Nađi rivala · " : "Otvori sobu · ") + name + " →";
     $(".modeInfo .go").onclick = () =>
-      connect({ type: "new", mode, total: +$("#total").value });
+      random
+        ? findRival(mode, +$("#total").value)
+        : connect({ type: "new", mode, total: +$("#total").value });
   }
   document
     .querySelectorAll("[data-mode]")
@@ -71,4 +74,61 @@ function renderOnline(voted) {
   page(html);
   if ($("#clock"))
     updateClock(Math.ceil((g.until - Date.now() - offset) / 1000));
+}
+let currentSearch = null;
+function queueRequest(type, search) {
+  return fetch("/room", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      type,
+      ticket: search.ticket,
+      mode: search.mode,
+      total: search.total,
+    }),
+    keepalive: type === "cancel",
+    signal: AbortSignal.timeout(10000),
+  }).then((r) => r.json());
+}
+function stopSearch() {
+  const search = currentSearch;
+  if (!search) return;
+  currentSearch = null;
+  clearTimeout(search.timer);
+  queueRequest("cancel", search).catch(() => {});
+}
+window.addEventListener("pagehide", stopSearch);
+function findRival(mode, total) {
+  reset();
+  const search = (currentSearch = { mode, total, ticket: crypto.randomUUID() });
+  page(
+    `<div class="matching"><small>Online · 1 na 1</small><h2>Tražimo rivala…</h2><div class="matchPulse"><img alt="" width="58" height="58" src="icon.svg?v=2"></div><h3>${mode === "euro" ? "Euro " + total : duelModes[mode][0]}</h3><p>Meč počinje čim se poveže drugi igrač.</p><button id="cancelSearch" onclick="setup('queue')">Otkaži pretragu</button></div>`,
+  );
+  async function check(type) {
+    try {
+      const data = await queueRequest(type, search);
+      if (currentSearch !== search) {
+        if (data.waiting) queueRequest("cancel", search).catch(() => {});
+        return;
+      }
+      if (data.error) throw Error(data.error);
+      if (data.waiting) {
+        search.timer = setTimeout(() => check("waiting"), 3000);
+        return;
+      }
+      if (!data.code || !data.key) throw Error("Pokušaj ponovo.");
+      currentSearch = null;
+      room = { key: data.key, code: data.code };
+      page("<h2>Rival je pronađen</h2><p>Povezivanje…</p>");
+      await connect({ type: "poll" });
+    } catch (e) {
+      if (currentSearch !== search) return;
+      stopSearch();
+      page(
+        '<h2>Pretraga je prekinuta</h2><button class="go" onclick="setup(\'queue\')">Pokušaj ponovo</button>',
+      );
+      $("#error").textContent = e.message;
+    }
+  }
+  check("queue");
 }

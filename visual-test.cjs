@@ -45,7 +45,7 @@ const { chromium } = require("playwright-core"),
       await p.waitForTimeout(280);
       await snap("lineup");
       await p.evaluate(() => {
-        setup("duel");
+        setup(1);
         start();
         move("ready");
       });

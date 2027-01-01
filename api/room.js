@@ -26,6 +26,10 @@ module.exports = async (req, res) => {
       return fail(400, "Neispravan zahtev");
     const profile = await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    if (["queue", "waiting", "cancel"].includes(a.type)) {
+      const result = await require("../queue.cjs")(db, profile, a, gameFor);
+      return res.status(result.error ? 400 : 200).json(result);
+    }
     const name = profile.username;
     let { key, code } = a;
     const now = Date.now(),

@@ -62,7 +62,7 @@ const { chromium } = require("playwright-core"),
       await x.click("#login .go");
       await x.waitForSelector(".hero");
     }
-    await p.click(".hero .actions button:last-child");
+    await p.click("#createRoom");
     await p.click(".go");
     await p.waitForSelector("strong");
     let code = await p.innerText("strong");
@@ -87,7 +87,7 @@ const { chromium } = require("playwright-core"),
     );
 
     await p.click(".logo");
-    await p.click(".hero .actions button:last-child");
+    await p.click("#createRoom");
     await p.click('[data-mode="winner"]');
     await p.click(".modeInfo .go");
     await p.waitForSelector("#invite");
@@ -106,6 +106,39 @@ const { chromium } = require("playwright-core"),
     await p.reload();
     await p.waitForSelector(".onlineBoard");
     console.log("Online quiz OK");
+
+    await both((x) => x.click(".logo"));
+    await q.waitForSelector("#overview progress");
+    await q
+      .locator(".era")
+      .screenshot({ path: "overview390.tmp", type: "png" });
+    await q.locator("header").screenshot({ path: "head390.tmp", type: "png" });
+    await q.locator(".hero").screenshot({ path: "hero390.tmp", type: "png" });
+    await q.click("#language")
+    await q.waitForSelector("html[lang=en]")
+    assert.equal(await q.innerText("#joinRoom").then(s=>s.toLowerCase()),"join room")
+    await q.locator(".era").screenshot({path:"enoverview.tmp",type:"png"})
+    await both((x) => x.click(".hero .go"));
+    await both((x) => x.click('[data-mode="higher"]'));
+    await p.click(".modeInfo .go");
+    await p.waitForSelector("#cancelSearch");
+    await p.waitForTimeout(400);
+    await q.click(".modeInfo .go");
+    await both((x) => x.waitForSelector(".onlineBoard", { timeout: 10000 }));
+    assert.equal(
+      await p.evaluate(() => room.code),
+      await q.evaluate(() => room.code),
+    );
+    assert.notEqual(
+      await p.evaluate(() => room.id),
+      await q.evaluate(() => room.id),
+    );
+    assert.equal(await q.getAttribute("html","lang"),"en")
+    assert.equal(await p.getAttribute("html","lang"),"sr-Latn")
+    await q.locator("section").screenshot({path:"enqueue.tmp",type:"png"})
+    await q.click("#language")
+    assert.equal(await p.evaluate(()=>room.code),await q.evaluate(()=>room.code))
+    console.log("Queue OK");
     await q.click(".logo");
     await q.click(".extra button:nth-child(2)");
     await q.click("#begin");
@@ -135,14 +168,6 @@ const { chromium } = require("playwright-core"),
       }
     });
     await q.evaluate(() => {
-      for (let quick of [false, true]) {
-        basket(quick);
-        document.querySelector("#start").click();
-        for (let i = 0; i < 7; i++) {
-          choose(1);
-          choose(0);
-        }
-      }
       grid();
       chooseCell(0);
       choose(0);

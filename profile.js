@@ -6,6 +6,7 @@ const displayName = () => me?.username || "Igrač 1";
 function updateProfile(profile) {
   me = profile;
   const btn = document.querySelector("#profileBtn");
+  btn.translate = !me;
   btn.textContent = me?.username || "Prijava";
   btn.title = me?.username || "Prijavi se";
 }
@@ -17,6 +18,7 @@ async function authRequest(body) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
+          signal: AbortSignal.timeout(20000),
         }
       : { cache: "no-store" },
   );
@@ -65,6 +67,8 @@ async function account(register = false, after = null) {
     <h2>${title}</h2>
     <p>${after ? "Prijavi se da nastaviš duel." : "Jedan profil za sve igre i duele."}</p>
     <div id="google"></div>
+    <div id="googleState" role="status"></div>
+    <button hidden type="button" id="alternate">Otvori izbor naloga na ovoj stranici</button>
     <div class="divider">ili</div>
     <form id="login">
       <label for="username">Korisničko ime</label>
@@ -93,12 +97,26 @@ async function account(register = false, after = null) {
   async function send(data) {
     if (token !== epoch) return;
     let button = $("#login .go");
+    if (button.disabled) return;
+    $("#error").textContent = "";
     button.disabled = true;
     try {
+      if (data.action === "google")
+        $("#googleState").textContent = "Proveravamo Google prijavu…";
       await authRequest(data);
+      if (data.action === "google") {
+        await authRequest();
+        if (!me)
+          throw Error(
+            "Sesija nije sačuvana. Dozvoli kolačiće za ovaj sajt i pokušaj ponovo.",
+          );
+      }
       if (token === epoch) (after || home)();
     } catch (e) {
-      if (token === epoch) $("#error").textContent = e.message;
+      if (token === epoch) {
+        if (data.action === "google") $("#googleState").textContent = e.message;
+        else $("#error").textContent = e.message;
+      }
     } finally {
       button.disabled = false;
     }
@@ -112,32 +130,112 @@ async function account(register = false, after = null) {
     });
   };
   if (googleClient) {
-    const renderGoogle = () => {
-      if (token !== epoch) return;
-      google.accounts.id.initialize({
-        client_id: googleClient,
-        callback: (r) => send({ action: "google", credential: r.credential }),
-        auto_select: false,
-      });
-      google.accounts.id.renderButton($("#google"), {
-        theme: "filled_black",
-        size: "large",
-        shape: "rectangular",
-        locale: "sr-Latn",
-        text: "continue_with",
-        width: Math.min(400, $("#google").clientWidth),
-      });
+    const slot = $("#google"),
+      status = $("#googleState"),
+      alternate = $("#alternate");
+    let pending;
+    const clicked = () => {
+      clearTimeout(pending);
+      status.textContent = "Nastavi u Google prozoru.";
+      pending = setTimeout(() => {
+        if (epoch !== token) return;
+        status.textContent =
+          "Ako se prozor nije otvorio, dozvoli iskačuće prozore ili probaj ovde.";
+        alternate.hidden = false;
+      }, 4500);
     };
-    if (window.google?.accounts) renderGoogle();
-    else {
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.onload = renderGoogle;
-      script.onerror = () => {
-        if (token === epoch)
-          $("#google").textContent = "Google trenutno nije dostupan.";
-      };
-      document.head.append(script);
-    }
+    const load = async () => {
+      slot.textContent = "Povezivanje sa Google-om…";
+      try {
+        const id = await loadGoogle();
+        if (token !== epoch) return;
+        googleCallback = (credential) => {
+          clearTimeout(pending);
+          alternate.hidden = true;
+          send({ action: "google", credential });
+        };
+        alternate.onclick = () => {
+          status.textContent =
+            "Izaberi nalog. Ako nema izbora, otvori sajt u pregledaču i dozvoli Google prijavu.";
+          id.prompt();
+        };
+        slot.replaceChildren();
+        const draw = () => {
+          if (token !== epoch) return;
+          slot.replaceChildren();
+          id.renderButton(slot, {
+            type: "standard",
+            click_listener: clicked,
+            theme: "outline",
+            size: "large",
+            shape: "pill",
+            locale: english ? "en" : "sr-Latn",
+            text: "continue_with",
+            logo_alignment: "left",
+            width: Math.min(400, slot.clientWidth),
+          });
+        };
+        draw();
+        window.addEventListener("brlanguage", draw);
+        const observer = new ResizeObserver((entries) => {
+          if (!slot.isConnected) {
+            observer.disconnect();
+            window.removeEventListener("brlanguage", draw);
+            return;
+          }
+          const width = Math.floor(entries[0].contentRect.width);
+          if (width && width !== lastWidth) {
+            lastWidth = width;
+            draw();
+          }
+        });
+        let lastWidth = slot.clientWidth;
+        observer.observe(slot);
+      } catch {
+        if (token !== epoch) return;
+        slot.innerHTML =
+          '<button type="button">Google nije dostupan · Pokušaj ponovo</button>';
+        slot.firstChild.onclick = load;
+      }
+    };
+    load();
   }
+}
+let googleLoader, googleCallback;
+function loadGoogle() {
+  if (googleLoader) return googleLoader;
+  googleLoader = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    const fail = () => {
+      clearTimeout(timer);
+      script.remove();
+      reject(Error("Google"));
+    };
+    const timer = setTimeout(fail, 10000);
+    script.src =
+      "https://accounts.google.com/gsi/client?hl=" +
+      (english ? "en" : "sr-Latn");
+    script.onerror = fail;
+    script.onload = () => {
+      clearTimeout(timer);
+      try {
+        const id = window.google.accounts.id;
+        id.initialize({
+          client_id: googleClient,
+          callback: (r) => googleCallback?.(r.credential),
+          auto_select: false,
+          ux_mode: "popup",
+          use_fedcm_for_button: true,
+        });
+        resolve(id);
+      } catch {
+        fail();
+      }
+    };
+    document.head.append(script);
+  }).catch((e) => {
+    googleLoader = null;
+    throw e;
+  });
+  return googleLoader;
 }
