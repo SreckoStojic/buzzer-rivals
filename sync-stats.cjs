@@ -8,7 +8,7 @@ function readBox(file) {
   const raw = fs.readFileSync(file, "utf8").trim();
   if (!raw.startsWith("<ClubsGameStatsModel")) return JSON.parse(raw);
   const json = execFileSync(
-    "powershell.exe",
+    process.platform === "win32" ? "powershell.exe" : "pwsh",
     [
       "-NoProfile",
       "-NonInteractive",
@@ -97,7 +97,7 @@ function sign(key, rows) {
     },
   };
 }
-module.exports = { pending, run, readBox, sign };
+module.exports = { pending, run, readBox, sign, compact };
 if (require.main === module) {
   process.chdir(__dirname);
   const watch = process.argv.includes("--watch"),
