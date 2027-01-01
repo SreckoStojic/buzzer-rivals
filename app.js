@@ -1236,7 +1236,7 @@ function timeline(steps,hidden=-1){
  const gap=i?start-steps[i-1][2]-1:0
  const period=yearName(start)+(start!==end?' – '+yearName(end):'')
  const name=hidden===i?'Skriveni klub':league.teams[code]||displayClub(code)
- const icon=hidden===i?'?':'<img src="'+crests[code]+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><span>'+code+'</span>'
+ const icon=hidden===i?'?':'<img src="'+crests[code]+'" alt="" referrerpolicy="no-referrer" onload="this.classList.add(&quot;loaded&quot;)" onerror="this.remove()"><span>'+code+'</span>'
  return (gap>0?'<div class="pause">Pauza u Evroligi · '+(gap===1?'1 sezona':gap+' sezone')+'</div>':'')+
  '<div class="transfer"><div class="crest">'+icon+'</div><div><b>'+name+'</b><div class="period">'+period+'</div></div><div class="arrival">'+(i===0?'Od ':start===steps[i-1][2]?'Ista sezona · ':'Od ')+start+'.</div></div>'
  }).join('')+'</div>'

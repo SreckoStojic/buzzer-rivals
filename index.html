@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c0d10" />
+    <script>
+    try { document.documentElement.dataset.theme=localStorage.brTheme || 'dark' } catch {}
+    </script>
     <title>Buzzer Rivals • Košarkaški kviz</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="/icon.svg" />
@@ -22,7 +25,7 @@
         ><button class="navlink" onclick="home()">Igre</button
         ><button class="navlink" onclick="records()">Moji rezultati</button
         ><button class="join" onclick="join()">＋ Uđi u sobu</button>
-        <button id="profileBtn" onclick="account()">Prijava</button>
+        <button id="theme" aria-label="Promeni temu"></button><button id="profileBtn" onclick="account()">Prijava</button>
       </nav>
     </header>
     <main></main>
@@ -37,6 +40,19 @@
     <script src="profile.js"></script>
     <script src="crests.js"></script><script src="app.js"></script>
   <script>
+    const themeBtn=document.querySelector('#theme')
+    function applyTheme(light){
+      document.documentElement.dataset.theme=light?'light':'dark'
+      themeBtn.title=light?'Tamna tema':'Svetla tema'
+      themeBtn.setAttribute('aria-label',themeBtn.title)
+      themeBtn.textContent=light?'☾':'☀'
+      document.querySelector('meta[name="theme-color"]').content=light?'#f4f6fa':'#0c0d10'
+    }
+    applyTheme(document.documentElement.dataset.theme==='light')
+    themeBtn.onclick=()=>{
+      applyTheme(document.documentElement.dataset.theme!=='light')
+      try {localStorage.brTheme=document.documentElement.dataset.theme} catch {}
+    }
     const installBtn=document.querySelector('#install')
     let promptInstall
     window.addEventListener('beforeinstallprompt',event=>{
