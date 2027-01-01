@@ -1,13 +1,107 @@
-const {chromium}=require("playwright-core")
-;(async()=>{
-const b=await chromium.launch({channel:'chrome'})
-try{
-const p=await b.newPage({viewport:{width:375,height:812}})
-p.setDefaultTimeout(2500)
-p.on('pageerror',console.error)
-await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
-await p.click('.go');await p.click('.go')
-console.log(await p.evaluate(()=>{let rounds=0;while(document.querySelector('#clock')&&rounds++<25){let [k,m]=score[order]<=50?document.querySelector('#category').value.split(' × ').map((s,i)=>i?+s:stats.indexOf(s)):cat;choose(available.filter(p=>p[k]*m<=score[order]).sort((a,b)=>b[k]-a[k])[0]);if(document.querySelector('.go').innerText.includes('Nastavi'))document.querySelector('.go').click()}return [score,rounds]}))
-console.log(await p.evaluate(()=>{higher();choose(true);guess();choose(null);grid();chooseCell(0);choose(available[0]);return [document.querySelectorAll('.matrix button').length,document.body.scrollWidth]}))
-}finally{await b.close()}
-})()
+process.env.PORT = "43761";
+const server = process.env.URL ? null : require("./server.cjs");
+const { chromium } = require("playwright-core"),
+  assert = require("node:assert/strict");
+(async () => {
+  const b = await chromium.launch({ channel: "chrome" });
+  try {
+    const errors = [];
+    async function open(width, height, scale) {
+      let p = await b.newPage({
+        viewport: { width, height },
+        deviceScaleFactor: scale,
+      });
+      p.setDefaultTimeout(5500);
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(process.env.URL || "http://127.0.0.1:43761");
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({
+        path: width + ".tmp",
+        type: "jpeg",
+        fullPage: true,
+      });
+      assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+      return p;
+    }
+    let p = await open(1366, 830, 0.6),
+      q = await open(390, 844, 1);
+    await p.click(".hero .actions button:last-child");
+    await p.fill("#one", "Marko");
+    await p.click(".go");
+    await p.waitForSelector("strong");
+    let code = await p.innerText("strong");
+    await q.click(".join");
+    await q.fill("#one", "Nikola");
+    await q.fill("#code", code);
+    await q.click(".go");
+    await Promise.all([p, q].map((x) => x.waitForSelector(".score")));
+    let [a, c] = (await p.locator(".go").count()) ? [p, q] : [q, p];
+    await a.click(".go");
+    await a.waitForSelector("#q");
+    await a.click("#opts button:first-child");
+    await c.waitForSelector(".go");
+    await c.click(".go");
+    await c.waitForSelector("#q");
+    await q.screenshot({ path: "duel.tmp", type: "jpeg" });
+    await c.click("#opts button:first-child");
+    await a.waitForSelector(".go");
+    assert.deepEqual(
+      await p.locator("strong").allTextContents(),
+      await q.locator("strong").allTextContents(),
+    );
+    await q.click(".logo");
+    await q.click(".extra button:nth-child(2)");
+    await q.click("#begin");
+    await q.click("#hint");
+    await q.waitForTimeout(350);
+    await q.screenshot({ path: "court.tmp", type: "jpeg", fullPage: true });
+    await q.evaluate(() => {
+      for (let m of [true, false]) {
+        lineup(m);
+        $("#begin").click();
+        $("#hint").click();
+        if (document.querySelectorAll(".jersey").length !== 5)
+          throw Error("formation");
+        $("#give").click();
+        $("#next").click();
+      }
+      for (let m = 0; m < 4; m++) {
+        career(m);
+        for (let r = 0; r < 5; r++) {
+          $("#hint").click();
+          choose(0);
+          $("#give")?.click();
+          $("#next").click();
+        }
+      }
+    });
+    await q.evaluate(() => {
+      for (let quick of [false, true]) {
+        basket(quick);
+        document.querySelector("#start").click();
+        for (let i = 0; i < 7; i++) {
+          choose(1);
+          choose(0);
+        }
+      }
+      grid();
+      chooseCell(0);
+      choose(0);
+      guess();
+      choose(-1);
+      higher();
+      choose(true);
+      setup(1);
+      start();
+      while (g.phase !== "done") {
+        move("ready");
+        move("skip");
+      }
+    });
+    assert.deepEqual(errors, []);
+    console.log("Chrome OK", code);
+  } finally {
+    await b.close();
+    server?.close();
+  }
+})();

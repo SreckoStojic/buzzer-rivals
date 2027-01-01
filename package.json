@@ -1,0 +1,27 @@
+{
+  "name": "buzzer-rivals",
+  "version": "1.0.0",
+  "description": "Buzzer Rivals basketball arcade",
+  "scripts": {
+    "test": "node test.cjs",
+    "start": "node server.cjs",
+    "smoke": "node smoke.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SreckoStojic/buzzer-rivals.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SreckoStojic/buzzer-rivals/issues"
+  },
+  "homepage": "https://github.com/SreckoStojic/buzzer-rivals#readme",
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.3",
+    "@fontsource/barlow-condensed": "^6.0.3",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}
