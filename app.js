@@ -49,6 +49,7 @@ function page(html) {
     html +
     '<div id="error" role="alert"></div></section>';
   gameChrome();
+  gameMotion();
 }
 
 const yearName = (y) => y + "/" + String(+y + 1).slice(-2);
@@ -68,6 +69,7 @@ const seasonOptions = (years) =>
     .map((y) => '<option value="' + y + '">' + yearName(y) + "</option>")
     .join("");
 function home() {
+  lastScores=undefined;
   reset();
   main.innerHTML = `<div class="hero"><div class="derby" aria-hidden="true"><img class="derbyArt" src="hero.png?v=derby" fetchpriority="high" alt="" onload="this.parentElement?.classList.add('loaded')"><img src="club-RED.png" alt=""><img src="club-PAR.png" alt=""></div><div class="tag">1 NA 1 &nbsp; / &nbsp; 24 SEKUNDE</div><h1>EURO <span>501</span></h1><p>Biraj košarkaše i oduzimaj njihov učinak. Ko prvi stigne tačno do nule?</p><div class="actions"><button class="go" onclick="setup('queue')">Nađi rivala &nbsp; →</button><button id="createRoom" onclick="setup('online')">Kreiraj sobu</button><button id="joinRoom" onclick="join()">Uđi u sobu</button></div></div>
  <div class="leagueNav"><button onclick="hub('daily')"><i>05</i>Dnevni izazov</button><button onclick="hub('rank')"><i>VS</i>Ranked</button><button onclick="hub('top')"><i>#1</i>Rang-lista</button></div><div class="era"><div><small>ARHIVA EVROLIGE</small><div id="overview" aria-live="polite">Učitavanje…</div></div><button onclick="directory()">Istraži igrače ↗</button><button onclick="scoreQuiz()">Ko je pobedio? →</button></div><div class="title">Solo igre <span>Evroliga</span></div><div class="tiles">${[
@@ -470,7 +472,7 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
  const clues=['Klubovi',posName[b[0]]||'Prva sezona · '+yearName(h[0][1]),country?'<img width="22" height="16" alt="" src="'+country[1]+'"> '+country[0]:'Saigrač · '+(P[teammate?.[0]]?.[0]||'—'),b[1]?b[1]+' cm':'Saigrač · '+(P[teammate?.[0]]?.[0]||'—'),registration?.[2]?'Broj na poslednjem dresu · '+registration[2]:'Poslednji saigrač · '+(P[teammate?.[0]]?.[0]||'—')]
   function show() {
     page(
-      `<small>Pogodi igrača · ${used.length + 1}/5 · ${pts} PTS</small><p>${season}</p>${last ? '<div class="notice">' + last + "</div>" : ""}<div class="cluebox"><div class="row"><small>Klubovi</small><div class="markers" aria-label="Trag ${i + 1} od 5">${clues.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div></div>${timeline(h)}${clues
+      `<small>Pogodi igrača · ${used.length + 1}/5 · <span class="pointsValue">${pts}</span> PTS</small><p>${season}</p>${last ? '<div class="notice">' + last + "</div>" : ""}<div class="cluebox"><div class="row"><small>Klubovi</small><div class="markers" aria-label="Trag ${i + 1} od 5">${clues.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div></div>${timeline(h)}${clues
         .slice(1, i + 1)
         .map((h) => `<div class="clueline">${h}</div>`)
         .join(
@@ -943,7 +945,7 @@ function career(mode,span=[2000,2026]) {
         "</p>";
     let done = end && round === 5;
     if (done) save(title, score, score + "/500");
-    page(`<small>${title} · ${round}/5 · ${score} pts</small><h2>${promptText}</h2><div class="muted">Evroliga · ${periodText(span)}</div><div class="route">${list}</div>
+    page(`<small>${title} · ${round}/5 · <span class="pointsValue">${score}</span> pts</small><h2>${promptText}</h2><div class="muted">Evroliga · ${periodText(span)}</div><div class="route">${list}</div>
  ${end ? `<h3>${reveal ? P[id][0] : mode === 1 ? club(answer) : "Redosled klubova"}</h3><p>${feedback}</p><div class="actions"><button id="next" class="go">${done ? "Ponovo" : "Dalje →"}</button>${done ? shareBtn : ""}</div>` : `<div class="row"><b>${feedback || "3 pokušaja"}</b><button id="hint" ${level >= hint.length ? "disabled" : ""}>Trag −20</button></div><p>${hint.slice(0, level).join(" · ")}</p>${reveal ? '<div id="pick"></div>' : '<div class="grid">' + choices.map((c, i) => `<button onclick="choose(${i})" ${chosen.includes(c) ? "disabled" : ""}>${club(c)}</button>`).join("") + "</div>"}<br><button id="give">Otkrij rešenje</button>`}`);
     if (end) {
       $("#next").onclick = () => (done ? playerSetup(mode) : next());

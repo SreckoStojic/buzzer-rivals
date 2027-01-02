@@ -47,10 +47,17 @@ function crossMove(a) {
     }, 1100);
   }
 }
+let lastCrossCue;
 function drawCross(game, voted = false) {
   const id = room?.id ?? 0,
     done = game.phase === "done",
     mine = game.who === id;
+  const cue = [epoch, game.match, game.step].join("/");
+  if (game.last?.id === id && cue !== lastCrossCue) {
+    lastCrossCue = cue;
+    if(game.last.late) { if(!room){buzzer();pulse([35,45,35]);} }
+    else playCue(game.last.correct);
+  }
   const symbol = (i) => (i === game.first ? "X" : "O");
   const title = duelModes.cross[0];
   if (game.phase === "ready") {

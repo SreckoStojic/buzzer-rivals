@@ -58,8 +58,8 @@ function dock(active) {
 function allGames() {
   if (!$(".hero")) home();
   dock("games");
-  $(".tiles").previousElementSibling.previousElementSibling.scrollIntoView({
-    behavior: "smooth",
+  $(".catalogTitle").scrollIntoView({
+    behavior: motionOK() ? "smooth" : "instant",
   });
 }
 function sheet(html) {
@@ -159,6 +159,7 @@ function gameChrome() {
     b.className = "focusBtn";
     b.innerHTML = glyph("expand");
     b.title = "Ceo ekran";
+    b.setAttribute("aria-label",b.title);
     b.onclick = async () => {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
@@ -289,7 +290,9 @@ function mountDashboard() {
  <button onclick="hub('rank')"><span><small>1 NA 1 · ELO</small><b>Ranked</b><em id="homeTier">Put karijere</em></span>${glyph("duel")}</button>
  <button onclick="hub('top')">${glyph("top")} Rang-lista ↗</button>`;
   $(".era").after($(".tiles").previousElementSibling);
-  $(".tiles").insertAdjacentHTML("beforebegin", '<div id="shortcuts"></div>');
+  grid.previousElementSibling.classList.add("catalogTitle");
+  grid.insertAdjacentHTML("beforebegin", '<div class="resumeLabel">Nastavi da igraš</div><div id="shortcuts"></div>');
+  catalog(grid);
   main.append($(".era"));
   friendButton();
   const target = $("#hello");

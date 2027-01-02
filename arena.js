@@ -106,8 +106,8 @@ function buzzer() {
   tone.start(now);
   tone.stop(now + 0.33);
 }
-function pulse() {
-  if (preference("brHaptic") && navigator.vibrate) navigator.vibrate(38);
+function pulse(pattern = 38) {
+  if (preference("brHaptic") && navigator.vibrate) navigator.vibrate(pattern);
 }
 function unlockSound() {
   if (!preference("brSound") || !window.AudioContext) return;
@@ -122,7 +122,7 @@ function timerSignal(t) {
   if (key === signalKey) return;
   signalKey = key;
   buzzer();
-  pulse();
+  pulse([35,45,35]);
 }
 function recordMatch(title, diff) {
   if(me?.guest)return;
@@ -260,7 +260,7 @@ function previewPick(i){
 }
 let lastCue="";
 function playCue(ok){
-  if(!ok)pulse();
+  pulse(ok ? 16 : [28,35,28]);
   if(!preference("brSound")||soundContext?.state!=="running")return;
   const c=soundContext,o=c.createOscillator(),amp=c.createGain(),t=c.currentTime;
   o.type="sine";
