@@ -22,7 +22,7 @@ let choose,
   offset = 0,
   previous = "",
   resultText = "";
-const season = "Evroliga • 2023/24 • Regularna sezona";
+let season = "Evroliga • 2023/24 • Regularna sezona";
 const icons = [
   "M4 19V5m-3 3 3-3 3 3m10-3v14m-3-3 3 3 3-3",
   "M3 21v-2q0-5 7-5m-5-7a5 5 0 1 0 10 0 5 5 0 1 0-10 0m9 8a3 3 0 1 1 4 3v1m0 3h.1",
@@ -71,10 +71,10 @@ function home() {
      "Više ili manje",
      "Uporedi statistiku i produži niz.",
      "#b2a1ff",
-     "higher()",
+     "statsSetup('higher')",
    ],
    ["Pogodi igrača", "Pet tragova za skriveno ime.", "#ff8e46", "playerSetup(-1)"],
-   ["Dnevna mreža", "Devet polja, devet pokušaja.", "#62d9a8", "grid()"],
+   ["Dnevna mreža", "Devet polja, devet pokušaja.", "#62d9a8", "statsSetup('grid')"],
    ["Trening 501", "Vežbaj završnicu bez rivala.", "#74bcff", "setup(1)"],
  ]
    .map(
@@ -176,7 +176,7 @@ async function share(el) {
   }
 }
 const shareBtn = '<button onclick="share(this)">Podeli rezultat</button>';
-function picker(pool, cb, showClub = true, source = P) {
+function picker(pool, cb, showClub = true, source = statPlayers) {
   available = pool;
   choose = cb;
   $("#pick").innerHTML =
@@ -186,7 +186,7 @@ function picker(pool, cb, showClub = true, source = P) {
     $("#opts").innerHTML =
       available
         .filter((p) => clean(p[0]).includes(clean($("#q").value)))
-        .slice(0, source === P ? 500 : 100)
+        .slice(0, source === statPlayers ? 500 : 100)
         .map(
           (p) =>
             `<button class="row" onclick="choose(${source.indexOf(p)})"><span class="person"><i>${p[0]
@@ -195,7 +195,7 @@ function picker(pool, cb, showClub = true, source = P) {
               .map((n) => n[0])
               .join(
                 "",
-              )}</i>${p[0]}</span><span class="muted">${showClub ? p[1].map((c) => clubs[c]).join(" / ") : ""}</span></button>`,
+              )}</i>${p[0]}</span><span class="muted">${showClub ? p[1].map(displayClub).join(" / ") : ""}</span></button>`,
         )
         .join("") || "Nema rezultata";
   };
@@ -206,11 +206,12 @@ function setup(mode) {
   reset();
   again = mode;
   if(mode!==1)return onlineMenu(mode==="queue");
-  page(`<small>${season}</small><h2>Solo trening</h2>
+  page(`<small>Evroliga · Regularna sezona</small><h2>Solo trening</h2><div id="period"></div>
  <div class="notice">${displayName()}</div>
  <label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label>
  <p>Za 24 sekunde izaberi košarkaša. Njegov sezonski zbir se oduzima od tvog rezultata. Pređeš li nulu, gubiš potez. Svako ime možeš koristiti samo jednom u meču.</p><p>Na 50 ili manje biraš kategoriju. Imaš 12 rundi da stigneš do nule.</p>
  <button class="go" onclick="start()">Počni →</button>`);
+ readTraining=filterSeasons("#period","euro");
 }
 function join() {
   if (!me) return account(false, join);
@@ -219,7 +220,8 @@ function join() {
     '<small>Online duel</small><h2>Uđi u sobu</h2><input id="code" maxlength="6" placeholder="Kod sobe"><button class="go" onclick="connect({type:&#39;join&#39;,code:document.querySelector(&#39;#code&#39;).value.trim().toUpperCase()})">Pridruži se →</button>',
   );
 }
-function start() {
+function start(){return loadMatch("euro",readTraining(),startTraining)}
+function startTraining() {
   let total = +$("#total").value;
   g = create([displayName()],total);
   offset = 0;
@@ -254,7 +256,7 @@ async function remote(a,retries=2) {
     let res = await fetch("/room", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...room, ...a, seq: g?.log.length }),
+      body: JSON.stringify({ ...room, ...a,loaded:loadedCode, seq: g?.log.length }),
       signal: AbortSignal.timeout(5000),
     });
     let d = await res.json();
@@ -268,6 +270,9 @@ async function remote(a,retries=2) {
       throw Error(d.error || "Neuspešan ulazak");
     }
     room = { code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
+    if(d.players){statPlayers=d.players;loadedCode=d.code}
+    if(d.mode==="euro"&&!d.season){statPlayers=P;loadedCode=""}
+    season=d.season||"Evroliga · 2023/24 · Regularna sezona"
     offset = d.now - Date.now();
     g = d.game;
     let state = JSON.stringify([g, d.voted]);
@@ -310,12 +315,12 @@ function tick() {
 function move(type, index) {
   let a = { type, index, seq: g.log.length, k: +$("#category")?.value };
   if (room) return remote(a);
-  if (act(g, g.who, a, P)) render();
+  if (act(g, g.who, a, statPlayers)) render();
 }
 function render(voted) {
   if(g?.mode)return renderOnline(voted);
   const trainingTurn=!room && g?.names.length===1 && g.phase==="ready";
-  if(trainingTurn)act(g,0,{type:"ready"},P);
+  if(trainingTurn)act(g,0,{type:"ready"},statPlayers);
   const restore = !trainingTurn &&
     document.querySelector("#clock") &&
     document.querySelector("#q") &&
@@ -329,14 +334,14 @@ function render(voted) {
   if (!restore) scrollTo(0, 0);
   if (!g)
     return page(
-      `<small>${duelModes[room.mode||"euro"][0]} · 1 na 1 ${periodText(room.span)}</small><h2>Čekamo rivala</h2><p>Podeli link sa prijateljem ili mu pošalji kod sobe.</p><strong>${room.code}</strong><input id="invite" readonly aria-label="Link za poziv" value="${location.origin}/?join=${room.code}" onclick="this.select()"><div class="actions"><button class="go" onclick="sendInvite(this,true)">Pozovi prijatelja ↗</button><button onclick="sendInvite(this,false)">Kopiraj link</button></div>`,
+      `<small>${duelModes[room.mode||"euro"][0]} · 1 na 1 ${room.mode==="euro"?season:periodText(room.span)}</small><h2>Čekamo rivala</h2><p>Podeli link sa prijateljem ili mu pošalji kod sobe.</p><strong>${room.code}</strong><input id="invite" readonly aria-label="Link za poziv" value="${location.origin}/?join=${room.code}" onclick="this.select()"><div class="actions"><button class="go" onclick="sendInvite(this,true)">Pozovi prijatelja ↗</button><button onclick="sendInvite(this,false)">Kopiraj link</button></div>`,
     );
   let mine = !room || room.id === g.who,
     done = g.phase === "done",
     live = g.phase === "live";
   let board = `<div class="row game-head"><small>Euro ${g.total} &nbsp; / &nbsp; Runda ${g.round} od 12</small>${live ? '<span id="clock">24</span>' : ""}</div><div class="${g.names.length === 2 ? "grid" : ""}">${g.names.map((n, i) => `<div class="score ${!done && g.who === i ? "active" : ""}"><div class="score-name">${n}${room?.id === i ? " (ti)" : ""}</div><strong>${g.score[i]}</strong><div class="progress"><div style="width:${(100 * g.score[i]) / g.total}%"></div></div></div>`).join("")}</div>`;
   if(room){
-    board=duelBoard("Euro "+g.total,"Runda "+g.round+" / 12")
+    board=duelBoard("Euro "+g.total,"Runda "+g.round+" / 12")+(!live?"<p>"+season+"</p>":"")
     const play=g.log[0]
     if(play&&!done)board+=`<div class="lastPlay"><span>${g.names[play.id]} · ${play.name}</span><b>${play.bust?"BUST":"−"+play.v}</b></div>`
   }
@@ -372,7 +377,7 @@ function render(voted) {
   if(live)updateClock(Math.ceil((g.until-Date.now()-offset)/1000));
   if (live && mine)
     picker(
-      P.filter((p, i) => !g.used.includes(i)).sort((a, b) =>
+      statPlayers.filter((p, i) => !g.used.includes(i)).sort((a, b) =>
         a[0].localeCompare(b[0]),
       ),
       (i) => move("pick", i),
@@ -405,11 +410,11 @@ const clubs = {
   ZAL: "Žalgiris",
   MUN: "Bajern",
 };
-function higher(a = rand(P.slice(0, 180)), n = 0, last = "") {
+function higher(a = rand(statPlayers.slice(0, 180)), n = 0, last = "") {
   reset();
-  let k = rand([3, 4, 5, 6, 7, 8, 10]),
+  let k = rand([3, 4, 5, 6, 7, 8, 10].filter(k=>statPlayers.some(p=>p[k]!==a[k]))),
     b = rand(
-      P.filter((p) => p[10] >= 10 && p[k] !== a[k])
+      statPlayers.filter((p) => p[k] !== a[k])
         .sort((p, q) => Math.abs(p[k] - a[k]) - Math.abs(q[k] - a[k]))
         .slice(0, Math.max(15, 250 - n * 24)),
     );
@@ -482,47 +487,17 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
 }
 function grid() {
   reset();
-  let day = Math.floor(Date.now() / 86400000),
-    teams = Object.keys(clubs),
-    cols = [
-      "150+ poena",
-      "60+ skokova",
-      "30+ asist.",
-      "15+ trojki",
-      "20+ mečeva",
-      "10+ ukradenih",
-    ],
-    test = [
-      (p) => p[3] >= 150,
-      (p) => p[4] >= 60,
-      (p) => p[5] >= 30,
-      (p) => p[6] >= 15,
-      (p) => p[10] >= 20,
-      (p) => p[7] >= 10,
-    ];
-  let order = [day % 6, (day + 1) % 6, (day + 3) % 6],
-    rows = [];
-  function ok(p, i) {
-    return p[1].includes(rows[Math.floor(i / 3)]) && test[order[i % 3]](p);
-  }
-  function solve(i, u) {
-    return (
-      i === rows.length * 3 ||
-      P.some((p) => ok(p, i) && !u.includes(p) && solve(i + 1, [...u, p]))
-    );
-  }
-  for (let t of teams.slice(day % 18).concat(teams.slice(0, day % 18))) {
-    rows.push(t);
-    if (!solve(0, [])) rows.pop();
-    if (rows.length === 3) break;
-  }
+  const P=statPlayers
+  const {teams:rows,cols:rules}=gridRules(P)
+  const cols=rules.map(([k,n])=>n+"+ "+["","","","poena","skokova","asist.","trojki","ukradenih","","","mečeva"][k])
+  function ok(p,i){const [k,min]=rules[i%3];return p[1].includes(rows[Math.floor(i/3)])&&p[k]>=min}
   let cells = Array(9).fill(""),
     taken = [],
     tries = 9,
     msg = "";
   function draw() {
     page(
-      `<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button class="${c ? "filled" : ""}" ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${clubs[rows[Math.floor(i / 3)]]}<span>${cols[order[i % 3]]}</span><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? shareBtn : ""}`,
+      `<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button class="${c ? "filled" : ""}" ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${displayClub(rows[Math.floor(i / 3)])}<span>${cols[i % 3]}</span><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? shareBtn : ""}`,
     );
   }
   window.chooseCell = (i) => {

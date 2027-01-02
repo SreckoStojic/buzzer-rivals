@@ -1,6 +1,7 @@
+const { gridRules, statTitle } = require("./stat-rules");
 const { validSpan, within, inPeriod, seasonModes } = require("./seasons.js");
 const L = require("./league.json"),
-  P = require("./players"),
+  legacy = require("./players"),
   modes = require("./modes"),
   squads = require("./squads");
 const { randomUUID } = require("node:crypto");
@@ -29,13 +30,13 @@ const labels = [
   "Trojke",
   "Ukradene lopte",
 ];
-const season = "Evroliga · 2023/24 · Regularna sezona";
+
 const teams = Object.keys(L.teams);
 const played = L.games.filter(
   (g) => Number.isInteger(g[7]) && Number.isInteger(g[8]) && g[7] !== g[8],
 );
 const active = squads.filter((s) => s[2].length >= 8);
-const pool = P.filter((p) => p[1].length === 1);
+
 function option(title, detail, right, others, n = 4) {
   const choices = shuffle([
     right,
@@ -55,7 +56,9 @@ function canPlay(mode, span) {
     return played.filter((t) => within(t[0], span)).length >= 5;
   return career.filter((i) => inPeriod(L.history[i], span)).length >= 5;
 }
-function question(g) {
+function question(g, data) {
+  const P = data?.players || legacy,
+    season = g.season || "Evroliga · 2023/24 · Regularna sezona";
   const m = g.mode,
     idx = g.round - 1;
   const draw = (list) => {
@@ -81,8 +84,10 @@ function question(g) {
     };
   }
   if (m === "basket" || m === "quick" || m === "higher") {
-    const k = pick([3, 4, 5, 6, 7]),
-      list = shuffle(P.slice(0, 180));
+    const list = shuffle(P.slice(0, 180)),
+      k = pick(
+        [3, 4, 5, 6, 7].filter((k) => list.some((p) => p[k] !== list[0][k])),
+      );
     if (m === "higher") {
       const a = list[0],
         b = list.find((p) => p[k] !== a[k]);
@@ -115,7 +120,19 @@ function question(g) {
         " · " +
         min +
         "+ " +
-        ["", "", "", "poena", "skokova", "asistencija"][k],
+        [
+          "",
+          "",
+          "",
+          "poena",
+          "skokova",
+          "asistencija",
+          "trojki",
+          "ukradenih",
+          "",
+          "",
+          "mečeva",
+        ][k],
       season + " · Polje " + (idx + 1),
       pick(P.filter(valid))[0],
       P.filter((p) => !valid(p)).map((p) => p[0]),
@@ -217,15 +234,16 @@ function question(g) {
 }
 function pickTop(list, k, count) {
   const sorted = list.sort((a, b) => b[k] - a[k]);
-  const top = pick(sorted.slice(0, 30));
+  const top = pick(sorted.slice(0, 30).filter((p) => p[k] > sorted.at(-1)[k]));
   return [
     top,
     ...shuffle(sorted.filter((p) => p[k] < top[k])).slice(0, count - 1),
   ];
 }
-function create(mode, names, span) {
+function create(mode, names, span, data) {
   const g = {
     mode,
+    season: data ? statTitle(data) : undefined,
     span,
     names,
     match: randomUUID(),
@@ -241,20 +259,8 @@ function create(mode, names, span) {
     who: 0,
   };
   if (mode === "grid") {
-    const cols = [
-      [3, 150],
-      [4, 60],
-      [5, 30],
-    ];
-    const valid = shuffle(pool.flatMap((p) => p[1])).filter((c) =>
-      cols.every(([k, n]) => P.some((p) => p[1].includes(c) && p[k] >= n)),
-    );
-    valid.sort();
-    const start = Math.floor(Date.now() / 86400000) % valid.length;
-    g.cells = valid
-      .concat(valid)
-      .slice(start, start + 3)
-      .flatMap((c) => cols.map((col) => [c, ...col]));
+    const { teams, cols } = gridRules(data?.players || legacy);
+    g.cells = teams.flatMap((c) => cols.map((col) => [c, ...col]));
   }
   if (mode === "lineup") {
     g.squad = pick(rosterIndices(span));
@@ -269,7 +275,7 @@ function phase(g, name, now, ms = 24000) {
   g.step++;
   g.until = now + ms;
 }
-function begin(g, now) {
+function begin(g, now, data) {
   g.picks = [null, null];
   g.award = [0, 0];
   g.steal = false;
@@ -278,21 +284,21 @@ function begin(g, now) {
     g.who = (g.round - 1) % 2;
     phase(g, "shot", now);
   } else {
-    g.q = question(g);
+    g.q = question(g, data);
     phase(g, "live", now);
   }
 }
-function act(g, id, a, now) {
+function act(g, id, a, now, data) {
   const valid = a.match === g.match && a.step === g.step;
   if (g.phase === "ready") {
     if (valid && a.type === "ready") g.ready[id] = true;
-    if (g.ready.every(Boolean)) begin(g, now);
+    if (g.ready.every(Boolean)) begin(g, now, data);
     return;
   }
   if (g.phase === "review") {
     if (now >= g.until) {
       g.round++;
-      begin(g, now);
+      begin(g, now, data);
     }
     return;
   }
@@ -309,7 +315,7 @@ function act(g, id, a, now) {
     )
       return;
     g.value = expired ? 1 : a.index;
-    g.q = question(g);
+    g.q = question(g, data);
     phase(g, "live", now);
     return;
   }

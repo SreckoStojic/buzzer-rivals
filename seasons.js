@@ -35,7 +35,11 @@ function periodText(span) {
 }
 function filterSeasons(root, mode, changed = () => {}) {
   const card = $(root);
-  if (mode !== "directory" && !seasonModes.includes(mode)) {
+  if (
+    mode !== "directory" &&
+    !seasonModes.includes(mode) &&
+    !statModes.includes(mode)
+  ) {
     card.innerHTML = "";
     return () => undefined;
   }
@@ -50,10 +54,67 @@ function filterSeasons(root, mode, changed = () => {}) {
  <div class="rangeLabels"><label for="fromYear">Od <b></b></label><label for="toYear">Do <b></b></label></div>
  <div class="rangeTrack"><div></div><input aria-label="Početna sezona" type="range" min="2000" max="2026" id="fromYear"><input aria-label="Završna sezona" type="range" min="2000" max="2026" id="toYear"></div>
  ${careers ? "<div class='rangeNote'>Igrači aktivni u izabranom periodu · Tragovi iz cele karijere.</div>" : ""}</div>`;
+  let catalog;
+  const note = document.createElement("div");
+  if (statModes.includes(mode)) {
+    note.className = "rangeNote";
+    card.firstChild.append(note);
+    if (location.protocol === "file:")
+      catalog = [{ year: 2023, count: 306, total: 306 }];
+    else
+      fetch("/api/seasons")
+        .then((r) => r.json())
+        .then((rows) => {
+          if (Array.isArray(rows)) {
+            catalog = rows;
+            describe();
+          }
+        })
+        .catch(() => {});
+  }
+  function describe() {
+    if (!catalog) return;
+    const matches = catalog.filter((t) => within(t.year, span));
+    note.replaceChildren();
+    if (!matches.length) {
+      note.textContent =
+        "Nema dovoljno podataka u ovom periodu. Proširi raspon.";
+      return;
+    }
+    const list = document.createElement("details");
+    list.className = "statCoverage";
+    const heading = document.createElement("summary");
+    const full = matches.filter((t) => t.count === t.total).length;
+    heading.textContent =
+      matches.length === 1
+        ? yearName(matches[0].year) +
+          " · " +
+          matches[0].count +
+          "/" +
+          matches[0].total +
+          " utakmica"
+        : "Dostupne sezone: " + matches.length + " · Kompletne: " + full;
+    list.append(heading);
+    for (const t of matches) {
+      const row = document.createElement("div");
+      row.className = "row";
+      const label = document.createElement("span");
+      label.textContent = yearName(t.year);
+      const bar = document.createElement("progress");
+      bar.max = t.total;
+      bar.value = t.count;
+      bar.setAttribute("aria-label", yearName(t.year));
+      row.append(label, bar, t.count + "/" + t.total);
+      list.append(row);
+    }
+    note.append(list);
+    if (matches.length > 1) note.append("Jedna sezona po meču");
+  }
   const handles = [...card.querySelectorAll("input")],
     track = card.querySelector(".rangeTrack"),
     labels = card.querySelectorAll("label b");
   function draw() {
+    describe();
     handles.forEach((h, i) => {
       h.value = span[i];
       labels[i].textContent = yearName(span[i]);
@@ -129,4 +190,52 @@ function playerSetup(mode) {
   const read = filterSeasons("#period", key);
   $("#playPeriod").onclick = () =>
     mode < 0 ? guess([], 0, "", read()) : career(mode, read());
+}
+let statPlayers = typeof P !== "undefined" ? P : [],
+  loadedCode = "",
+  readTraining;
+function useDataset(data) {
+  statPlayers = data.players;
+  season = statTitle(data);
+  loadedCode = "";
+}
+function statsSetup(mode) {
+  reset();
+  page(
+    `<small>Evroliga · Regularna sezona</small><h2>${duelModes[mode][0]}</h2><div id="period"></div><button class="go">Igraj →</button>`,
+  );
+  const read = filterSeasons("#period", mode);
+  $("section .go").onclick = () =>
+    loadMatch(mode, read(), mode === "grid" ? grid : higher);
+}
+async function loadMatch(mode, span, play) {
+  if (location.protocol === "file:") {
+    if (!within(2023, span)) {
+      $("#error").textContent = "Za statistiku otvori sajt.";
+      return;
+    }
+    statPlayers = P;
+    season = "Evroliga · 2023/24 · Regularna sezona";
+    return play();
+  }
+  const token = epoch,
+    button = $("section .go");
+  button.disabled = true;
+  $("#error").textContent = "Učitavanje…";
+  try {
+    const res = await fetch(
+      "/api/seasons?mode=" + mode + "&from=" + span[0] + "&to=" + span[1],
+      { signal: AbortSignal.timeout(18000) },
+    );
+    const data = await res.json();
+    if (token !== epoch) return;
+    if (!res.ok) throw Error(data.error);
+    useDataset(data);
+    play();
+  } catch (e) {
+    if (token === epoch)
+      $("#error").textContent = e.message || "Pokušaj ponovo.";
+  } finally {
+    button.disabled = false;
+  }
 }

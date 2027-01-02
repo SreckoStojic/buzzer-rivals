@@ -1,6 +1,6 @@
 const { randomUUID, randomBytes } = require("node:crypto");
 const modes = require("./modes");
-module.exports = async function queue(db, user, a, gameFor) {
+module.exports = async function queue(db, user, a, gameFor, dataset) {
   const now = Date.now();
   if (typeof a.ticket !== "string" || !/^[-a-f0-9]{36}$/.test(a.ticket))
     return { error: "Neispravna pretraga." };
@@ -60,6 +60,7 @@ module.exports = async function queue(db, user, a, gameFor) {
       code = randomBytes(3).toString("hex").toUpperCase();
       key = randomUUID();
       const r = {
+        dataset,
         mode,
         span: a.span,
         total,

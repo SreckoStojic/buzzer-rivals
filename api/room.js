@@ -1,12 +1,17 @@
+const { statModes, statTitle } = require("../stat-rules");
+const { select } = require("../season-data.cjs");
 const crypto = require("crypto"),
   P = require("../players"),
   { create, act } = require("../engine");
 const online = require("../online.cjs"),
   modes = require("../modes.js");
 function gameFor(r, names) {
-  return !r.mode || r.mode === "euro"
-    ? { ...create(names, r.total), match: crypto.randomUUID() }
-    : online.create(r.mode, names, r.span);
+  const game =
+    !r.mode || r.mode === "euro"
+      ? { ...create(names, r.total), match: crypto.randomUUID() }
+      : online.create(r.mode, names, r.span, r.dataset);
+  if (r.dataset) game.season = statTitle(r.dataset);
+  return game;
 }
 let db;
 module.exports = async (req, res) => {
@@ -26,7 +31,18 @@ module.exports = async (req, res) => {
       return fail(400, "Neispravan zahtev");
     const profile = await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    let dataset;
     if (
+      ["new", "queue"].includes(a.type) &&
+      statModes.includes(a.mode ?? "euro")
+    ) {
+      dataset = await select(db, a.mode ?? "euro", a.span);
+      if (!dataset)
+        return fail(
+          422,
+          "Nema dovoljno podataka u ovom periodu. Proširi raspon.",
+        );
+    } else if (
       ["new", "queue"].includes(a.type) &&
       a.span !== undefined &&
       !online.canPlay(a.mode, a.span)
@@ -36,7 +52,13 @@ module.exports = async (req, res) => {
         "Nema dovoljno podataka u ovom periodu. Proširi raspon.",
       );
     if (["queue", "waiting", "cancel"].includes(a.type)) {
-      const result = await require("../queue.cjs")(db, profile, a, gameFor);
+      const result = await require("../queue.cjs")(
+        db,
+        profile,
+        a,
+        gameFor,
+        dataset,
+      );
       return res.status(result.error ? 400 : 200).json(result);
     }
     const name = profile.username;
@@ -54,6 +76,7 @@ module.exports = async (req, res) => {
       key = crypto.randomUUID();
       r = {
         name,
+        dataset,
         mode: a.mode || "euro",
         span: a.span,
         keys: [key],
@@ -94,11 +117,12 @@ module.exports = async (req, res) => {
     let id = r.keys.indexOf(key);
     if (id < 0 || r.users?.[id] !== profile.id)
       return fail(403, "Nevažeća sesija");
+    const players = r.dataset?.players || P;
     if (r.game) {
       if (r.game.mode && r.game.phase !== "done")
-        online.act(r.game, id, a, now);
+        online.act(r.game, id, a, now, r.dataset);
       else if (r.game.phase === "live" && Date.now() >= r.game.until)
-        act(r.game, r.game.who, {}, P);
+        act(r.game, r.game.who, {}, players);
       else if (a.type === "rematch" && r.game.phase === "done") {
         if (!r.votes.includes(id)) r.votes.push(id);
         if (r.votes.length === 2) {
@@ -106,7 +130,7 @@ module.exports = async (req, res) => {
           r.votes = [];
         }
       } else if (!r.game.mode && a.seq === r.game.log.length)
-        act(r.game, id, a, P);
+        act(r.game, id, a, players);
     }
     let state = JSON.stringify(r);
     if (row && state !== row.state) {
@@ -122,6 +146,9 @@ module.exports = async (req, res) => {
       key,
       code,
       mode: r.mode || "euro",
+      season: r.dataset && statTitle(r.dataset),
+      players:
+        r.mode === "euro" && a.loaded !== code ? r.dataset?.players : undefined,
       span: r.span,
       game: r.game?.mode ? online.view(r.game, id) : r.game,
       voted: r.votes.includes(id),

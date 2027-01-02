@@ -172,7 +172,7 @@ const { chromium } = require("playwright-core"),
         }
       }
     });
-    await q.evaluate(() => {
+    await q.evaluate(async () => {
       grid();
       chooseCell(0);
       choose(0);
@@ -181,7 +181,7 @@ const { chromium } = require("playwright-core"),
       higher();
       choose(true);
       setup(1);
-      start();
+      await start();
       while (g.phase !== "done") {
         if (g.phase !== "live" || !document.querySelector("#q"))
           throw Error("Training should start automatically");

@@ -8,6 +8,7 @@ let cookie = "",
   cookies = {};
 async function request(body, status = 200, route = handler) {
   let data;
+  delete body.players;
   if (body.game) delete body.game;
   await route(
     {

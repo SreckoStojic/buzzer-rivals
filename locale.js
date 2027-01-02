@@ -1,4 +1,7 @@
 const phrases = `
+Kompletne|Complete
+Jedna sezona po meču|One season per match
+Dostupne sezone|Available seasons
 Period|Season range
 Do|To
 Nasumična sezona|Random season

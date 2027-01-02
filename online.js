@@ -55,7 +55,7 @@ function renderOnline(voted) {
       (g.limit ? "/" + g.limit : ""),
   );
   if (ready)
-    html += `<h2>${title}</h2><small>${periodText(g.span)}</small><p>${desc}</p><p>${g.limit ? "Ista pitanja za oboje · 100 poena za tačan odgovor" : "Naizmenični napadi"} · 24 sekunde</p><button class="go" onclick="onlineAction('ready')" ${g.ready[id] ? "disabled" : ""}>${g.ready[id] ? "Čekamo rivala…" : "Spreman sam →"}</button>`;
+    html += `<h2>${title}</h2><small>${g.season||periodText(g.span)}</small><p>${desc}</p><p>${g.limit ? "Ista pitanja za oboje · 100 poena za tačan odgovor" : "Naizmenični napadi"} · 24 sekunde</p><button class="go" onclick="onlineAction('ready')" ${g.ready[id] ? "disabled" : ""}>${g.ready[id] ? "Čekamo rivala…" : "Spreman sam →"}</button>`;
   else if (g.phase === "shot")
     html += mine
       ? `<h2>Izaberi šut</h2><p>Više poena znači više ponuđenih odgovora.</p><div class="actions">${[1, 2, 3].map((n) => `<button onclick="onlineAction('shot',${n})">+${n}</button>`).join("")}</div>`

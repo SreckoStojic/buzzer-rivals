@@ -557,3 +557,8 @@ section:has(.finish) .actions {
     font-size: 18px;
   }
 }
+.statCoverage{margin:6px 0 9px;color:var(--ink)}
+.statCoverage summary{cursor:pointer;padding:6px 0}
+.statCoverage .row{font:14px B;gap:10px;margin-top:6px}
+.statCoverage progress{flex:1;min-width:30px;width:auto;height:7px;accent-color:#ff7629}
+.statCoverage[open]{max-height:210px;overflow:auto;padding-right:6px}
