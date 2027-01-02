@@ -191,7 +191,7 @@ function records() {
 async function share(el) {
   try {
     await navigator.clipboard.writeText(tr(resultText));
-    el.textContent = "Kopirano ✓";
+    uxNotice("Kopirano ✓");
   } catch {
     prompt(tr("Kopiraj rezultat"), tr(resultText));
   }
@@ -205,8 +205,7 @@ function picker(pool, cb, showClub = true, source = statPlayers) {
   mobilePicker();
   window.filterNames = () => {
     $("#opts").innerHTML =
-      available
-        .filter((p) => clean(p[0]).includes(clean($("#q").value)))
+      playerSearch(available,$("#q").value)
         .slice(0, source === statPlayers ? 500 : 100)
         .map(
           (p) =>
@@ -221,6 +220,7 @@ function picker(pool, cb, showClub = true, source = statPlayers) {
         .join("") || "Nema rezultata";
   };
   filterNames();
+  if(matchMedia("(pointer:fine)").matches&&!$("#profile"))$("#q").focus({preventScroll:true});
 }
 function setup(mode) {
   if (mode !== 1 && !me) return account(false, () => setup(mode));
@@ -242,9 +242,8 @@ function join() {
   );
 }
 function start(){return loadMatch("euro",readTraining(),startTraining)}
-function startTraining() {
-  let total = selectedFormat();
-  const config=format501(total); g = create([displayName()],config.total,config.variant); g.coach=$("#coach").checked;
+function startTraining(total=selectedFormat(),coach=$("#coach").checked) {
+  const config=format501(total); g = create([displayName()],config.total,config.variant); g.coach=coach;g.startFormat=total;
   offset = 0;
   render();
   loop = setInterval(tick, 150);
@@ -324,11 +323,13 @@ async function remote(a,retries=2) {
 function updateClock(t) {
   timerSignal(t);
   const el = $("#clock");
+  if(el&&t>0&&t<=5)el.setAttribute("aria-label",t+" s");else el?.removeAttribute("aria-label");
   if (!el) return;
   el.textContent = String(Math.max(0, t)).padStart(2, "0");
   el.classList.toggle("urgent", t <= 5);
   if ($(".expanded .seconds"))
     $(".expanded .seconds").textContent = el.textContent;
+  $(".expanded .seconds")?.classList.toggle("urgent", t<=5);
   el.style.setProperty(
     "--time",
     Math.min(1, Math.max(0, t / (g?.seconds||($("#crossBoard")?60:24)))) * 360 + "deg",
@@ -402,7 +403,7 @@ function render(voted) {
     if(room)recordMatch(formatLabel(g),g.score[1-room.id]-g.score[room.id])
     else if (!voted)
       save(formatLabel(g), g.score[0], title + " · " + g.score.join(" / "));
-    content = (room?podium(g.score[1-room.id]-g.score[room.id]):resultCard("euro",g.score[0],0,title,formatLabel(g),g.score[0]===0)+trainingRecap(g))+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : g.wins&&!g.seriesOver?"Sledeća partija":"Revanš"}</button>${shareBtn}</div>`;
+    content = (room?podium(g.score[1-room.id]-g.score[room.id]):resultCard("euro",g.score[0],0,title,formatLabel(g),g.score[0]===0)+trainingRecap(g))+`<div class="actions"><button class="go" onclick="room?move('rematch'):replayTraining(g.startFormat,g.coach)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : g.wins&&!g.seriesOver?"Sledeća partija":"Revanš"}</button>${shareBtn}</div>`;
   } else if (!mine) content = "<p>Na potezu je " + g.names[g.who] + ".</p>";
   else if (!live)
     content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni ${g.seconds||24} s →</button>`;
@@ -514,7 +515,7 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026],review=[]) {
         else {
           save("Pogodi igrača", pts, pts + " / 500");
           page(
-            `${resultCard("guess",pts,500)}<p>${msg}</p>${answerBook(review)}<div class="actions"><button class="go" onclick="playerSetup(-1)">Ponovi</button>${shareBtn}</div>`,
+            `${resultCard("guess",pts,500)}<p>${msg}</p>${answerBook(review)}<div class="actions"><button class="go" onclick="guess([],0,&quot;&quot;,[${span}])">Ponovi</button>${shareBtn}</div>`,
           );
         }
       },
@@ -569,6 +570,7 @@ function grid() {
       },
       false,
     );
+    $("#q").focus({preventScroll:true});
   };
   draw();
 }
@@ -666,6 +668,7 @@ function lineup(missing) {
   page(`<small>Evroliga · Regularna sezona</small><h2>${title}</h2><p>${missing ? "Pogodi ko nedostaje u petorci." : "Pogodi pet najčešćih startera i sve rezerve koje su nastupile za klub."} Kod istog broja startova prednost ima veća minutaža. Klikni na dres za zastavu i visinu. Dodatni trag vredi −20 bodova.</p>
  <div id="period"></div><label>Sezona<select id="year">${seasonOptions(years)}</select></label><label>Klub<select id="team"></select></label><p class="muted" id="coverage"></p><button class="go" id="begin">Igraj →</button>`);
   const selector = $("#year");
+  let replay;
   let limits
   function listYears(span,initial=false){
     limits=span
@@ -708,9 +711,12 @@ function lineup(missing) {
     } catch {}
   };
   const bounds=filterSeasons("#period",missing?"missing":"lineup",listYears);listYears(bounds(),true);
-  $("#begin").onclick = () => {
+  $("#begin").onclick = () => startLineup($("#team").value);
+  function startLineup(team){
+    over=false;points=0;target=-1;message="";missed.clear();
+    replay=()=>startLineup(team);
     current = rand(
-      pool.filter((t) => !$("#team").value || t[1] === $("#team").value),
+      pool.filter((t) => !team || t[1] === team),
     );
     if (!current) return;
     let list = current[2];
@@ -818,7 +824,7 @@ function lineup(missing) {
     );
     guide();
     if (over) {
-      $("#next").onclick = () => lineup(missing);
+      $("#next").onclick = replay;
       return;
     }
     $("#give").onclick = () => {
@@ -967,7 +973,7 @@ function career(mode,span=[2000,2026]) {
     page(`${done?resultCard(["career","hidden","both","order"][mode],score,500)+answerBook(review):stages(round,5)}<small>${title} · ${round}/5 · <span class="pointsValue">${score}</span> pts</small><h2>${promptText}</h2><div class="muted">Evroliga · ${periodText(span)}</div><div class="route">${list}</div>
  ${end ? `<h3>${reveal ? P[id][0] : mode === 1 ? club(answer) : "Redosled klubova"}</h3><p>${feedback}</p><div class="actions"><button id="next" class="go">${done ? "Ponovo" : "Dalje →"}</button>${done ? shareBtn : ""}</div>` : `<div class="row"><b>${feedback || "3 pokušaja"}</b><button id="hint" ${level >= hint.length ? "disabled" : ""}>Trag −20</button></div><p>${hint.slice(0, level).join(" · ")}</p>${reveal ? '<div id="pick"></div>' : '<div class="grid">' + choices.map((c, i) => `<button onclick="choose(${i})" ${chosen.includes(c) ? "disabled" : ""}>${club(c)}</button>`).join("") + "</div>"}<br><button id="give">Otkrij rešenje</button>`}`);
     if (end) {
-      $("#next").onclick = () => (done ? playerSetup(mode) : next());
+      $("#next").onclick = () => (done ? career(mode,span) : next());
       return;
     }
     $("#hint").onclick = () => {
@@ -1130,7 +1136,7 @@ function scoreQuiz() {
           (n === 5 ? shareBtn : "") +
           "</div>",
       );
-      $("#next").onclick = n < 5 ? next : scoreQuiz;
+      $("#next").onclick = n < 5 ? next : ()=>{n=points=0;used=[];review.length=0;next()};
     };
   }
 }
@@ -1167,6 +1173,7 @@ function mobilePicker() {
     panel.classList.remove("expanded");
     input.blur();
   };
+  swipeDown(bar,close);
   bar.querySelector("button").onclick = close;
   panel.onkeydown = (e) => {
     if (e.key === "Escape") {
@@ -1197,7 +1204,7 @@ async function sendInvite(button,share){
  const url=$('#invite').value
  try{
  if(share&&navigator.share)await navigator.share({title:'Buzzer Rivals',text:tr('Izazivam te na duel 1 na 1!'),url})
- else{await navigator.clipboard.writeText(url);button.textContent='Link kopiran ✓'}
+ else{await navigator.clipboard.writeText(url);uxNotice("Link kopiran ✓")}
  }catch(e){if(e.name!=='AbortError')prompt(tr('Kopiraj poziv'),url)}
 }
 function timeline(steps,hidden=-1){

@@ -56,3 +56,126 @@ function sendThoughts(game = null) {
     }
   };
 }
+const nicknames = new Map([
+  ["milos teodosic", "teo"],
+  ["vasilije micic", "vasa"],
+  ["juan carlos navarro", "la bomba"],
+  ["vassilis spanoulis", "kill bill"],
+  ["luka doncic", "luka magic"],
+  ["bogdan bogdanovic", "bogi"],
+  ["dimitris diamantidis", "3d"],
+]);
+function nearName(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length)
+    return a.length > b.length
+      ? a.slice(i + 1) === b.slice(i)
+      : a.slice(i) === b.slice(i + 1);
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] &&
+      a[i + 1] === b[i] &&
+      a.slice(i + 2) === b.slice(i + 2))
+  );
+}
+function playerSearch(pool, query) {
+  const q = clean(query).trim().replace(/\s+/g, " ");
+  if (!q) return pool;
+  const words = q.split(" "),
+    buckets = [[], [], [], []];
+  for (const p of pool) {
+    const name = clean(p[0]).replace(/ \(\d+\)$/, ""),
+      alias = nicknames.get(name);
+    if (q === name || alias === q || name.endsWith(" " + q)) buckets[0].push(p);
+    else if (name.includes(q)) buckets[1].push(p);
+    else {
+      const tokens = name.split(/[ .-]/);
+      if (words.every((w) => tokens.some((t) => t.startsWith(w))))
+        buckets[2].push(p);
+      else if (
+        q.length >= 4 &&
+        words.every((w) =>
+          tokens.some(
+            (t) => t.startsWith(w) || (w.length >= 4 && nearName(w, t)),
+          ),
+        )
+      )
+        buckets[3].push(p);
+    }
+  }
+  return buckets.flat();
+}
+function uxNotice(message) {
+  document.querySelector(".uxNotice")?.remove();
+  const el = document.createElement("div");
+  el.className = "uxNotice";
+  el.setAttribute("role", "status");
+  el.textContent = tr(message);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2300);
+}
+function swipeDown(node, close) {
+  let start;
+  node.addEventListener(
+    "touchstart",
+    (e) => {
+      start =
+        e.touches.length === 1 &&
+        e.touches[0].clientY - node.getBoundingClientRect().top < 62 &&
+        !e.target.closest("input,textarea,button,select")
+          ? e.touches[0]
+          : null;
+    },
+    { passive: true },
+  );
+  node.addEventListener(
+    "touchend",
+    (e) => {
+      if (!start) return;
+      const end = e.changedTouches[0],
+        dy = end.clientY - start.clientY;
+      if (dy > 65 && dy > Math.abs(end.clientX - start.clientX) * 1.6) close();
+      start = null;
+    },
+    { passive: true },
+  );
+}
+function inMatch() {
+  return (
+    document.body.classList.contains("playing") &&
+    !$(".resultsPage,.matching,#profile") &&
+    (!room || (g && g.phase !== "done"))
+  );
+}
+function leaveMatch(e) {
+  if (!inMatch()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const d = sheet(
+    "<h2>Napusti partiju?</h2><p>" +
+      (room
+        ? "Vreme u duelu nastavlja da teče."
+        : "Trenutni napredak će biti izgubljen.") +
+      '</p><button class="go">Nastavi igru</button><button>Napusti partiju</button>',
+  );
+  d.querySelector(".go").onclick = () => d.close();
+  d.lastChild.onclick = () => {
+    d.close();
+    home();
+  };
+}
+document.addEventListener(
+  "click",
+  (e) => {
+    if (e.target.closest("main>.back,header .logo,header .navlink"))
+      leaveMatch(e);
+  },
+  true,
+);
+function replayTraining(total, coach) {
+  reset();
+  again = 1;
+  startTraining(total, coach);
+}

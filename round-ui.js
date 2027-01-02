@@ -45,7 +45,7 @@ function roundScreen(game, voted) {
     if (room) recordMatch(title, diff);
     html = `<div class="pickVerdict">${room?matchResult(game,id,diff):resultCard(mode,game.score[id],hunter?500:0,"Kraj igre",stats[game.k])}</div>
    ${salary ? '<div class="spent">Potrošeno · ' + (100 - game.balance[id]) + " / 100 cr</div>" : ""}
-   <button class="go" onclick="${room ? "onlineAction('rematch')" : "statsSetup('" + mode + "')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
+   <button class="go" onclick="${room ? "onlineAction('rematch')" : "reset();startPicks('"+mode+"')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
    ${salary?optimalPanel(game):""}${hunter ? "" : teamCourt(game, id)}<h3>Pregled partije</h3>${game.rounds.map((_, i) => review(i)).join("")}`;
   } else {
     const locked = game.answered[id],

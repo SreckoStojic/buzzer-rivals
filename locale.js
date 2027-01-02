@@ -156,6 +156,11 @@ Slanje…|Sending…
 Sačekaj minut pre sledećeg utiska.|Wait a minute before sending more feedback.
 Hvala na utisku!|Thanks for your feedback!
 Slanje nije uspelo. Pokušaj ponovo.|Could not send. Try again.
+Napusti partiju?|Leave match?
+Napusti partiju|Leave match
+Nastavi igru|Keep playing
+Vreme u duelu nastavlja da teče.|The match timer keeps running.
+Trenutni napredak će biti izgubljen.|Your progress will be lost.
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

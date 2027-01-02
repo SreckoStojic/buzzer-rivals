@@ -173,3 +173,49 @@ body .feedbackBtn:hover {
     font-size: 12px;
   }
 }
+.uxNotice {
+  position: fixed;
+  bottom: calc(94px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 95;
+  background: var(--ink);
+  color: var(--panel);
+  max-width: 90vw;
+  width: max-content;
+  padding: 11px 18px;
+  border-radius: 16px;
+  font-size: 15px;
+  pointer-events: none;
+}
+body #clock.urgent,
+.expanded .seconds.urgent {
+  color: #ff695d;
+  box-shadow: 0 0 0 3px #ff695d44;
+}
+.search-context,
+.drawer:before {
+  touch-action: pan-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #clock.urgent {
+    animation: warningBeat 0.85s ease-in-out infinite alternate;
+  }
+  @keyframes warningBeat {
+    to {
+      box-shadow: 0 0 0 6px #ff695d15;
+    }
+  }
+  .stages .now {
+    animation: progressIn 0.2s ease-out;
+    transform-origin: left;
+  }
+  @keyframes progressIn {
+    from {
+      scale: 0 1;
+    }
+  }
+  .uxNotice {
+    animation: appearSoft 0.18s ease-out;
+  }
+}

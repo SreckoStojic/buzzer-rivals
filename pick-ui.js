@@ -70,7 +70,7 @@ function pickScreen(game, voted) {
     if (room) recordMatch(title, diff);
     html = `<div class="pickVerdict">${game.names.length===1?resultCard(game.mode,game.score[id],500):matchResult(game,id,diff)}</div>
 
-  <button class="go" onclick="${room ? "onlineAction('rematch')" : "statsSetup('" + game.mode + "')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
+  <button class="go" onclick="${room ? "onlineAction('rematch')" : "reset();startPicks('"+game.mode+"')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
   <h3>${draft ? "Izabrane petorke" : "Tačan redosled"}</h3>`;
     if(draft)html+=teamCourt(game,id)+teamCourt(game,1-id)+draftComparison(game,id);
     const sorted = game.deck

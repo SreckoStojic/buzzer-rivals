@@ -73,6 +73,7 @@ function sheet(html) {
     if (e.target === d) d.close();
   };
   d.onclose = () => d.remove();
+  swipeDown(d,()=>d.close());
   d.showModal();
   return d;
 }
