@@ -212,7 +212,7 @@ async function account(register = false, after = null, membersOnly = false) {
           id.renderButton(slot, {
             type: "standard",
             click_listener: clicked,
-            theme: "outline",
+            theme: document.documentElement.dataset.theme === "light" ? "outline" : "filled_black",
             size: "large",
             shape: "pill",
             locale: english ? "en" : "sr-Latn",
@@ -223,10 +223,12 @@ async function account(register = false, after = null, membersOnly = false) {
         };
         draw();
         window.addEventListener("brlanguage", draw);
+        window.addEventListener("brtheme", draw);
         const observer = new ResizeObserver((entries) => {
           if (!slot.isConnected) {
             observer.disconnect();
             window.removeEventListener("brlanguage", draw);
+            window.removeEventListener("brtheme", draw);
             return;
           }
           const width = Math.floor(entries[0].contentRect.width);

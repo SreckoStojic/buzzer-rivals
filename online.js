@@ -1,9 +1,10 @@
 function onlineMenu(random = false,friend=null) {
   page(`<small>${friend?friend.username:random ? "Nađi rivala" : "Privatna soba"} · 1 na 1</small><h2>Izaberi igru</h2>
  <div class="modeGrid">${Object.entries(duelModes)
+   .sort(([a], [b]) => (a === "euro" ? -1 : gamePriority(a)) - (b === "euro" ? -1 : gamePriority(b)))
    .map(
      ([key, [title, , limit]]) =>
-       `${{ euro: "<h3>Dueli</h3>", higher: "<h3>Kvizovi</h3>", lineup: "<h3>Petorke i karijere</h3>" }[key] || ""}<button data-mode="${key}" aria-pressed="false"><span>${title}</span><small>${limit ? limit + " pitanja" : rosterRounds.is(key)?"5 rundi":pickGames.is(key)?"5 igrača":key==="cross"?"3 × 3":key === "euro" ? "Do nule" : key === "quick" ? "5 napada" : "Do 21"}</small></button>`,
+       `<button data-mode="${key}" aria-pressed="false"><span>${title}</span><small>${limit ? limit + " pitanja" : rosterRounds.is(key)?"5 rundi":pickGames.is(key)?"5 igrača":key==="cross"?"3 × 3":key === "euro" ? "Do nule" : key === "quick" ? "5 napada" : "Do 21"}</small></button>`,
    )
    .join("")}</div>
  <div class="modeInfo"><label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option><option value="blitz">301 Blitz · 10 s</option><option value="random">501 · Nasumične kategorije</option><option value="series">501 · Na dve pobede</option></select></label><div id="period"></div><p id="rules"></p><button class="go">Otvori sobu →</button></div>`);

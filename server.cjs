@@ -28,7 +28,7 @@ const files = [
   "engine.js","modes.js","online.js",
   "players.js",
   "style.css",
-  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css",
+  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css","controls.css",
   ...fs.readdirSync(__dirname).filter((f) => f.endsWith(".woff2")),
 ];
 const server = http.createServer(async (req, res) => {

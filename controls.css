@@ -1,0 +1,194 @@
+/* Interaction states shared by the lobby, dialogs and game boards. */
+body {
+  --edge: #ffffff16;
+  --depth: #03081238;
+  --response: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+[data-theme="light"] body {
+  --edge: #ffffffcd;
+  --depth: #23354b14;
+}
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body :is(button, [role="button"]):focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+body
+  :is(
+    .actions button,
+    .drawer > button,
+    #hello button,
+    .prefs,
+    .focusBtn,
+    .modeInfo button,
+    .seasonSlide,
+    .authbox button
+  ):not(.go, .dismiss) {
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px var(--edge),
+    0 3px 8px var(--depth);
+}
+.feature .hero .actions button:not(.go) {
+  background: linear-gradient(155deg, #293343f5, #131a26f5);
+  border-color: #ffffff38;
+  color: white;
+  --edge: #ffffff17;
+}
+body button.go,
+[data-theme="light"] body button.go {
+  background: linear-gradient(165deg, #ff9956, #ff712e 76%);
+  color: #201109;
+  border: 1px solid #ff8843;
+  border-radius: 14px;
+  letter-spacing: 0.025em;
+  box-shadow:
+    inset 0 1px #ffffff55,
+    inset 0 -2px #bd440329,
+    0 4px 13px #ef520b24;
+}
+body .tiles > .tile,
+.feature .leagueNav button {
+  box-shadow:
+    inset 0 1px var(--edge),
+    0 5px 16px var(--depth);
+  border-radius: 19px;
+}
+@media (hover: hover) and (pointer: fine) {
+  body button.go:enabled:hover {
+    border-color: #ffb783;
+    box-shadow:
+      inset 0 1px #ffffff60,
+      0 6px 20px #ef520b40;
+  }
+  body .tiles > .tile:enabled:hover,
+  .feature .leagueNav button:enabled:hover {
+    box-shadow:
+      inset 0 1px var(--edge),
+      0 9px 23px var(--depth);
+    border-color: var(--c, var(--orange));
+  }
+  .feature .hero .actions button:enabled:not(.go):hover {
+    border-color: #ff994f;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body :is(button, [role="button"]) {
+    transition:
+      background-color 0.16s,
+      border-color 0.16s,
+      color 0.16s,
+      box-shadow 0.2s,
+      transform 0.2s var(--response),
+      scale 0.24s cubic-bezier(0.2, 1.45, 0.4, 1),
+      translate 0.2s var(--response);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body
+      :is(
+        .actions button,
+        .go,
+        .leagueNav button,
+        .prefs,
+        .focusBtn,
+        #hello button
+      ):enabled:hover {
+      translate: 0 -2px;
+    }
+    .feature .leagueNav button:hover svg {
+      scale: 1.06;
+    }
+    .prefs:hover svg {
+      rotate: 26deg;
+    }
+  }
+  .prefs svg,
+  .feature .leagueNav svg,
+  .fav svg {
+    transition:
+      rotate 0.32s var(--response),
+      scale 0.22s var(--response);
+  }
+  .fav[aria-pressed="true"] svg {
+    animation: starPop 0.32s var(--response);
+  }
+  @keyframes starPop {
+    0% {
+      scale: 0.72;
+    }
+    55% {
+      scale: 1.23;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  body button:enabled:active:not(:has(.fav:active)),
+  body [role="button"]:active {
+    scale: var(--press, 0.965);
+    transition-duration: 65ms;
+  }
+  :is(.tile, .leagueNav button, .go, #opts button) {
+    --press: 0.985;
+  }
+  :is(.fav, .prefs, .focusBtn, #dock button) {
+    --press: 0.91;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(button, [role="button"]),
+  body button * {
+    animation: none !important;
+    transition: none !important;
+  }
+  body button:enabled:active {
+    filter: brightness(0.88);
+  }
+  body .tile:hover,
+  body .tile:hover .poster {
+    transform: none;
+    translate: none;
+  }
+}
+@media (hover: none) {
+  body .tile:hover,
+  body .tile:hover .poster {
+    transform: none;
+    translate: none;
+  }
+}
+@media (min-width: 901px) {
+  body .tiles:has(.tile:nth-child(6)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  body .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles > .tile h3 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .tiles > .tile p {
+    text-wrap: pretty;
+  }
+  .modeGrid button {
+    min-height: 52px;
+  }
+}
+@media (max-width: 380px) {
+  .tiles > .tile .poster {
+    max-width: 60%;
+  }
+  .tiles > .tile h3 {
+    font-size: 19px;
+  }
+  .feature .hero .actions button {
+    padding-inline: 8px;
+  }
+}

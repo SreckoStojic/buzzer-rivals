@@ -1,3 +1,13 @@
+const featuredOrder = [
+  "cross", "draft", "blind", "salary",
+  "guess", "five", "career", "higher",
+  "quick", "basket", "hunter", "grid", "missing", "lineup",
+  "both", "hidden", "order", "winner", "euro"
+];
+function gamePriority(key) {
+  const index = featuredOrder.indexOf(key);
+  return index < 0 ? featuredOrder.length : index;
+}
 const duelModes = {
   euro: ["Euro 501", "Spusti rezultat tačno na nulu.", 0],
   basket: [

@@ -15,7 +15,7 @@ assert.equal(format501("series").total,501);
  const errors=[];
  p.on("pageerror",e=>errors.push(e.message));
  await p.goto(process.env.URL||require("node:url").pathToFileURL(process.cwd()+"/index.html").href);
- await p.click(".tiles .tile:nth-child(4)");
+ await p.click("[data-game=euro]");
  await p.selectOption("#total","blitz");
  await p.check("#coach");
  await p.click("section .go");

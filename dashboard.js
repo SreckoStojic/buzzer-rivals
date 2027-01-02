@@ -15,6 +15,7 @@ function glyph(key) {
     '"/></svg>'
   );
 }
+// Stable indices used by existing local favorites and recent games.
 const hubModes = [
   "higher",
   "guess",
@@ -189,13 +190,11 @@ function updatePresence(data) {
     n.textContent = data.online + " online";
   }
   const key = data.popular?.startsWith("Euro ") ? "euro" : data.popular;
-  const label = document
-    .querySelectorAll(".tiles>.tile")
-    [hubModes.indexOf(key)]?.querySelector(".gameTag");
+  const label = hubModes.includes(key) && document.querySelector(`[data-game="${key}"] .gameTag`);
   if (label && !label.textContent) label.textContent = "Popularno";
 }
 function shelf() {
-  const tiles = Array.from(document.querySelectorAll(".tiles>.tile"));
+  const tiles = hubModes.map(key => document.querySelector(`[data-game="${key}"]`));
   const storage = "shelfV2:" + resultKey();
   let state = { stars: [], recent: [] };
   try {
@@ -273,6 +272,10 @@ function mountDashboard() {
   document.body.classList.remove("playing", "focusPlay");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   dock("home");
+  const grid = $(".tiles");
+  const cards = Array.from(grid.children);
+  cards.forEach((card,i) => card.dataset.game = hubModes[i]);
+  grid.append(...cards.sort((a,b) => gamePriority(a.dataset.game) - gamePriority(b.dataset.game)));
   const hero = $(".hero"),
     nav = $(".leagueNav");
   hero.insertAdjacentHTML(

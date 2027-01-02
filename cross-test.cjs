@@ -50,7 +50,7 @@ const server = process.env.URL ? null : require("./server.cjs");
       const p = await open(width);
       await p.waitForFunction(
         () =>
-          document.querySelectorAll(".derby img").length === 2 &&
+          document.querySelectorAll(".derby img").length === 3 &&
           [...document.querySelectorAll(".derby img")].every(
             (i) => i.naturalWidth,
           ),

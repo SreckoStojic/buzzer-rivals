@@ -187,7 +187,7 @@ const { chromium } = require("playwright-core"),
     );
     console.log("Queue OK");
     await q.locator(".logo:visible, .back:visible").first().click();
-    await q.click(".extra button:nth-child(2)");
+    await q.click("[data-game=missing]");
     await q.click("#begin");
     await q.click(".jersey:not(.hit)");
     await q.click("#hint");

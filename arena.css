@@ -577,7 +577,7 @@ section:has(#pick,.arena,.good,.court,.route) :is(button,input,select){
   transition:background-color .16s,border-color .16s,transform .16s;
   min-height:44px
 }
-section button:active:not(:disabled){transform:scale(.975)}
+
 section .arena{
   background:radial-gradient(circle at center,transparent 49px,#ffffff0d 50px 51px,transparent 52px),
   linear-gradient(90deg,transparent 49.85%,#ffffff0c 50%,transparent 50.15%),

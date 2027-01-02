@@ -20,7 +20,7 @@ for (const mode of require("./seasons.js").seasonModes) {
       await p.goto(
         require("node:url").pathToFileURL(process.cwd() + "/index.html").href,
       );
-      await p.click(".tiles .tile:nth-child(2)");
+      await p.click("[data-game=guess]");
       if(width<=600)await p.click(".seasonSlide");
       const r = await p.locator(".rangeTrack").boundingBox();
       async function drag(a, c) {
