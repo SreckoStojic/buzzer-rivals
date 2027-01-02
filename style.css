@@ -1749,3 +1749,25 @@ nav #language{margin-left:auto;font:700 13px system-ui;padding:0;min-width:38px;
 nav #theme{margin-left:0}
 @media(max-width:420px){nav #language{min-width:32px;min-height:32px;font-size:12px}}
 @media(max-width:360px){.logo{font-size:11px}nav #profileBtn{max-width:22%}}
+footer {flex-wrap:wrap}
+footer .support {flex-basis:100%;display:flex;justify-content:center;padding:8px 0 4px}
+#donate {
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ min-height:46px;padding:10px 18px;border-radius:15px;
+ font:16px/1.2 B,system-ui;color:var(--ink);text-decoration:none;
+ background:var(--panel);border:1px solid var(--line);
+ box-shadow:0 3px 10px var(--depth);touch-action:manipulation;
+}
+#donate svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#donate svg:first-child{color:var(--orange);fill:color-mix(in srgb,var(--orange) 16%,transparent)}
+#donate svg:last-child{width:16px;color:var(--mute)}
+#donate:is(:hover,:focus-visible){border-color:var(--orange);background:color-mix(in srgb,var(--orange) 7%,var(--panel))}
+#donate:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #donate{transition:background .18s,border-color .18s,scale .18s}
+ #donate:active{scale:.97}
+}
+@media(max-width:600px){
+ footer{justify-content:center;text-align:center}
+ #donate{width:min(100%,340px)}
+}

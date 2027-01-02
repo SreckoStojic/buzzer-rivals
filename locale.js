@@ -143,6 +143,7 @@ Slika rezultata|Result image
 Osvojena polja|Squares claimed
 Mogući odgovori|Possible answers
 Optimalna petorka|Optimal five
+Doniraj preko PayPal-a|Donate via PayPal
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes
