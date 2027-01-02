@@ -22,9 +22,25 @@ function catalog(grid) {
   grid.before(tools);
   const cards = [...grid.children];
   for (const card of cards) {
-    const index = featuredOrder
-      .filter((key) => hubModes.includes(key))
-      .indexOf(card.dataset.game);
+    // Positions in covers.png are independent of the lobby sort order.
+    const index = [
+      "cross",
+      "draft",
+      "blind",
+      "salary",
+      "guess",
+      "five",
+      "career",
+      "higher",
+      "hunter",
+      "grid",
+      "missing",
+      "lineup",
+      "both",
+      "hidden",
+      "order",
+      "euro",
+    ].indexOf(card.dataset.game);
     card.style.setProperty("--artX", ((index % 4) * 100) / 3 + "%");
     card.style.setProperty("--artY", (Math.floor(index / 4) * 100) / 3 + "%");
     const art = document.createElement("div");
@@ -54,7 +70,24 @@ function catalog(grid) {
     if (tools.getBoundingClientRect().top < 0)
       tools.scrollIntoView({ block: "start" });
   }
-  [...tools.children].forEach((b, i) => (b.onclick = () => choose(i)));
+  [...tools.children].forEach((b, i) => {
+    b.onclick = () => choose(i);
+    let down;
+    b.onpointerdown = (e) => {
+      down = e.pointerType === "touch" && e.isPrimary ? e : null;
+    };
+    b.onpointercancel = () => {
+      down = null;
+    };
+    b.onpointerup = (e) => {
+      if (
+        down?.pointerId === e.pointerId &&
+        Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) < 10
+      )
+        choose(i);
+      down = null;
+    };
+  });
   let start;
   grid.addEventListener(
     "touchstart",

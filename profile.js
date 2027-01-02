@@ -66,7 +66,7 @@ async function account(register = false, after = null, membersOnly = false) {
   }
   if (me && !me.guest) {
     page(
-      '<button class="friendsLink" onclick="friends()">Prijatelji ↗ <b class="friendCount" hidden></b></button><div id="passport">Učitavanje…</div>' +
+      '<button class="friendsLink" onclick="friends()">Prijatelji ↗ <b class="friendCount" hidden></b></button><div id="passport" aria-busy="true">Učitavanje…</div>' +
         playerCard() +
         '<div class="actions"><button class="go" onclick="records()">Moji rezultati</button><button id="logout">Odjavi se</button></div>',
     );
@@ -402,7 +402,7 @@ async function showPassport(data) {
     };
   } catch (e) {
     el.textContent = e.message;
-  }
+  }finally{el.removeAttribute("aria-busy");}
 }
 function signedElo(v) {
   return (v > 0 ? "+" : "") + v + " Elo";
@@ -413,7 +413,7 @@ async function hub(tab, data = {}) {
   await authReady;
   if (token !== epoch) return;
   if (!me || me.guest) return account(false, () => hub(tab), true);
-  page('<div id="leaguePanel">Učitavanje…</div>');
+  page('<div id="leaguePanel" aria-busy="true">Učitavanje…</div>');
   const el = $("#leaguePanel");
   try {
     const d = await competitionRequest(
@@ -498,5 +498,5 @@ async function hub(tab, data = {}) {
     }
   } catch (e) {
     el.textContent = e.message;
-  }
+  }finally{el.removeAttribute("aria-busy");}
 }

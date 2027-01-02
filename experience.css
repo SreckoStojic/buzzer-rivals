@@ -248,10 +248,11 @@
     }
   }
 }
-#passport:not(:has(*)),
-#leaguePanel:not(:has(*)) {
+:is(#passport, #leaguePanel)[aria-busy="true"] {
   min-height: 134px;
-  mask-image:
+  color: transparent;
+  background-color: var(--line);
+  mask:
     linear-gradient(black, black) 0 0/56% 28px no-repeat,
     linear-gradient(black, black) 0 46px/100% 16px no-repeat,
     linear-gradient(black, black) 0 76px/82% 16px no-repeat,
