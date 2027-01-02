@@ -36,18 +36,19 @@ function periodText(span) {
 function filterSeasons(root, mode, changed = () => {}) {
   const card = $(root);
   if (
-    mode !== "directory" &&
+    mode !== "directory" && mode !== "cross" &&
     !seasonModes.includes(mode) &&
     !statModes.includes(mode)
   ) {
     card.innerHTML = "";
     return () => undefined;
   }
+  const gap = mode==="cross" ? 4 : 0;
   const key = "brSpan:" + mode;
   let span = [2000, 2026];
   try {
     const saved = me?.guest?null:JSON.parse(localStorage[key]);
-    if (validSpan(saved)) span = saved;
+    if (validSpan(saved)&&saved[1]-saved[0]>=gap) span = saved;
   } catch {}
   const careers = ["career", "both", "order", "hidden", "guess"].includes(mode);
   card.innerHTML = `<div class="rangeBox"><div class="row"><small>Period</small><button type="button" class="allYears">Sve sezone</button></div>
@@ -56,6 +57,7 @@ function filterSeasons(root, mode, changed = () => {}) {
  ${careers ? "<div class='rangeNote'>Igrači aktivni u izabranom periodu · Tragovi iz cele karijere.</div>" : ""}</div>`;
   let catalog;
   const note = document.createElement("div");
+  if(gap){note.className="rangeNote";note.textContent="Najmanje 5 sezona · Oba kluba u izabranom periodu.";card.firstChild.append(note);}
   if (statModes.includes(mode)) {
     note.className = "rangeNote";
     card.firstChild.append(note);
@@ -127,9 +129,10 @@ function filterSeasons(root, mode, changed = () => {}) {
       if(!me?.guest)localStorage[key] = JSON.stringify(span);
     } catch {}
   }
+  const clampYear=(i,y)=>i?Math.max(y,span[0]+gap):Math.min(y,span[1]-gap);
   handles.forEach((h, i) => {
     h.oninput = () => {
-      span[i] = i ? Math.max(+h.value, span[0]) : Math.min(+h.value, span[1]);
+      span[i] = clampYear(i,+h.value);
       draw();
     };
     h.onchange = () => changed([...span]);
@@ -153,7 +156,7 @@ function filterSeasons(root, mode, changed = () => {}) {
     const anchor = span[0];
     const move = (y) => {
       if (overlap) span = [Math.min(anchor, y), Math.max(anchor, y)];
-      else span[i] = i ? Math.max(span[0], y) : Math.min(span[1], y);
+      else span[i] = clampYear(i,y);
       draw();
     };
     move(y);

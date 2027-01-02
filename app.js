@@ -32,6 +32,7 @@ const icons = [
 let guestSecret;
 function guestPayload(){return me?.guest?{name:me.username,key:guestSecret??=crypto.randomUUID()}:undefined}
 function reset() {
+  clearDuel();
   stopSearch();
   guestSecret=undefined;
   if (room) sessionStorage.removeItem("brRoom");
@@ -260,13 +261,14 @@ async function remote(a,retries=2) {
     if (a.type !== "poll" && (a.seq !== undefined || a.match)) {
       let token = epoch;
       setTimeout(() => {
-        if (epoch === token && (a.match ? a.match===g?.match&&a.step===g.step : a.seq === g?.log.length)) remote(a);
+        if (epoch === token && (a.match ? a.match===g?.match&&a.step===g.step&&(a.seq===undefined||a.seq===g.log.length) : a.seq === g?.log.length)) remote(a);
       }, 120);
     }
     return;
   }
   busy = true;
   let token = epoch;
+  let transient=true;
   try {
     let res = await fetch("/room", {
       method: "POST",
@@ -277,14 +279,19 @@ async function remote(a,retries=2) {
     let d = await res.json();
     if (token !== epoch) return;
     if (!res.ok) {
-      if(res.status===409&&a.match&&retries>0){busy=false;return await remote(a,retries-1)}
-      if (res.status === 404 || res.status === 403) {
+      transient=res.status>=500||res.status===429;
+      if(res.status===409&&(a.match||a.seq!==undefined)&&retries>0){busy=false;return await remote(a,retries-1)}
+      if (room && [401,403,404].includes(res.status)) {
+        clearDuel();
         sessionStorage.removeItem("brRoom");
         clearInterval(loop);
         if(room?.direct&&!g){friends("Poziv više nije aktivan.");return}
+        room=null;g=null;page('<h2>Veza je zatvorena</h2><button class="go" onclick="home()">Sve igre</button>');
       }
       throw Error(d.error || "Neuspešan ulazak");
     }
+    transient=false;
+    if(failures){failures=0;networkNote("Veza je obnovljena");poll=Date.now()+950}
     room = { direct:d.direct,ranked:d.ranked,change:d.change,code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
     if(d.players){statPlayers=d.players;loadedCode=d.code}
     if(d.mode==="euro"&&!d.season){statPlayers=P;loadedCode=""}
@@ -296,10 +303,13 @@ async function remote(a,retries=2) {
     if (state !== previous) {
       previous = state;
       render(d.voted);
+      reactionBar();
     }
+    received(d.reactions);
     if ($("#error")) $("#error").textContent = "";
   } catch (e) {
 
+    if(token===epoch&&transient&&room?.key){lostRoom();return}
     if (token === epoch && $("#error"))
       $("#error").textContent = " " + e.message;
   } finally {
@@ -324,6 +334,7 @@ function tick() {
     poll = Date.now() + 950;
     remote({ type: "poll" });
   }
+  if(room&&g?.phase==="countdown"){countdown();return}
   if(g?.mode){if($("#clock"))updateClock(Math.ceil((g.until-Date.now()-offset)/1000));return}
   if (g?.phase !== "live") return;
   let t = Math.max(0, Math.ceil((g.until - Date.now() - offset) / 1000));
@@ -332,10 +343,11 @@ function tick() {
 }
 function move(type, index) {
   let a = { type, index, seq: g.log.length, k: +$("#category")?.value };
-  if (room) return remote(a);
+  if (room) return remote({...a,match:g.match});
   if (act(g, g.who, a, statPlayers)) render();
 }
 function render(voted) {
+  if(room&&g&&(g.phase==="countdown"||(g.phase==="ready"&&(g.mode||!g.log.length))))return tipOff();
   if(g?.mode)return renderOnline(voted);
   const trainingTurn=!room && g?.names.length===1 && g.phase==="ready";
   if(trainingTurn)act(g,0,{type:"ready"},statPlayers);

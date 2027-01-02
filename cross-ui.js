@@ -1,23 +1,27 @@
 function crossPoster() {
   return '<svg class="poster" viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><g transform="rotate(-9 60 32)"><path d="M50 3v58M70 3v58M30 22h60M30 42h60"/><path d="m35 7 10 10m0-10L35 17m20 10 10 10m0-10L55 37m20 10 10 10m0-10L75 57"/><g stroke="white"><circle cx="80" cy="12" r="6"/><circle cx="40" cy="52" r="6"/></g></g></svg>';
 }
-let soloCross;
+let soloCross, readCrossSpan;
 function crossSetup() {
   reset();
   page(
-    `<small>Evroliga · 3 × 3</small><h2>Klupski iks-oks</h2><p>${duelModes.cross[1]}</p><button class="go" onclick="startCross()">Protiv računara →</button>`,
+    `<small>Evroliga · 3 × 3</small><h2>Klupski iks-oks</h2><p>${duelModes.cross[1]}</p><div id="period"></div><button class="go" onclick="startCross()">Protiv računara →</button>`,
   );
+  readCrossSpan = filterSeasons("#period", "cross");
 }
-function startCross() {
+function startCross(span = readCrossSpan()) {
   reset();
   offset = 0;
   soloCross = {
+    span,
     names: [displayName(), "CPU"],
     phase: "live",
     until: Date.now() + 60000,
   };
   if (!clubCross.setup(soloCross))
-    return page("<p>Nema dovoljno podataka.</p>");
+    return page(
+      '<p>Nema dovoljno podataka u ovom periodu. Proširi raspon.</p><button class="go" onclick="crossSetup()">Period</button>',
+    );
   drawCross(soloCross);
   loop = setInterval(() => {
     const t = Math.ceil((soloCross.until - Date.now()) / 1000);
@@ -55,8 +59,12 @@ function drawCross(game, voted = false) {
   const cue = [epoch, game.match, game.step].join("/");
   if (game.last?.id === id && cue !== lastCrossCue) {
     lastCrossCue = cue;
-    if(game.last.late) { if(!room){buzzer();pulse([35,45,35]);} }
-    else playCue(game.last.correct);
+    if (game.last.late) {
+      if (!room) {
+        buzzer();
+        pulse([35, 45, 35]);
+      }
+    } else playCue(game.last.correct);
   }
   const symbol = (i) => (i === game.first ? "X" : "O");
   const title = duelModes.cross[0];
@@ -84,7 +92,7 @@ function drawCross(game, voted = false) {
       : "Na potezu je " + game.names[game.who];
   const last = game.last;
   page(`<div class="crossGame"><div class="pickTop"><div><small>${title} · ${game.round}</small><h2>${status}</h2></div>${done ? "" : '<span id="clock">60</span>'}</div>
- <div class="crossPlayers">${game.names.map((n, i) => `<div class="mark${symbol(i)} ${i === game.who && !done ? "current" : ""}"><b>${symbol(i)}</b><span translate="no">${n}</span></div>`).join("")}</div>
+ <div class="crossPeriod">${periodText(game.span)}</div><div class="crossPlayers">${game.names.map((n, i) => `<div class="mark${symbol(i)} ${i === game.who && !done ? "current" : ""}"><b>${symbol(i)}</b><span translate="no">${n}</span></div>`).join("")}</div>
  <div id="crossBoard"><div></div>${game.cols.map(badge).join("")}${game.rows
    .map(
      (c, row) =>
@@ -122,9 +130,16 @@ function drawCross(game, voted = false) {
           .querySelectorAll("[data-cell]")
           .forEach((x) => x.classList.toggle("selected", x === b));
         $("#crossPair").textContent = pair(cell);
+        const eligible = new Set(
+          archivePlayers.filter((_, i) =>
+            inPeriod(league.history[i], game.span),
+          ),
+        );
         picker(
           byName.filter(
-            (p) => !game.marks.some((m) => m && archivePlayers[m.player] === p),
+            (p) =>
+              eligible.has(p) &&
+              !game.marks.some((m) => m && archivePlayers[m.player] === p),
           ),
           (index) => {
             const a = {

@@ -49,7 +49,7 @@ function catalog(grid) {
   }
   const img = new Image();
   img.onload = () => grid.classList.add("illustrated");
-  img.src = "covers.png";
+  img.src = "covers.png?v=court";
   let active = 0;
   function choose(i) {
     if (i === active || !collections[i]) return;

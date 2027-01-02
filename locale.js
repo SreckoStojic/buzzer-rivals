@@ -128,6 +128,16 @@ Igrači aktivni u izabranom periodu|Players active during this period
 Tragovi iz cele karijere.|Clues cover the full career.
 Nema dovoljno podataka u ovom periodu. Proširi raspon.|Not enough data. Widen the season range.
 Dueli|Duels
+Veza je zatvorena|Connection closed
+Veza je obnovljena|Reconnected
+Veza je prekinuta. Povezivanje…|Connection lost. Reconnecting…
+Poveži ponovo|Reconnect
+Uključi reakcije|Unmute reactions
+Isključi reakcije|Mute reactions
+Reakcije|Reactions
+Meč počinje…|Match starting…
+Rival bira odgovor|Opponent is choosing
+Najmanje 5 sezona · Oba kluba u izabranom periodu.|At least 5 seasons · Both clubs within the selected period.
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

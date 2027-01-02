@@ -51,7 +51,7 @@
 .tiles.illustrated > .tile .cover {
   display: block;
   width: 100%;
-  aspect-ratio: 1.95;
+  aspect-ratio: 4/3;
   margin: 0 0 13px;
   overflow: hidden;
   background: #0b0f17;
@@ -61,7 +61,7 @@
   content: "";
   position: absolute;
   inset: -1%;
-  background: url(covers.png) var(--artX) var(--artY) / 400% 400%;
+  background: url(covers.png?v=court) var(--artX) var(--artY) / 400% 400%;
   transition: transform 0.35s var(--response);
 }
 .cover:after {
@@ -208,7 +208,7 @@
   }
   .tiles.illustrated > .tile .cover {
     margin-bottom: 10px;
-    aspect-ratio: 1.68;
+    aspect-ratio: 4/3;
   }
   .tiles.illustrated > .tile :is(h3, p) {
     margin-inline: 11px;

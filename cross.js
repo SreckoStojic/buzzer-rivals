@@ -77,7 +77,7 @@ const clubCross = (() => {
     });
   }
   function setup(g) {
-    const b = board();
+    const b = board(g.span);
     if (!b) return false;
     const first = g.names[1] === "CPU" && !g.match ? 0 : pick([0, 1]);
     Object.assign(g, b, {

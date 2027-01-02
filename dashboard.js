@@ -140,7 +140,7 @@ function seasonSheet(card) {
 }
 function gameChrome() {
   const playing = !!main.querySelector(
-    "#clock,.crossGame,.pickBoard,.onlineBoard,.court,.matrix,.good,.route,.cluebox,.matching,#pick:not(#profile #pick),.grid button[onclick^='choose(']",
+    ".tipOff,#clock,.crossGame,.pickBoard,.onlineBoard,.court,.matrix,.good,.route,.cluebox,.matching,#pick:not(#profile #pick),.grid button[onclick^='choose(']",
   );
   document.body.classList.toggle("playing", playing);
   if (playing) $("#socialToast")?.remove();

@@ -1,3 +1,4 @@
+const duel=require("../duel.cjs");
 const { statModes, statTitle } = require("../stat-rules");
 const { select } = require("../season-data.cjs");
 const crypto = require("crypto"),
@@ -45,6 +46,7 @@ module.exports = async (req, res) => {
           "cancel",
           "join",
           "poll",
+          "react",
           "answer",
           "shot",
           "ready",
@@ -225,6 +227,7 @@ module.exports = async (req, res) => {
       r.game.cards = r.users.map((id) => {
         const card = cards.find((c) => c.id === id);
         return {
+          guest: id.startsWith("guest:"),
           avatar: card?.avatar ?? 0,
           country: card?.country,
           elo: card?.elo ?? 1000,
@@ -233,7 +236,8 @@ module.exports = async (req, res) => {
     }
     const wasDone = r.game?.phase === "done";
     const players = r.dataset?.players || P;
-    if (r.game) {
+    const wasReady=r.game?.phase==="ready";
+    if (duel.prepare(r,id,a,now)) {
       if (r.game.mode && r.game.phase !== "done")
         online.act(r.game, id, a, now, r.dataset);
       else if (r.game.phase === "live" && Date.now() >= r.game.until)
@@ -242,12 +246,16 @@ module.exports = async (req, res) => {
         if (r.ranked) return fail(400, "Pokreni novu pretragu");
         if (!r.votes.includes(id)) r.votes.push(id);
         if (r.votes.length === 2) {
+          const cards=r.game.cards;
           r.game = gameFor(r, r.game.names);
+          if(!r.ranked)r.game.cards=cards;
+          delete r.intro;delete r.reactions;
           r.votes = [];
         }
       } else if (!r.game.mode && a.seq === r.game.log.length)
         act(r.game, id, a, players);
     }
+    duel.launch(r,wasReady,a,now,players);
     if (r.game?.wins && r.game.phase === "done" && !r.game.counted) {
       const game = r.game,
         diff = game.score[0] - game.score[1];
@@ -287,7 +295,8 @@ module.exports = async (req, res) => {
       players:
         r.mode === "euro" && a.loaded !== code ? r.dataset?.players : undefined,
       span: r.span,
-      game: r.game?.mode ? online.view(r.game, id) : r.game,
+      game: duel.snapshot(r,id,Date.now()),
+      reactions:r.reactions?.map(item=>item?.match===r.game?.match&&now-item.at<4500?item:null),
       direct: !!row?.host_id,
       ranked: !!r.ranked,
       change:

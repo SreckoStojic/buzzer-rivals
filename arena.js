@@ -73,7 +73,7 @@ function duelBoard(title, subtitle) {
             : active
               ? g.turns
                 ? "Na potezu"
-                : ""
+                : i!==room.id?"Rival bira odgovor":""
               : "";
     const card=g.cards?.[i],flag=playerFlags[card?.country];
     return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n+String(card?.avatar??0))}<div class="score-name">${flag?'<img width="16" src="'+flag[1]+'" alt="'+card.country+'"> ':""}<span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}${room.ranked?"<small>"+card.elo+" Elo</small>":""}</div>`;

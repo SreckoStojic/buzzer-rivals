@@ -50,7 +50,7 @@ function rosterIndices(span) {
 }
 const cross=require("./cross");
 function canPlay(mode, span) {
-  if(mode==="cross")return !span;
+  if(mode==="cross")return validSpan(span)&&span[1]-span[0]>=4&&!!cross.board(span);
   if (!seasonModes.includes(mode) || !validSpan(span)) return false;
   if (mode === "lineup" || mode === "missing")
     return rosterIndices(span).length >= (mode === "missing" ? 5 : 1);

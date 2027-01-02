@@ -1,0 +1,236 @@
+.tipOff {
+  text-align: center;
+  padding: clamp(4px, 2vw, 20px) 0;
+}
+.tipOff h2 {
+  margin: 8px 0 22px;
+}
+.tipCourt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    #552317,
+    #1d1620 49.7%,
+    #152239 50%,
+    #163658
+  );
+  border-radius: 20px;
+  padding: 32px 6px;
+  color: #fff;
+  isolation: isolate;
+}
+.tipCourt:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    #fff0 0 10px,
+    #ffffff06 10px 12px
+  );
+  z-index: -1;
+}
+.tipSide {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  min-width: 0;
+  --team: #ff8544;
+}
+.tipSide:last-child {
+  --team: #68bcff;
+}
+.tipSide .portrait {
+  width: clamp(62px, 16vw, 110px);
+  color: var(--team);
+  border-radius: 32%;
+  outline: 2px solid var(--team);
+  outline-offset: 4px;
+  margin: 6px;
+}
+.tipSide strong {
+  font: clamp(19px, 4vw, 30px)/1.05 D;
+  color: white;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin: 4px 0 0;
+  text-transform: none;
+}
+.tipSide span {
+  font-size: 14px;
+  color: #dae1ec;
+}
+.tipSide img {
+  width: 16px;
+}
+.tipSide small {
+  color: #dedfea;
+  letter-spacing: 0.03em;
+}
+.tipSide .locked {
+  color: #72edbb;
+}
+#tipTime {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #10131d;
+  border-radius: 50%;
+  border: 2px solid #ffffff33;
+  font: italic 36px D;
+  color: white;
+  box-shadow: 0 6px 20px #0005;
+}
+.tipOff p {
+  max-width: 500px;
+  margin: 20px auto;
+  color: var(--mute);
+}
+.tipOff .go {
+  width: min(100%, 400px);
+}
+.reactionBar {
+  position: absolute;
+  right: 96px;
+  top: 0;
+  z-index: 6;
+}
+.reactionBar .emoteToggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: var(--orange);
+}
+.reactionBar div:not([hidden]) {
+  position: absolute;
+  top: 48px;
+  right: -96px;
+  width: min(322px, 94vw);
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 36px #0005;
+}
+.reactionBar [data-signal] {
+  padding: 0;
+  min-height: 44px;
+  font-size: 21px;
+}
+.muteSignal {
+  grid-column: 1/-1;
+  padding: 9px;
+  color: var(--mute);
+}
+#reactionToast,
+#networkState {
+  position: fixed;
+  top: max(62px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 60;
+  max-width: 96vw;
+  width: max-content;
+  padding: 9px 16px;
+  border-radius: 18px;
+  font-size: 19px;
+  background: #151c2b;
+  color: white;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 7px 18px #0005;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+#networkState {
+  top: max(8px, env(safe-area-inset-top));
+  font-size: 15px;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#networkState button {
+  padding: 7px;
+  pointer-events: auto;
+}
+@media (max-width: 720px) {
+  .tipCourt {
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    padding: 23px 2px;
+  }
+  .tipSide span,
+  .tipSide small {
+    font-size: 12px;
+  }
+  #tipTime {
+    font-size: 26px;
+  }
+  .reactionBar {
+    top: 4px;
+  }
+  .tipOff p {
+    font-size: 15px;
+  }
+  .tipSide strong {
+    min-height: 2.1em;
+    display: grid;
+    align-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tipSide {
+    animation: entryVS 0.34s var(--response);
+  }
+  .tipSide:last-child {
+    --dir: 30px;
+  }
+  @keyframes entryVS {
+    from {
+      translate: var(--dir, -30px);
+      opacity: 0.2;
+    }
+  }
+  #reactionToast {
+    animation: signalUp 2.05s ease both;
+  }
+  @keyframes signalUp {
+    0% {
+      opacity: 0;
+      scale: 0.82;
+    }
+    12%,
+    80% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+}
+.crossPeriod {
+  text-align: center;
+  font-size: 14px;
+  color: var(--mute);
+  margin: 8px auto;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 360px) {
+  .playing:has(.reactionBar) main > .back {
+    font-size: 14px;
+    max-width: calc(100% - 146px);
+  }
+  .reactionBar div:not([hidden]) {
+    right: -94px;
+  }
+}
