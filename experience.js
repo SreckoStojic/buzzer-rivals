@@ -1,18 +1,19 @@
 const collections = [
   ["Sve", featuredOrder],
   ["Kvizovi", ["guess", "higher", "hunter", "grid", "euro"]],
-  ["Draft", ["draft", "blind", "salary", "five"]],
+  ["Taktika", ["draft", "blind", "salary", "five"]],
   [
     "Klubovi",
     ["cross", "career", "lineup", "missing", "hidden", "both", "order"],
   ],
 ];
+collections.push(["1v1",[]]);
 const motionOK = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function catalog(grid) {
   const tools = document.createElement("div");
   tools.className = "filters";
   tools.setAttribute("role", "group");
-  tools.setAttribute("aria-label", tr("Solo igre"));
+  tools.setAttribute("aria-label", tr("Sve igre"));
   tools.innerHTML = collections
     .map(
       ([label], i) =>
@@ -20,6 +21,7 @@ function catalog(grid) {
     )
     .join("");
   grid.before(tools);
+  const online=duelCatalog(grid);
   const cards = [...grid.children];
   for (const card of cards) {
     card.insertAdjacentHTML("afterbegin", gameIcon(card.dataset.game));
@@ -34,6 +36,8 @@ function catalog(grid) {
       b.setAttribute("aria-pressed", i === j),
     );
     const group = collections[i][1];
+    online.hidden=group.length>0;
+    tools.children[i].scrollIntoView({block:"nearest",inline:"nearest"});
     for (const card of cards) card.hidden = !group.includes(card.dataset.game);
     if (motionOK())
       grid.animate(
@@ -316,4 +320,33 @@ function gameIcon(mode) {
     art[mode]() +
     "</svg>"
   );
+}
+
+function duelCatalog(grid){
+ const list=document.createElement("div");
+ list.className="duelCatalog";
+ list.hidden=true;
+ for(const mode of featuredOrder){
+ const b=document.createElement("button"),card=grid.querySelector('[data-game="'+mode+'"]');
+ b.dataset.duel=mode;
+ b.style.setProperty("--c",card?.style.getPropertyValue("--c")||"var(--orange)");
+ b.innerHTML=(card?gameIcon(mode):glyph("duel"))+"<b>"+tr(duelModes[mode][0])+"</b><span>→</span>";
+ b.onclick=()=>{
+ const d=sheet("<h2>"+tr(duelModes[mode][0])+'</h2><p>'+tr(duelModes[mode][1])+'</p><button class="go">Nađi rivala →</button><button class="privateDuel">Kreiraj sobu</button>');
+ function enter(random){
+ d.close();
+ function open(){
+ reset();
+ onlineMenu(random,null,mode);
+ $(".modeInfo").scrollIntoView({block:"center"});
+ }
+ if(me)open();else account(false,open)
+ }
+ d.querySelector(".go").onclick=()=>enter(true);
+ d.querySelector(".privateDuel").onclick=()=>enter(false);
+ };
+ list.append(b);
+ }
+ grid.after(list);
+ return list;
 }

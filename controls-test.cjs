@@ -57,6 +57,19 @@ const server = process.env.URL ? null : require("./server.cjs");
           ),
         );
       }
+      await p.evaluate(() => scrollTo(0, 0));
+      if (mobile)
+        await p.screenshot({
+          path: "front" + width + ".tmp",
+          type: "png",
+          animations: "disabled",
+        });
+      await p.locator(".filters button").last().click();
+      assert.equal(await p.locator(".duelCatalog button:visible").count(), 19);
+      await p.click('[data-duel="cross"]');
+      await p.waitForSelector("dialog .privateDuel");
+      await p.click("dialog .dismiss");
+      await p.locator(".filters button").first().click();
       const hero = p.locator(".hero"),
         btn = hero.locator(".go");
       await hero.screenshot({
@@ -78,7 +91,9 @@ const server = process.env.URL ? null : require("./server.cjs");
           type: "png",
           animations: "disabled",
         });
+      await p.keyboard.press("Tab");
       await btn.focus();
+      if (width <= 720) assert((await hero.boundingBox()).height < 370);
       assert.equal(
         await btn.evaluate((el) => getComputedStyle(el).outlineStyle),
         "solid",
@@ -100,7 +115,19 @@ const server = process.env.URL ? null : require("./server.cjs");
       else await p.locator(".fav").first().click();
       await p.waitForSelector(".fav[aria-pressed=true]");
       assert(await p.isVisible("[data-game=cross] .fav[aria-pressed=true]"));
+      await p.waitForSelector("#starShelf button");
+      await p.click(".tile[data-game=cross]");
+      await p.evaluate(() => home());
+      await p.waitForSelector("#shortcuts button");
+      await p.evaluate(() => {
+        me = { guest: true, username: "Guest" };
+      });
+      await p.locator(".filters button").last().click();
+      await p.click('[data-duel="blind"]');
+      await p.click("dialog .privateDuel");
+      await p.waitForSelector('[data-mode="blind"][aria-pressed="true"]');
       await p.evaluate(async () => {
+        me = null;
         googleClient = "test";
         loadGoogle = async () => ({
           renderButton(slot, opts) {

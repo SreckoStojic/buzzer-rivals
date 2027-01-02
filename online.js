@@ -1,4 +1,4 @@
-function onlineMenu(random = false,friend=null) {
+function onlineMenu(random = false,friend=null,initial='euro') {
   page(`<small>${friend?friend.username:random ? "Nađi rivala" : "Privatna soba"} · 1 na 1</small><h2>Izaberi igru</h2>
  <div class="modeGrid">${Object.entries(duelModes)
    .sort(([a], [b]) => (a === "euro" ? -1 : gamePriority(a)) - (b === "euro" ? -1 : gamePriority(b)))
@@ -35,7 +35,7 @@ function onlineMenu(random = false,friend=null) {
   document
     .querySelectorAll("[data-mode]")
     .forEach((b) => (b.onclick = () => select(b.dataset.mode)));
-  select("euro");
+  select(initial);
 }
 function onlineAction(type, index) {
   remote({ type, index, step: g.step, match: g.match });

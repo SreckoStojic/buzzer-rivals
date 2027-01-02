@@ -164,6 +164,10 @@ Trenutni napredak će biti izgubljen.|Your progress will be lost.
 Kako se igra?|How to play
 Primer poteza|Example move
 Vreme i dalje teče.|The clock keeps running.
+Nedavno igrano|Recently played
+Omiljene igre|Favorites
+Taktika|Strategy
+Izaberi igru i izazovi rivala.|Pick a game and challenge a rival.
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

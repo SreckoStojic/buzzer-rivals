@@ -214,18 +214,19 @@ function shelf() {
     } catch {}
   };
   function paint() {
-    const list = [...new Set([...state.stars, ...state.recent])].filter(
-      (i) => tiles[i],
-    );
-    $("#shortcuts").innerHTML = list
-      .map(
-        (i) =>
-          `<button data-jump="${i}">${state.stars.includes(i) ? "★" : "↻"} ${tiles[i].querySelector("h3").textContent}</button>`,
-      )
-      .join("");
-    $("#shortcuts")
-      .querySelectorAll("button")
-      .forEach((b) => (b.onclick = () => tiles[b.dataset.jump].click()));
+    for(const [id,indices] of [["shortcuts",state.recent],["starShelf",state.stars]]){
+const rail=$("#"+id);
+rail.replaceChildren();
+for(const i of indices){
+if(!tiles[i])continue;
+const b=document.createElement("button");
+b.dataset.jump=i;
+b.style.setProperty("--c",tiles[i].style.getPropertyValue("--c"));
+b.append(tiles[i].querySelector(".poster").cloneNode(true),tiles[i].querySelector("h3").textContent);
+b.onclick=()=>tiles[i].click();
+rail.append(b);
+}
+}
     tiles.forEach((tile, i) => {
       tile
         .querySelector(".fav")
@@ -292,7 +293,7 @@ function mountDashboard() {
  <button onclick="hub('top')">${glyph("top")} Rang-lista ↗</button>`;
   $(".era").after($(".tiles").previousElementSibling);
   grid.previousElementSibling.classList.add("catalogTitle");
-  grid.insertAdjacentHTML("beforebegin", '<div class="resumeLabel">Nastavi da igraš</div><div id="shortcuts"></div>');
+  grid.previousElementSibling.insertAdjacentHTML("beforebegin", '<div class="resumeLabel">Nedavno igrano</div><div class="quickRail" id="shortcuts"></div><div class="resumeLabel">Omiljene igre</div><div class="quickRail" id="starShelf"></div>');
   catalog(grid);
   main.append($(".era"));
   friendButton();
