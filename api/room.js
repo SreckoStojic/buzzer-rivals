@@ -2,15 +2,20 @@ const { statModes, statTitle } = require("../stat-rules");
 const { select } = require("../season-data.cjs");
 const crypto = require("crypto"),
   P = require("../players"),
-  { create, act } = require("../engine");
+  { create, act, format501 } = require("../engine");
 const online = require("../online.cjs"),
   modes = require("../modes.js");
 function gameFor(r, names) {
   const game =
     !r.mode || r.mode === "euro"
-      ? { ...create(names, r.total), match: crypto.randomUUID() }
+      ? { ...create(names, r.total,r.variant), match: crypto.randomUUID() }
       : online.create(r.mode, names, r.span, r.dataset);
   if (r.dataset) game.season = statTitle(r.dataset);
+  if(r.variant==="series"){
+    game.wins = r.game?.seriesOver ? [0,0] : r.game?.wins || [0,0];
+    game.first = r.game && !r.game.seriesOver ? 1-r.game.first : game.who;
+    game.who = game.first;
+  }
   return game;
 }
 let db;
@@ -82,7 +87,7 @@ module.exports = async (req, res) => {
         keys: [key],
         users: [profile.id],
         votes: [],
-        total: [301, 501, 1001].includes(a.total) ? a.total : 501,
+        ...format501(a.mode==="euro"?a.total:501),
       };
       await db.batch(
         [
@@ -131,6 +136,12 @@ module.exports = async (req, res) => {
         }
       } else if (!r.game.mode && a.seq === r.game.log.length)
         act(r.game, id, a, players);
+    }
+    if(r.game?.wins && r.game.phase==="done" && !r.game.counted){
+      const game=r.game, diff=game.score[0]-game.score[1];
+      if(diff)game.wins[diff<0?0:1]++;
+      game.counted=true;
+      game.seriesOver=game.wins.includes(2);
     }
     let state = JSON.stringify(r);
     if (row && state !== row.state) {

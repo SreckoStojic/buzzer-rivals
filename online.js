@@ -6,7 +6,7 @@ function onlineMenu(random = false) {
        `${{ euro: "<h3>Dueli</h3>", higher: "<h3>Kvizovi</h3>", lineup: "<h3>Petorke i karijere</h3>" }[key] || ""}<button data-mode="${key}" aria-pressed="false"><span>${title}</span><small>${limit ? limit + " pitanja" : key === "euro" ? "Do nule" : key === "quick" ? "5 napada" : "Do 21"}</small></button>`,
    )
    .join("")}</div>
- <div class="modeInfo"><label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label><div id="period"></div><p id="rules"></p><button class="go">Otvori sobu →</button></div>`);
+ <div class="modeInfo"><label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option><option value="blitz">301 Blitz · 10 s</option><option value="random">501 · Nasumične kategorije</option><option value="series">501 · Na dve pobede</option></select></label><div id="period"></div><p id="rules"></p><button class="go">Otvori sobu →</button></div>`);
   function select(mode) {
     document
       .querySelectorAll("[data-mode]")
@@ -23,12 +23,12 @@ function onlineMenu(random = false) {
       (random ? "Nađi rivala · " : "Otvori sobu · ") + name + " →";
     $(".modeInfo .go").onclick = () =>
       random
-        ? findRival(mode, +$("#total").value, read())
+        ? findRival(mode, selectedFormat(), read())
         : connect({
             type: "new",
             mode,
             span: read(),
-            total: +$("#total").value,
+            total: selectedFormat(),
           });
   }
   document
@@ -63,7 +63,7 @@ function renderOnline(voted) {
   else {
     if (g.turns)
       html += `<small>${g.steal ? "Krađa" : "Šut"} · +${g.value} · ${g.names[g.who]}</small>`;
-    html += `<h3>${q.title}</h3><p>${q.detail}</p><div class="duelAnswers">${q.choices.map((choice, i) => `<button ${review || !mine || g.picked !== null ? "disabled" : ""} class="${review && i === q.answer ? "correct" : g.picked === i ? "picked" : ""}" onclick="onlineAction('answer',${i})">${review && i === q.answer ? "✓ " : g.picked === i ? "● " : ""}${choice}</button>`).join("")}</div>`;
+    html += `<h3>${q.title}</h3><p>${q.detail}</p><div class="duelAnswers">${q.choices.map((choice, i) => `<button ${review || !mine || g.picked !== null ? "disabled" : ""} class="${review && i === q.answer ? "correct" : g.picked === i ? review?"missed":"picked" : ""}" onclick="onlineAction('answer',${i})">${review && i === q.answer ? "✓ " : g.picked === i ? "● " : ""}${choice}</button>`).join("")}</div>`;
     if (review)
       html += `<p class="solution">${q.result || "Tačno · " + q.choices[q.answer]}</p>`;
     else if (!mine || g.picked !== null) html += "<p>Čekamo rivala…</p>";
@@ -79,6 +79,7 @@ function renderOnline(voted) {
         `<button class="go" onclick="onlineAction('rematch')" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : "Revanš"}</button>`;
     }
   }
+  playFeedback();
   page(html);
   if ($("#clock"))
     updateClock(Math.ceil((g.until - Date.now() - offset) / 1000));

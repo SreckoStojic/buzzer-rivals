@@ -562,3 +562,72 @@ section:has(.finish) .actions {
 .statCoverage .row{font:14px B;gap:10px;margin-top:6px}
 .statCoverage progress{flex:1;min-width:30px;width:auto;height:7px;accent-color:#ff7629}
 .statCoverage[open]{max-height:210px;overflow:auto;padding-right:6px}
+
+/* Game surfaces */
+section:has(#pick,.arena,.court,.matrix,.cluebox,.route,.good,.duelAnswers){
+  border-radius:22px;
+  background-image:radial-gradient(ellipse at 94% 0%, #ff80300c,transparent 55%);
+  box-shadow:0 16px 56px #0001;
+}
+section:has(#pick,.court,.matrix,.cluebox,.route,.good)>small:first-child{
+  display:block;border-bottom:1px solid var(--line);padding-bottom:13px;
+  line-height:1.45;letter-spacing:.07em
+}
+section:has(#pick,.arena,.good,.court,.route) :is(button,input,select){
+  transition:background-color .16s,border-color .16s,transform .16s;
+  min-height:44px
+}
+section button:active:not(:disabled){transform:scale(.975)}
+section .arena{
+  background:radial-gradient(circle at center,transparent 49px,#ffffff0d 50px 51px,transparent 52px),
+  linear-gradient(90deg,transparent 49.85%,#ffffff0c 50%,transparent 50.15%),
+  linear-gradient(117deg,#33231f,#171b25 48%,#1b2d42);
+  border:1px solid #ffffff19;color:white;border-radius:18px
+}
+.arena.drill{display:flex;align-items:center;justify-content:space-between;padding:16px 7%;text-align:left}
+.drill strong{display:block;color:#fff;font:64px/.97 D;margin:3px 0}
+.formStrip{display:flex;justify-content:center;gap:4px;margin-top:7px}
+.drill .formStrip{justify-content:start}
+.formStrip i{width:18px;height:18px;border-radius:6px;background:#ffffff12;color:#abb5c5;font:13px/18px B;text-align:center}
+.formStrip .hit{color:#81f6cc;background:#26b18738}
+.formStrip .miss{color:#ff9d98;background:#fc63632e}
+.series,.recap,.coachToggle,#preview{padding:13px 16px;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+.series{text-align:center;font:21px D}
+.coachToggle,#preview{display:flex;align-items:center;gap:12px}
+.coachToggle input{width:20px;height:20px;margin:0;accent-color:#ff762f}
+#preview{background:#ff732312;border-color:#ff782e88;flex-wrap:wrap}
+#preview div{flex:1;min-width:100px}
+#preview b{display:block;font:23px D}
+#preview button{width:auto;margin:0;padding:9px 13px}
+.recap summary{cursor:pointer;min-height:24px}
+.recap>div{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;font-size:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.recap>div>b{text-align:right}
+.recap span{color:var(--mute)}
+.recap span b{color:var(--ink,#fff)}
+.duelAnswers button.missed{color:#ffbfb9;background:#52242b;border-color:#ed7773}
+.lastPlay.over b{color:#ee6360}
+.lastPlay.made b{color:#25ba91}
+section .duelAnswers button{border-radius:14px;line-height:1.2;overflow-wrap:anywhere}
+@keyframes land{from{transform:translateY(5px);opacity:.45}to{transform:none;opacity:1}}
+@keyframes popScore{from{transform:scale(1.12)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .arena strong,.finish .medal,.correct,.good,.lastPlay b{animation:popScore .28s ease-out}
+ .lastPlay,#preview,.finish,.clueline:last-child,.route,.solution{animation:land .23s ease-out}
+}
+@media(max-width:600px){
+ main:has(section .arena){width:96%}
+ main section:has(.arena,#pick,.matrix,.route,.court,.good){padding:12px;border-radius:16px}
+ section .arena.drill{padding:10px 16px}
+ .drill strong{font-size:44px}
+ .formStrip i{width:15px;height:15px;font:12px/15px B}
+ .arena .faceoff .score.side{padding:8px 0}
+ .arena .side strong{font-size:40px}
+ section:has(.arena)>h3{font-size:clamp(20px,5vw,26px);margin:14px 0 6px}
+ section:has(.arena)>p{font-size:15px;line-height:1.3;margin:8px 0}
+ section:has(.arena) #pick:not(.expanded) #opts{max-height:clamp(135px,26dvh,250px)}
+ .duelAnswers button{font-size:16px;padding:10px 8px;min-height:52px}
+ .recap,#preview{padding:10px;gap:6px}
+ section:has(.arena) .category{margin:8px 0}
+ section:has(.arena) .category select{margin:4px 0}
+ section:has(.arena) .actions button{padding-inline:8px}
+}

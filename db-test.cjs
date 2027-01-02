@@ -71,6 +71,29 @@ async function request(body, status = 200, route = handler) {
   assert.deepEqual(x.game.score, y.game.score);
   await request({ code: a.code, key: "wrong", type: "poll" }, 403);
 
+  cookie=cookies[a.key];
+  const host=await request({type:"new",mode:"euro",total:"series"});
+  cookies[host.key]=cookie;
+  cookie=cookies[b.key];
+  const guest=await request({type:"join",code:host.code});
+  cookies[guest.key]=cookie;
+  let current=guest.game;
+  for(let leg=1;leg<=2;leg++){
+    const starter=current.who;
+    for(let seq=0;seq<24;seq++){
+      const user=current.who?guest:host;
+      current=(await request({...user,type:"ready",seq})).game;
+      const k=current.options[0];
+      const index=require("./players").findIndex(p=>p[k]>0&&p[k]<501);
+      current=(await request({...user,type:!current.who&&!current.used.length?"pick":"skip",seq,k,index})).game;
+    }
+    assert.deepEqual(current.wins,[leg,0]);
+    assert.equal(current.seriesOver,leg===2);
+    await request({...host,type:"rematch"});
+    current=(await request({...guest,type:"rematch"})).game;
+    assert.deepEqual(current.wins,[leg===2?0:1,0]);
+    if(leg===1)assert.notEqual(current.who,starter);
+  }
   const ticket = require("crypto").randomUUID(),
     other = require("crypto").randomUUID();
   cookie = cookies[a.key];

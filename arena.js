@@ -42,7 +42,7 @@ function versus(names, loading = false) {
   return `<div class="matchup">${names.map((name, i) => `<div class="rival">${loading && i === 1 ? '<div class="radar">?</div>' : portrait(name)}<span translate="no">${name}</span></div>`).join("<i>VS</i>")}</div>`;
 }
 function searchFace(mode, total,span) {
-  return `<div class="matching"><small>${mode === "euro" ? "Euro " + total : duelModes[mode][0]} · Online ${periodText(span)}</small><h2>Tražimo rivala…</h2>${versus([displayName(), "•••"], true)}<p>Meč počinje čim se poveže drugi igrač.</p><button id="cancelSearch" onclick="setup('queue')">Otkaži pretragu</button></div>`;
+  return `<div class="matching"><small>${mode === "euro" ? formatLabel(format501(total)) : duelModes[mode][0]} · Online ${periodText(span)}</small><h2>Tražimo rivala…</h2>${versus([displayName(), "•••"], true)}<p>Meč počinje čim se poveže drugi igrač.</p><button id="cancelSearch" onclick="setup('queue')">Otkaži pretragu</button></div>`;
 }
 function duelBoard(title, subtitle) {
   const done = g.phase === "done",
@@ -75,7 +75,7 @@ function duelBoard(title, subtitle) {
                 ? "Na potezu"
                 : ""
               : "";
-    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n)}<div class="score-name"><span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div></div>`;
+    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n)}<div class="score-name"><span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}</div>`;
   });
   return `<div class="arena onlineBoard"><div class="row"><small>${title}</small><span>${subtitle}</span></div><div class="faceoff">${scores[0]}<div class="midClock">${ready || done ? "VS" : '<span id="clock">24</span>'}</div>${scores[1]}</div></div>`;
 }
@@ -116,8 +116,8 @@ function unlockSound() {
 document.addEventListener("click", unlockSound);
 let signalKey = "";
 function timerSignal(t) {
-  if (!room || !g || g.phase !== "live" || t > 0) return;
-  const key = room.code + g.until;
+  if (!g || g.phase !== "live" || t > 0) return;
+  const key = (room?.code||"solo") + g.until;
   if (key === signalKey) return;
   signalKey = key;
   buzzer();
@@ -144,7 +144,7 @@ function podium(diff) {
     : g.names.map(
         (n, i) => g.log.filter((l) => l.id === i && l.v > 0 && !l.bust).length,
       );
-  return `<div class="finish ${diff > 0 ? "winner" : ""}"><div class="medal">${diff > 0 ? "★" : diff === 0 ? "=" : "↻"}</div><h2>${diff > 0 ? "Pobeda!" : diff === 0 ? "Nerešeno" : "Poraz"}</h2>${figures ? `<p>${g.mode ? "Tačni odgovori" : "Uspešni potezi"} · ${figures[id]} / ${figures[1 - id]}<br>Runda · ${g.round}</p>` : ""}</div>`;
+  return `<div class="finish ${diff > 0 ? "winner" : ""}"><div class="medal">${diff > 0 ? "★" : diff === 0 ? "=" : "↻"}</div><h2>${diff > 0 ? "Pobeda!" : diff === 0 ? "Nerešeno" : "Poraz"}</h2>${figures ? `<p>${g.mode ? "Tačni odgovori" : "Uspešni potezi"} · ${figures[id]} / ${figures[1 - id]}<br>Runda · ${g.round}</p>` : ""}</div>${summaryRows()}`;
 }
 function playerCard() {
   let list = [];
@@ -168,7 +168,7 @@ function playerCard() {
    .join("")}</div>
  <p>Do 100 poslednjih partija na ovom uređaju · Nivo raste na svakih 5 duela.</p>
  <div class="preferences">${[
-   ["brSound", "Zvuk sirene"],
+   ["brSound", "Zvuk igre"],
    ["brHaptic", "Vibracija"],
  ]
    .filter(([k]) => k === "brSound" || navigator.vibrate)
@@ -239,4 +239,67 @@ function gamePoster(index) {
       "</g>",
   ];
   return `<svg class="poster" aria-hidden="true" viewBox="-65 -32 130 64"><g transform="rotate(-9)"><ellipse rx="55" ry="18" stroke="currentColor" fill="none" opacity=".44"/><path d="M-59 5H-21M20 -9H59M-44 12H-22" stroke="currentColor" opacity=".7" stroke-width="2"/>${illustrations[index]}</g></svg>`;
+}
+function selectedFormat(){
+  const v=$("#total").value;
+  return Number(v)||v;
+}
+function formatLabel(game){
+  return ({blitz:"301 Blitz",random:"501 · Mix",series:"501 · BO3"})[game.variant]||"Euro "+game.total;
+}
+function formStrip(i){
+  const plays=g.mode?(g.recap||[]).filter(r=>r.attempted[i]).map(r=>r.points[i]):
+    g.log.filter(l=>l.id===i).reverse().map(l=>!l.bust&&l.v);
+  return '<div class="formStrip">'+Array.from({length:5},(_,j)=>{
+    const value=plays.slice(-5)[j];
+    return '<i class="'+(value===undefined?'':value?'hit':'miss')+'">'+(value===undefined?'·':value?'✓':'×')+'</i>';
+  }).join("")+'</div>';
+}
+function trainingBoard(){
+  return `<div class="arena drill"><div><small>${formatLabel(g)} · ${g.round}/12</small><strong>${g.score[0]}</strong>${formStrip(0)}</div>
+  ${g.phase==="done"?"":'<span id="clock"></span>'}</div>`;
+}
+function previewPick(i){
+  const p=statPlayers[i], v=p[+$("#category").value], left=g.score[0]-v;
+  $("#preview")?.remove();
+  const bar=document.createElement("div");
+  bar.id="preview";
+  bar.innerHTML=`<div>${p[0]}<b>${g.score[0]} − ${v} = ${left<0?"BUST":left}</b></div><button class="go">Potvrdi</button><button aria-label="Zatvori">×</button>`;
+  bar.querySelector(".go").onclick=()=>move("pick",i);
+  bar.lastChild.onclick=()=>bar.remove();
+  $("#category").onchange=()=>bar.remove();
+  $("#pick").before(bar);
+  bar.scrollIntoView({block:"nearest"});
+}
+let lastCue="";
+function playCue(ok){
+  if(!ok)pulse();
+  if(!preference("brSound")||soundContext?.state!=="running")return;
+  const c=soundContext,o=c.createOscillator(),amp=c.createGain(),t=c.currentTime;
+  o.type="sine";
+  o.frequency.setValueAtTime(ok?420:200,t);
+  o.frequency.exponentialRampToValueAtTime(ok?870:85,t+.14);
+  amp.gain.setValueAtTime(.055,t);
+  amp.gain.exponentialRampToValueAtTime(.001,t+.19);
+  o.connect(amp).connect(c.destination);
+  o.start(t);o.stop(t+.2);
+}
+function playFeedback(){
+  const id=room?.id??0, l=g.log[0], r=g.recap?.at(-1);
+  if(g.mode?!r?.attempted[id]:!l)return "";
+  const key=[epoch,g.match,g.mode?r.round:g.log.length].join("/");
+  const ok=g.mode?r.points[id]:!l.bust&&l.v;
+  if(lastCue!==key){
+    lastCue=key;
+    if(g.mode||l.id===id)playCue(ok);
+  }
+  if(room)return "";
+  return `<div class="lastPlay ${ok?'made':'over'}"><span>${l.name}</span><b>${l.bust?'BUST · '+l.v:'−'+l.v}</b></div>`;
+}
+function summaryRows(){
+  const rows=g.mode?(g.recap||[]).map(r=>[r.title,r.answer,r.points]):
+    g.log.slice().reverse().map(l=>[g.names[l.id],l.name,g.names.map((_,i)=>i!==l.id?"—":l.bust?"BUST":"−"+l.v)]);
+  if(!rows.length)return "";
+  const i=room.id;
+  return `<details class="recap"><summary>Pregled partije</summary><div><span></span><b>${g.names[i]}</b><b>${g.names[1-i]}</b></div>${rows.map(([title,label,v])=>`<div><span>${title}<br><b>${label}</b></span><b>${v[i]}</b><b>${v[1-i]}</b></div>`).join("")}</details>`;
 }

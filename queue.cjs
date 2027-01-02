@@ -30,9 +30,8 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
   if (typeof a.mode !== "string" || !Object.hasOwn(modes, a.mode))
     return { error: "Nepoznata igra" };
   const mode = a.mode,
-    total =
-      mode === "euro" && [301, 501, 1001].includes(a.total) ? a.total : 501;
-  const matchMode = a.span ? mode + ":" + a.span.join("-") : mode;
+    {total,variant} = require("./engine").format501(mode==="euro"?a.total:501);
+  const matchMode = (a.span ? mode + ":" + a.span.join("-") : mode)+(variant==="classic"?"":":"+variant);
   const tx = await db.transaction("write");
   try {
     const q = (sql, ...args) => execute(tx, sql, ...args);
@@ -64,7 +63,7 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
         mode,
         span: a.span,
         total,
-        name: other.username,
+        variant, name: other.username,
         users: [other.user_id, user.id],
         keys: [randomUUID(), key],
         votes: [],

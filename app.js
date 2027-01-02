@@ -208,8 +208,8 @@ function setup(mode) {
   if(mode!==1)return onlineMenu(mode==="queue");
   page(`<small>Evroliga · Regularna sezona</small><h2>Solo trening</h2><div id="period"></div>
  <div class="notice">${displayName()}</div>
- <label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label>
- <p>Za 24 sekunde izaberi košarkaša. Njegov sezonski zbir se oduzima od tvog rezultata. Pređeš li nulu, gubiš potez. Svako ime možeš koristiti samo jednom u meču.</p><p>Na 50 ili manje biraš kategoriju. Imaš 12 rundi da stigneš do nule.</p>
+ <label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option><option value="blitz">301 Blitz · 10 s</option><option value="random">501 · Nasumične kategorije</option></select></label>
+ <label class="coachToggle"><input id="coach" type="checkbox"> Pomoć u treningu</label><p>Prikaži ostatak pre potvrde poteza</p><p>Izaberi košarkaša. Njegov sezonski zbir se oduzima od tvog rezultata. Pređeš li nulu, gubiš potez. Svako ime možeš koristiti samo jednom u meču.</p><p>Na 50 ili manje biraš kategoriju. Imaš 12 rundi da stigneš do nule.</p>
  <button class="go" onclick="start()">Počni →</button>`);
  readTraining=filterSeasons("#period","euro");
 }
@@ -222,8 +222,8 @@ function join() {
 }
 function start(){return loadMatch("euro",readTraining(),startTraining)}
 function startTraining() {
-  let total = +$("#total").value;
-  g = create([displayName()],total);
+  let total = selectedFormat();
+  const config=format501(total); g = create([displayName()],config.total,config.variant); g.coach=$("#coach").checked;
   offset = 0;
   render();
   loop = setInterval(tick, 150);
@@ -298,7 +298,7 @@ function updateClock(t) {
     $(".expanded .seconds").textContent = el.textContent;
   el.style.setProperty(
     "--time",
-    Math.min(1, Math.max(0, t / 24)) * 360 + "deg",
+    Math.min(1, Math.max(0, t / (g?.seconds||24))) * 360 + "deg",
   );
 }
 function tick() {
@@ -339,12 +339,15 @@ function render(voted) {
   let mine = !room || room.id === g.who,
     done = g.phase === "done",
     live = g.phase === "live";
-  let board = `<div class="row game-head"><small>Euro ${g.total} &nbsp; / &nbsp; Runda ${g.round} od 12</small>${live ? '<span id="clock">24</span>' : ""}</div><div class="${g.names.length === 2 ? "grid" : ""}">${g.names.map((n, i) => `<div class="score ${!done && g.who === i ? "active" : ""}"><div class="score-name">${n}${room?.id === i ? " (ti)" : ""}</div><strong>${g.score[i]}</strong><div class="progress"><div style="width:${(100 * g.score[i]) / g.total}%"></div></div></div>`).join("")}</div>`;
+  let board;
   if(room){
-    board=duelBoard("Euro "+g.total,"Runda "+g.round+" / 12")+(!live?"<p>"+season+"</p>":"")
+    board=duelBoard(formatLabel(g),"Runda "+g.round+" / 12")+(!live?"<p>"+season+"</p>":"")
     const play=g.log[0]
-    if(play&&!done)board+=`<div class="lastPlay"><span>${g.names[play.id]} · ${play.name}</span><b>${play.bust?"BUST":"−"+play.v}</b></div>`
+    if(play&&!done)board+=`<div class="lastPlay"><span>${g.names[play.id]} · ${play.name}</span><b>${play.bust?"BUST · "+play.v:"−"+play.v}</b></div>`
   }
+  if(!room)board=trainingBoard();
+  if(g.wins)board+='<div class="series">Na dve pobede · '+g.wins.join(" : ")+'</div>';
+  board+=playFeedback();
   let history = g.log.map(
     (l) =>
       `<div class="history row"><span>${l.round}. ${g.names[l.id]} · ${l.name} ${l.k ? " / " + stats[l.k] : ""}</span><b>${l.bust ? "BUST " + l.v : "−" + l.v}</b></div>`,
@@ -360,19 +363,19 @@ function render(voted) {
           : g.score[0] === g.score[1]
             ? "Nerešeno"
             : g.names[winner] + " pobeđuje!";
-    if(room)recordMatch("Euro "+g.total,g.score[1-room.id]-g.score[room.id])
+    if(room)recordMatch(formatLabel(g),g.score[1-room.id]-g.score[room.id])
     else if (!voted)
-      save("Euro " + g.total, g.score[0], title + " · " + g.score.join(" / "));
-    content = (room?podium(g.score[1-room.id]-g.score[room.id]):"<h2>"+title+"</h2>")+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : "Revanš"}</button>${shareBtn}</div>`;
+      save(formatLabel(g), g.score[0], title + " · " + g.score.join(" / "));
+    content = (room?podium(g.score[1-room.id]-g.score[room.id]):"<h2>"+title+"</h2>")+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : g.wins&&!g.seriesOver?"Sledeća partija":"Revanš"}</button>${shareBtn}</div>`;
   } else if (!mine) content = "<p>Na potezu je " + g.names[g.who] + ".</p>";
   else if (!live)
-    content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni 24 s →</button>`;
+    content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni ${g.seconds||24} s →</button>`;
   else
-    content = `<div class="category"><div class="muted">${season}</div><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label></div><div id="pick"></div><div class="actions"><button onclick="move('skip')">Preskoči</button>${g.bonus[g.who] ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
+    content = `<div class="category"><div class="muted">${season}</div><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label></div><div id="pick"></div><div class="actions"><button onclick="move('skip')">Preskoči</button>${g.bonus[g.who] && g.variant!=="blitz" ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
   page(
     board +
       content +
-      (history.length ? "<h3>Potezi</h3>" + history.join("") : ""),
+      (history.length && !(done&&room) ? "<h3>Potezi</h3>" + history.join("") : ""),
   );
   if(live)updateClock(Math.ceil((g.until-Date.now()-offset)/1000));
   if (live && mine)
@@ -380,7 +383,7 @@ function render(voted) {
       statPlayers.filter((p, i) => !g.used.includes(i)).sort((a, b) =>
         a[0].localeCompare(b[0]),
       ),
-      (i) => move("pick", i),
+      (i) => g.coach&&!room?previewPick(i):move("pick", i),
     );
   if (restore && $("#q")) {
     $("#q").value = restore.value;
@@ -423,6 +426,7 @@ function higher(a = rand(statPlayers.slice(0, 180)), n = 0, last = "") {
   );
   choose = (up) => {
     let msg = b[0] + " · " + stats[k] + " " + b[k];
+    playCue(up === (b[k]>a[k]));
     if (up === b[k] > a[k]) higher(b, n + 1, "Tačno! " + msg);
     else {
       save("Više ili manje", n, "Niz " + n);
@@ -461,7 +465,7 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
     picker(
       byName.filter(p=>inPeriod(league.history[P.indexOf(p)],span)),
       (idx) => {
-        let correct = P[idx] === a;
+        let correct = P[idx] === a; playCue(correct);
         if (!correct && ++i < 5) {
           last =
             idx === -1
@@ -512,6 +516,7 @@ function grid() {
         let p = P[idx];
         tries--;
         msg = p[0];
+        playCue(ok(p,i));
         if (ok(p, i)) {
           cells[i] = p[0];
           taken.push(p);
@@ -793,6 +798,7 @@ function lineup(missing) {
       ),
       (id) => {
         let j = five.findIndex(([i]) => i === id);
+        playCue(j>=0);
         if (j >= 0) {
           solved[j] = true;
           points += 100 - 20 * clues[j];
@@ -941,6 +947,7 @@ function career(mode,span=[2000,2026]) {
         : mode === 1
           ? choices[i] === answer
           : route[chosen.length] === choices[i];
+      playCue(correct);
       if (correct && mode === 3) {
         chosen.push(choices[i]);
         if (chosen.length < route.length) {
@@ -1062,7 +1069,7 @@ function scoreQuiz() {
         "</button></div>",
     );
     choose = (homeWin) => {
-      let right = homeWin === x > z;
+      let right = homeWin === x > z; playCue(right);
       if (right) points += 100;
       if (n === 5) save("Ko je pobedio?", points, points + "/500");
       page(

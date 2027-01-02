@@ -1,4 +1,14 @@
 const phrases = `
+Pregled partije|Match recap
+Sledeća partija|Next game
+Na dve pobede|Best of three
+Zvuk igre|Game sounds
+Potvrdi|Confirm
+Pomoć u treningu|Practice coach
+Prikaži ostatak pre potvrde poteza|Preview remaining points before confirming
+Nasumične kategorije|Random categories
+Pokreni 10 s|Start 10 s
+Izaberi košarkaša.|Choose a player.
 Kompletne|Complete
 Jedna sezona po meču|One season per match
 Dostupne sezone|Available seasons

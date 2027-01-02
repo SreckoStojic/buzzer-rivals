@@ -348,6 +348,10 @@ function act(g, id, a, now, data) {
     g.score[i] += points;
     return points;
   });
+  g.recap ??= [];
+  g.recap.push({round:g.round,points:g.award,answer:g.q.choices[g.q.answer],title:g.q.title,
+    attempted:g.picks.map((v,i)=>v!==null||!g.turns||g.steal||g.who===i)});
+  if(g.recap.length>80)g.recap.shift();
   const diff = Math.abs(g.score[0] - g.score[1]);
   const end = !g.turns
     ? g.round >= g.limit
