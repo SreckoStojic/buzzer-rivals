@@ -70,6 +70,10 @@ const server = process.env.URL ? null : require("./server.cjs");
       await p.waitForSelector("dialog .privateDuel");
       await p.click("dialog .dismiss");
       await p.locator(".filters button").first().click();
+      assert.equal(
+        await p.getAttribute("a#donate", "href"),
+        "https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=stojic.srecko%40gmail.com&item_name=Buzzer%20Rivals%20Support&currency_code=EUR&no_shipping=1",
+      );
       const hero = p.locator(".hero"),
         btn = hero.locator(".go");
       await hero.screenshot({
