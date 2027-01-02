@@ -24,7 +24,7 @@ const server = process.env.URL ? null : require("./server.cjs");
       await p.goto(process.env.URL || "http://127.0.0.1:43781", {
         waitUntil: "domcontentloaded",
       });
-      await p.waitForSelector(".illustrated .cover");
+      await p.waitForSelector(".tiles .poster");
       const snap = async (name) =>
         p.screenshot({
           path: name + width + ".tmp",

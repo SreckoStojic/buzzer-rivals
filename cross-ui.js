@@ -1,6 +1,3 @@
-function crossPoster() {
-  return '<svg class="poster" viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"><g transform="rotate(-9 60 32)"><path d="M50 3v58M70 3v58M30 22h60M30 42h60"/><path d="m35 7 10 10m0-10L35 17m20 10 10 10m0-10L55 37m20 10 10 10m0-10L75 57"/><g stroke="white"><circle cx="80" cy="12" r="6"/><circle cx="40" cy="52" r="6"/></g></g></svg>';
-}
 let soloCross, readCrossSpan;
 function crossSetup() {
   reset();

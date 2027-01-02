@@ -1,31 +1,3 @@
-function roundPoster(i) {
-  const art = [
-    '<g fill="currentColor" stroke="#122336" stroke-width="3"><rect x="-40" y="-20" width="63" height="42" rx="7"/><rect x="-27" y="-24" width="63" height="42" rx="7"/><circle cx="18" cy="6" r="19"/></g><path fill="none" stroke="#122336" stroke-width="4" d="M24 0a9 9 0 1 0 0 12"/>',
-    '<path d="M-43 23v-45h86v45zM-15-22v19a15 15 0 0 0 30 0v-19" stroke="currentColor" fill="none" stroke-width="3"/>' +
-      [
-        [-30, 9],
-        [30, 9],
-        [-22, -11],
-        [22, -11],
-        [0, 1],
-      ]
-        .map(
-          ([x, y]) =>
-            '<circle fill="currentColor" stroke="#172131" stroke-width="2" r="8" cx="' +
-            x +
-            '" cy="' +
-            y +
-            '"/>',
-        )
-        .join(""),
-    '<g fill="none" stroke="currentColor" stroke-width="4"><circle r="25"/><circle r="14"/><path d="M0 0 32-22M24-21l10-3-5 10"/></g><circle fill="currentColor" r="6"/>',
-  ];
-  return (
-    '<svg class="poster" viewBox="-65 -32 130 64" aria-hidden="true"><g transform="rotate(-9)">' +
-    art[i - 6] +
-    "</g></svg>"
-  );
-}
 function roundScreen(game, voted) {
   const id = room?.id ?? 0,
     other = 1 - id,

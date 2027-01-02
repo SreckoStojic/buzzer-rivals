@@ -91,7 +91,7 @@ function home() {
  ]
    .map(
      ([title, desc, color, fn], i) =>
-       `<button class="tile" style="--c:${color}" onclick="${fn}">${i>=6?roundPoster(i):gamePoster(i===5?"blind":i===4?"draft":i)}<h3>${title}</h3><p>${desc}</p></button>`,
+       `<button class="tile" style="--c:${color}" onclick="${fn}"><h3>${title}</h3><p>${desc}</p></button>`,
    )
    .join(
      "",
@@ -631,7 +631,7 @@ function archiveTiles() {
     games
       .map(
         ([title, desc, fn, color],i) =>
-          `<button class="tile" style="--c:${color}" onclick="${fn}">${i===6?crossPoster():gamePoster(i+4)}<h3>${title}</h3><p>${desc}</p></button>`,
+          `<button class="tile" style="--c:${color}" onclick="${fn}"><h3>${title}</h3><p>${desc}</p></button>`,
       )
       .join("")
   );

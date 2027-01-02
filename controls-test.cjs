@@ -30,14 +30,14 @@ const server = process.env.URL ? null : require("./server.cjs");
           .evaluateAll((cards) => cards.slice(0, 4).map((c) => c.dataset.game)),
         ["cross", "draft", "blind", "salary"],
       );
-      if (width === 320 || width === 390)
-        await p
-          .locator(".tiles")
-          .screenshot({
-            path: "tiles" + width + ".tmp",
-            type: "png",
-            animations: "disabled",
-          });
+      assert.equal(await p.locator(".tile svg.poster").count(), 16);
+      assert.equal(await p.locator(".tile svg.poster:visible").count(), 16);
+      if (width === 320 || width === 390 || width === 1366)
+        await p.locator(".tiles").screenshot({
+          path: "tiles" + width + ".tmp",
+          type: "png",
+          animations: "disabled",
+        });
       const hero = p.locator(".hero"),
         btn = hero.locator(".go");
       await hero.screenshot({
@@ -53,6 +53,14 @@ const server = process.env.URL ? null : require("./server.cjs");
       await p.evaluate(
         () => (document.documentElement.dataset.theme = "light"),
       );
+      if (width === 1366)
+        await p
+          .locator(".tiles")
+          .screenshot({
+            path: "lightIcons.tmp",
+            type: "png",
+            animations: "disabled",
+          });
       await btn.focus();
       assert.equal(
         await btn.evaluate((el) => getComputedStyle(el).outlineStyle),

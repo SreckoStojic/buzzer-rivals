@@ -168,65 +168,6 @@ function setFeedback(key, on) {
   }
   if (on && key === "brHaptic") pulse();
 }
-function gamePoster(index) {
-  const ball =
-    '<circle r="20" fill="currentColor"/><g stroke="#121a29" stroke-width="2.6" fill="none"><path d="M-20 0H20M0-20V20M-14-14Q3 0-14 14M14-14Q-3 0 14 14"/></g>';
-  const kit =
-    '<path fill="currentColor" stroke="#121a29" stroke-width="2" d="M-11-21Q0-9 11-21L20-18Q18-8 24-2L21 22H-21L-24-2Q-18-8-20-18Z"/><path d="M-14-20Q0 0 14-20M-21 16H21" fill="none" stroke="#151c29" stroke-width="2"/>';
-  const route =
-    '<path d="M-29 14L-8-11 11 10 29-13" fill="none" stroke="currentColor" stroke-width="5"/>' +
-    [
-      [-29, 14],
-      [-8, -11],
-      [11, 10],
-      [29, -13],
-    ]
-      .map(
-        ([x, y]) =>
-          `<circle cx="${x}" cy="${y}" r="6" stroke="#121a29" stroke-width="2" fill="white"/>`,
-      )
-      .join("");
-  const number = (n) =>
-    `<text y="9" fill="#121a29" font-family="D" font-size="24" text-anchor="middle">${n}</text>`;
-  if(index==="blind"||index==="draft"){
-    const art=index==="blind"?'<path fill="currentColor" d="M-47 24v-28h29v28zm33 0v-47h28v47zm33 0V6h28v18z"/><text x="0" y="10" text-anchor="middle" font-size="32" font-family="D" fill="#142234">?</text>':
-    '<g transform="translate(-21 -1) rotate(-13) scale(.72)">'+kit+'</g><g transform="translate(21 -1) rotate(13) scale(.72)">'+kit+'</g><circle r="12" fill="#152335"/><path stroke="white" stroke-width="3" d="M-6 0H6M0 -6V6"/>';
-    return '<svg class="poster" viewBox="-65 -32 130 64" aria-hidden="true"><g transform="rotate(-7)">'+art+'</g></svg>';
-  }
-  const illustrations = [
-    '<path fill="currentColor" d="M-25 15V-9H-34L-18-25 -2-9H-11V15ZM11-15H25V9H34L18 25 2 9H11Z"/>',
-    kit + number("?"),
-    Array.from(
-      { length: 9 },
-      (_, i) =>
-        `<rect x="${(i % 3) * 16 - 23}" y="${Math.floor(i / 3) * 16 - 23}" width="14" height="14" rx="3" fill="${[0, 4, 8].includes(i) ? "#fff" : "currentColor"}"/>`,
-    ).join(""),
-    '<rect x="-31" y="-18" width="62" height="36" rx="6" fill="currentColor"/>' +
-      number(501),
-    '<g transform="translate(-16 -2) scale(.76)" opacity=".7">' +
-      kit +
-      '</g><g transform="translate(10 1)">' +
-      kit +
-      number(5) +
-      "</g>",
-    '<g transform="rotate(-20)">' +
-      ball +
-      '</g><circle r="14" fill="white"/>' +
-      number("?"),
-    route,
-    '<path fill="currentColor" d="M0-25L23-18V-3Q23 14 0 25Q-23 14-23-3V-18Z"/>' +
-      number("?"),
-    '<g transform="translate(-16) rotate(-14) scale(.8)">' +
-      kit +
-      '</g><g transform="translate(14) rotate(15) scale(.8)" color="white">' +
-      kit +
-      "</g>",
-    '<path d="M-30-15H12M-30 0H4M-30 15H22" stroke="currentColor" stroke-width="8"/><g transform="translate(23 -9) scale(.55)" color="white">' +
-      ball +
-      "</g>",
-  ];
-  return `<svg class="poster" aria-hidden="true" viewBox="-65 -32 130 64"><g transform="rotate(-9)"><ellipse rx="55" ry="18" stroke="currentColor" fill="none" opacity=".44"/><path d="M-59 5H-21M20 -9H59M-44 12H-22" stroke="currentColor" opacity=".7" stroke-width="2"/>${illustrations[index]}</g></svg>`;
-}
 function selectedFormat(){
   const v=$("#total").value;
   return Number(v)||v;
