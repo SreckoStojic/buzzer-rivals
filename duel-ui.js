@@ -110,6 +110,7 @@ function tipOff() {
           "</button>") +
       "</div>",
   );
+  if(!starting && !ready[room.id]) gameGuide(mode,$('.tipOff .go'));
   if (starting) countdown();
   else
     $(".tipOff .go").onclick = () =>

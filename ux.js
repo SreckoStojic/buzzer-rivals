@@ -179,3 +179,85 @@ function replayTraining(total, coach) {
   again = 1;
   startTraining(total, coach);
 }
+
+let guideMode;
+const seenGuides = new Set();
+const moveSamples = {
+  euro: ["501", "− 120", "381"],
+  basket: ["12", "＋ 3", "15"],
+  quick: ["1 / 5", "✓", "2 / 5"],
+  draft: ["120", "＋ 85", "205"],
+  blind: ["#2", "→ #3", "+50"],
+  salary: ["100", "− 23", "77"],
+  five: ["G G", "F F", "C"],
+  hunter: ["100", "97", "97 pts"],
+  higher: ["18", "↑", "21"],
+  guess: ["Real Madrid", "221 cm", "E. Tavares"],
+  grid: ["Real Madrid", "100+ pts", "E. Tavares"],
+  lineup: ["Real Madrid", "C", "E. Tavares"],
+  missing: ["G G F F", "?", "C"],
+  career: ["Partizan", "Fenerbahçe", "B. Bogdanović"],
+  hidden: ["B. Bogdanović", "2014/15 · ?", "Fenerbahçe"],
+  both: ["Partizan", "Fenerbahçe", "B. Bogdanović"],
+  order: ["Partizan 2013/14", "→", "Fenerbahçe 2014/15"],
+  cross: ["Partizan × Fenerbahçe", "B. Bogdanović", "X"],
+  winner: ["85", "78", "✓ 85"],
+};
+function exampleMove(mode, showRule = true) {
+  return (
+    (showRule ? "<p>" + tr(duelModes[mode][1]) + "</p>" : "") +
+    "<small>" +
+    tr("Primer poteza") +
+    '</small><div class="sampleMove">' +
+    moveSamples[mode].map((v) => "<span>" + v + "</span>").join("") +
+    "</div>"
+  );
+}
+function gameGuide(mode, anchor) {
+  if (!moveSamples[mode]) return;
+  guideMode = mode;
+  main.querySelector(".guide")?.remove();
+  const key = "brGuide:" + mode,
+    box = document.createElement("details");
+  box.className = "guide";
+  box.open = !seenGuides.has(mode) && !localStorage.getItem(key);
+  box.innerHTML =
+    "<summary>" +
+    tr("Kako se igra?") +
+    "</summary>" +
+    exampleMove(mode, !$(".modeInfo,.tipOff")) +
+    '<button type="button">' +
+    tr("Preskoči") +
+    "</button>";
+  box.querySelector("button").onclick = () => {
+    box.open = false;
+    box.querySelector("summary").focus({ preventScroll: true });
+  };
+  anchor.before(box);
+  if (box.open) {
+    seenGuides.add(mode);
+    if (!me?.guest) localStorage.setItem(key, "1");
+  }
+}
+function mountRules() {
+  const mode = room?.mode || guideMode;
+  if (!inMatch() || !moveSamples[mode] || $(".tipOff") || !$("main>.back")) {
+    document.querySelector("dialog.moveHelp")?.close();
+    return;
+  }
+  const b = document.createElement("button");
+  b.className = "rulesHelp";
+  b.textContent = "?";
+  b.setAttribute("aria-label", tr("Kako se igra?"));
+  b.onclick = () => {
+    const d = sheet(
+      "<h2>" +
+        tr(duelModes[mode][0]) +
+        "</h2>" +
+        exampleMove(mode) +
+        (room || $("#clock") ? "<p>" + tr("Vreme i dalje teče.") + "</p>" : ""),
+    );
+    d.classList.add("moveHelp");
+  };
+  $("main>.back").after(b);
+}

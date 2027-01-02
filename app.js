@@ -51,6 +51,7 @@ function page(html) {
     '<div id="error" role="alert"></div></section>';
   stageResult();
   gameChrome();
+  mountRules();
   gameMotion();
 }
 
@@ -71,6 +72,7 @@ const seasonOptions = (years) =>
     .map((y) => '<option value="' + y + '">' + yearName(y) + "</option>")
     .join("");
 function home() {
+  guideMode=null;
   lastScores=undefined;
   reset();
   main.innerHTML = `<div class="hero"><div class="derby" aria-hidden="true"><img class="derbyArt" src="hero.png?v=derby" fetchpriority="high" alt="" onload="this.parentElement?.classList.add('loaded')"><img src="club-RED.png" alt=""><img src="club-PAR.png" alt=""></div><div class="tag">1 NA 1 &nbsp; / &nbsp; 24 SEKUNDE</div><h1>EURO <span>501</span></h1><p>Biraj košarkaše i oduzimaj njihov učinak. Ko prvi stigne tačno do nule?</p><div class="actions"><button class="go" onclick="setup('queue')">Nađi rivala &nbsp; →</button><button id="createRoom" onclick="setup('online')">Kreiraj sobu</button><button id="joinRoom" onclick="join()">Uđi u sobu</button></div></div>

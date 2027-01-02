@@ -35,6 +35,7 @@ function periodText(span) {
 }
 function filterSeasons(root, mode, changed = () => {}) {
   const card = $(root);
+  if(mode !== 'directory') gameGuide(mode,card);
   if (
     mode !== "directory" && mode !== "cross" &&
     !seasonModes.includes(mode) &&
@@ -206,7 +207,7 @@ function useDataset(data) {
 function statsSetup(mode) {
   reset();
   page(
-    `<small>Evroliga · Regularna sezona</small><h2>${duelModes[mode][0]}</h2>${pickGames.is(mode)?"<p>"+duelModes[mode][1]+"</p>":""}<div id="period"></div><button class="go">Igraj →</button>`,
+    `<small>Evroliga · Regularna sezona</small><h2>${duelModes[mode][0]}</h2><div id="period"></div><button class="go">Igraj →</button>`,
   );
   const read = filterSeasons("#period", mode);
   $("section .go").onclick = () =>

@@ -161,6 +161,9 @@ Napusti partiju|Leave match
 Nastavi igru|Keep playing
 Vreme u duelu nastavlja da teče.|The match timer keeps running.
 Trenutni napredak će biti izgubljen.|Your progress will be lost.
+Kako se igra?|How to play
+Primer poteza|Example move
+Vreme i dalje teče.|The clock keeps running.
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

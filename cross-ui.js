@@ -2,7 +2,7 @@ let soloCross, readCrossSpan;
 function crossSetup() {
   reset();
   page(
-    `<small>Evroliga · 3 × 3</small><h2>Klupski iks-oks</h2><p>${duelModes.cross[1]}</p><div id="period"></div><button class="go" onclick="startCross()">Protiv računara →</button>`,
+    `<small>Evroliga · 3 × 3</small><h2>Klupski iks-oks</h2><div id="period"></div><button class="go" onclick="startCross()">Protiv računara →</button>`,
   );
   readCrossSpan = filterSeasons("#period", "cross");
 }
