@@ -48,7 +48,9 @@ function option(title, detail, right, others, n = 4) {
 function rosterIndices(span) {
   return active.map((_, i) => i).filter((i) => within(active[i][0], span));
 }
+const cross=require("./cross");
 function canPlay(mode, span) {
+  if(mode==="cross")return !span;
   if (!seasonModes.includes(mode) || !validSpan(span)) return false;
   if (mode === "lineup" || mode === "missing")
     return rosterIndices(span).length >= (mode === "missing" ? 5 : 1);
@@ -259,6 +261,7 @@ function create(mode, names, span, data) {
     turns: ["basket", "quick"].includes(mode),
     who: 0,
   };
+  if(mode==="cross")cross.setup(g);
   if(pickGames.is(mode))pickGames.setup(g,data?.players||legacy);
   if (mode === "grid") {
     const { teams, cols } = gridRules(data?.players || legacy);
@@ -291,6 +294,7 @@ function begin(g, now, data) {
   }
 }
 function act(g, id, a, now, data) {
+  if(g.mode==="cross")return cross.act(g,id,a,now);
   if(pickGames.is(g.mode))return pickGames.act(g,id,a,now);
   const valid = a.match === g.match && a.step === g.step;
   if (g.phase === "ready") {
@@ -364,6 +368,7 @@ function act(g, id, a, now, data) {
   phase(g, end ? "done" : "review", now, 3500);
 }
 function view(g, id) {
+  if(g.mode==="cross")return cross.view(g);
   if(pickGames.is(g.mode))return pickGames.view(g,id);
   const { used, cells, targets, squad, picks, q, ...publicGame } = g;
   const reveal = ["review", "done"].includes(g.phase);

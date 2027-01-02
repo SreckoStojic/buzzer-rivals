@@ -28,7 +28,7 @@ const hubModes = [
   "career",
   "hidden",
   "both",
-  "order",
+  "order","cross",
 ];
 function dock(active) {
   if (!$("#dock")) {
@@ -139,7 +139,7 @@ function seasonSheet(card) {
 }
 function gameChrome() {
   const playing = !!main.querySelector(
-    "#clock,.pickBoard,.onlineBoard,.court,.matrix,.good,.route,.cluebox,.matching,#pick:not(#profile #pick),.grid button[onclick^='choose(']",
+    "#clock,.crossGame,.pickBoard,.onlineBoard,.court,.matrix,.good,.route,.cluebox,.matching,#pick:not(#profile #pick),.grid button[onclick^='choose(']",
   );
   document.body.classList.toggle("playing", playing);
   if (playing) $("#socialToast")?.remove();
@@ -231,9 +231,7 @@ function shelf() {
         .setAttribute("aria-pressed", state.stars.includes(i));
       tile.querySelector(".gameTag").textContent = state.recent.includes(i)
         ? "Igrano"
-        : [6,7,8].includes(i)
-          ? "Novo"
-          : "";
+        : "";
     });
   }
   tiles.forEach((tile, i) => {

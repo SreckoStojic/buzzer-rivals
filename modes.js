@@ -28,6 +28,7 @@ const duelModes = {
   hidden: ["Skriveni klub", "Otkrij koji klub nedostaje u karijeri.", 5],
   both: ["Oba dresa", "Ko je igrao za oba kluba?", 5],
   order: ["Poređaj klubove", "Izaberi tačan redosled klubova.", 5],
+  cross:["Klupski iks-oks","Imaš 60 sekundi za potez. Pronađi igrača registrovanog za oba kluba. Svaki igrač može zauzeti samo jedno polje. Promašaj ili istek vremena prepušta potez rivalu. Spoji tri polja u liniji.",0],
   winner: ["Ko je pobedio?", "Pogodi pobednika utakmice.", 5],
 };
 if (typeof module !== "undefined") module.exports = duelModes;

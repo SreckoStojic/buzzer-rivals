@@ -7,6 +7,16 @@ for (const m of Object.keys(require("./modes")).slice(1)) {
       d.act(g, id, { type, index, match: g.match, step: g.step }, 1000);
     send(0, "ready");
     send(1, "ready");
+    if(m==="cross"){
+      assert.equal(g.until,61000);
+      const start=g.who;
+      for(const cell of [0,3,1,4,2]){
+        const index=g.legal[cell].find(i=>!g.marks.some(x=>x?.player===i));
+        d.act(g,g.who,{type:"answer",cell,index,step:g.step,match:g.match},2000);
+      }
+      assert.equal(g.phase,"done");
+      assert.equal(g.score[start],1);continue;
+    }
     if (require("./picks").is(m)) {
       if (require("./rounds").is(m)) {
         while (g.phase !== "done") {

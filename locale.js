@@ -1,4 +1,10 @@
 const phrases = `
+Klupski iks-oks|Club Tic-Tac-Toe
+Poveži klubove i spoji tri polja.|Connect clubs and get three in a row.
+Protiv računara|Play against CPU
+Izaberi polje|Pick a square
+Tvoj potez|Your turn
+Imaš 60 sekundi za potez. Pronađi igrača registrovanog za oba kluba. Svaki igrač može zauzeti samo jedno polje. Promašaj ili istek vremena prepušta potez rivalu. Spoji tri polja u liniji.|Each turn lasts 60 seconds. Find a player registered with both clubs. A player can occupy only one square. A miss or timeout passes the turn. Get three in a row.
 Najbliže|Closest
 Sastavi petorku za 100 kredita. Cene zavise od zbira poena, skokova i asistencija u sezoni. Pobeđuje veći zbir u zadatoj kategoriji.|Build a team for 100 credits. Prices reflect season points, rebounds and assists combined. Highest total in the selected category wins.
 Iz pet klubova izaberi dva beka, dva krila i centra. Pobeđuje veći zbir u zadatoj kategoriji.|Choose two guards, two forwards and a center from five clubs. Highest total in the selected category wins.
@@ -59,7 +65,6 @@ Zdravo|Hello
 Omiljeno|Favorite
 Popularno|Popular
 Igrano|Played
-Novo|New
 Podešavanja|Settings
 Ceo ekran|Full screen
 Dueli|Duels
