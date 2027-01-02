@@ -6,12 +6,13 @@ function onlineMenu(random = false) {
        `${{ euro: "<h3>Dueli</h3>", higher: "<h3>Kvizovi</h3>", lineup: "<h3>Petorke i karijere</h3>" }[key] || ""}<button data-mode="${key}" aria-pressed="false"><span>${title}</span><small>${limit ? limit + " pitanja" : key === "euro" ? "Do nule" : key === "quick" ? "5 napada" : "Do 21"}</small></button>`,
    )
    .join("")}</div>
- <div class="modeInfo"><label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label><p id="rules"></p><button class="go">Otvori sobu →</button></div>`);
+ <div class="modeInfo"><label>Početni rezultat<select id="total"><option>301</option><option selected>501</option><option>1001</option></select></label><div id="period"></div><p id="rules"></p><button class="go">Otvori sobu →</button></div>`);
   function select(mode) {
     document
       .querySelectorAll("[data-mode]")
       .forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
     $("#total").parentElement.hidden = mode !== "euro";
+    const read = filterSeasons("#period", mode);
     const [name, desc, n] = duelModes[mode];
     $("#rules").textContent =
       desc +
@@ -22,8 +23,13 @@ function onlineMenu(random = false) {
       (random ? "Nađi rivala · " : "Otvori sobu · ") + name + " →";
     $(".modeInfo .go").onclick = () =>
       random
-        ? findRival(mode, +$("#total").value)
-        : connect({ type: "new", mode, total: +$("#total").value });
+        ? findRival(mode, +$("#total").value, read())
+        : connect({
+            type: "new",
+            mode,
+            span: read(),
+            total: +$("#total").value,
+          });
   }
   document
     .querySelectorAll("[data-mode]")
@@ -49,7 +55,7 @@ function renderOnline(voted) {
       (g.limit ? "/" + g.limit : ""),
   );
   if (ready)
-    html += `<h2>${title}</h2><p>${desc}</p><p>${g.limit ? "Ista pitanja za oboje · 100 poena za tačan odgovor" : "Naizmenični napadi"} · 24 sekunde</p><button class="go" onclick="onlineAction('ready')" ${g.ready[id] ? "disabled" : ""}>${g.ready[id] ? "Čekamo rivala…" : "Spreman sam →"}</button>`;
+    html += `<h2>${title}</h2><small>${periodText(g.span)}</small><p>${desc}</p><p>${g.limit ? "Ista pitanja za oboje · 100 poena za tačan odgovor" : "Naizmenični napadi"} · 24 sekunde</p><button class="go" onclick="onlineAction('ready')" ${g.ready[id] ? "disabled" : ""}>${g.ready[id] ? "Čekamo rivala…" : "Spreman sam →"}</button>`;
   else if (g.phase === "shot")
     html += mine
       ? `<h2>Izaberi šut</h2><p>Više poena znači više ponuđenih odgovora.</p><div class="actions">${[1, 2, 3].map((n) => `<button onclick="onlineAction('shot',${n})">+${n}</button>`).join("")}</div>`
@@ -87,6 +93,7 @@ function queueRequest(type, search) {
       ticket: search.ticket,
       mode: search.mode,
       total: search.total,
+      span: search.span,
     }),
     keepalive: type === "cancel",
     signal: AbortSignal.timeout(10000),
@@ -100,10 +107,15 @@ function stopSearch() {
   queueRequest("cancel", search).catch(() => {});
 }
 window.addEventListener("pagehide", stopSearch);
-function findRival(mode, total) {
+function findRival(mode, total, span) {
   reset();
-  const search = (currentSearch = { mode, total, ticket: crypto.randomUUID() });
-  page(searchFace(mode, total));
+  const search = (currentSearch = {
+    mode,
+    total,
+    span,
+    ticket: crypto.randomUUID(),
+  });
+  page(searchFace(mode, total, span));
   async function check(type) {
     try {
       const data = await queueRequest(type, search);

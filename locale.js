@@ -1,4 +1,12 @@
 const phrases = `
+Period|Season range
+Do|To
+Nasumična sezona|Random season
+Početna sezona|First season
+Završna sezona|Last season
+Igrači aktivni u izabranom periodu|Players active during this period
+Tragovi iz cele karijere.|Clues cover the full career.
+Nema dovoljno podataka u ovom periodu. Proširi raspon.|Not enough data. Widen the season range.
 Dueli|Duels
 Kvizovi|Quizzes
 Na potezu|On the clock

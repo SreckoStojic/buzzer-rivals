@@ -32,6 +32,7 @@ module.exports = async function queue(db, user, a, gameFor) {
   const mode = a.mode,
     total =
       mode === "euro" && [301, 501, 1001].includes(a.total) ? a.total : 501;
+  const matchMode = a.span ? mode + ":" + a.span.join("-") : mode;
   const tx = await db.transaction("write");
   try {
     const q = (sql, ...args) => execute(tx, sql, ...args);
@@ -48,7 +49,7 @@ module.exports = async function queue(db, user, a, gameFor) {
     const other = (
       await q(
         "SELECT q.user_id,u.username FROM br_queue q JOIN br_users u ON u.id=q.user_id WHERE q.mode=? AND q.total=? AND q.code IS NULL AND q.expires>? ORDER BY random() LIMIT 1",
-        mode,
+        matchMode,
         total,
         now,
       )
@@ -60,6 +61,7 @@ module.exports = async function queue(db, user, a, gameFor) {
       key = randomUUID();
       const r = {
         mode,
+        span: a.span,
         total,
         name: other.username,
         users: [other.user_id, user.id],
@@ -85,7 +87,7 @@ module.exports = async function queue(db, user, a, gameFor) {
     await q(
       "INSERT INTO br_queue(user_id,ticket,mode,total,expires,code,room_key) VALUES(?,?,?,?,?,?,?)",
       ...args,
-      mode,
+      matchMode,
       total,
       now + (code ? 60000 : 20000),
       code,

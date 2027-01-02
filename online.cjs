@@ -1,3 +1,4 @@
+const { validSpan, within, inPeriod, seasonModes } = require("./seasons.js");
 const L = require("./league.json"),
   P = require("./players"),
   modes = require("./modes"),
@@ -43,6 +44,17 @@ function option(title, detail, right, others, n = 4) {
   if (!right || choices.length < 2) throw Error("No answers");
   return { title, detail, choices, answer: choices.indexOf(right) };
 }
+function rosterIndices(span) {
+  return active.map((_, i) => i).filter((i) => within(active[i][0], span));
+}
+function canPlay(mode, span) {
+  if (!seasonModes.includes(mode) || !validSpan(span)) return false;
+  if (mode === "lineup" || mode === "missing")
+    return rosterIndices(span).length >= (mode === "missing" ? 5 : 1);
+  if (mode === "winner")
+    return played.filter((t) => within(t[0], span)).length >= 5;
+  return career.filter((i) => inPeriod(L.history[i], span)).length >= 5;
+}
 function question(g) {
   const m = g.mode,
     idx = g.round - 1;
@@ -52,7 +64,12 @@ function question(g) {
     return x;
   };
   if (m === "winner") {
-    const [y, , r, , date, a, b, x, z] = played[draw(played.map((_, i) => i))];
+    const [y, , r, , date, a, b, x, z] =
+      played[
+        draw(
+          played.map((_, i) => i).filter((i) => within(played[i][0], g.span)),
+        )
+      ];
     return {
       ...option(
         "Ko je pobedio?",
@@ -106,7 +123,7 @@ function question(g) {
   }
   if (m === "lineup" || m === "missing") {
     const [y, c, players] =
-      active[m === "lineup" ? g.squad : draw(active.map((_, i) => i))];
+      active[m === "lineup" ? g.squad : draw(rosterIndices(g.span))];
     const all = players.map((p) => names[p[0]]),
       first = all.slice(0, 5),
       bench = all.slice(5);
@@ -128,7 +145,8 @@ function question(g) {
       starter ? bench : first,
     );
   }
-  const id = draw(career),
+  const candidates = career.filter((i) => inPeriod(L.history[i], g.span));
+  const id = draw(candidates),
     h = L.history[id],
     route = h.map((t) => t[0]),
     person = names[id];
@@ -150,7 +168,7 @@ function question(g) {
         .filter(Boolean)
         .join(" · "),
       person,
-      career.filter((i) => hint(i) !== hint(id)).map((i) => names[i]),
+      candidates.filter((i) => hint(i) !== hint(id)).map((i) => names[i]),
     );
   }
   if (m === "hidden") {
@@ -169,7 +187,7 @@ function question(g) {
       "Ko je nosio oba dresa?",
       club(a) + " + " + club(b),
       person,
-      career
+      candidates
         .filter(
           (i) => ![a, b].every((c) => L.history[i].some((t) => t[0] === c)),
         )
@@ -194,7 +212,7 @@ function question(g) {
     "Čiji je ovo put?",
     path.join(" → "),
     person,
-    career.filter((i) => !same(i)).map((i) => names[i]),
+    candidates.filter((i) => !same(i)).map((i) => names[i]),
   );
 }
 function pickTop(list, k, count) {
@@ -205,9 +223,10 @@ function pickTop(list, k, count) {
     ...shuffle(sorted.filter((p) => p[k] < top[k])).slice(0, count - 1),
   ];
 }
-function create(mode, names) {
+function create(mode, names, span) {
   const g = {
     mode,
+    span,
     names,
     match: randomUUID(),
     score: [0, 0],
@@ -238,7 +257,7 @@ function create(mode, names) {
       .flatMap((c) => cols.map((col) => [c, ...col]));
   }
   if (mode === "lineup") {
-    g.squad = Math.floor(Math.random() * active.length);
+    g.squad = pick(rosterIndices(span));
     const first = shuffle([0, 1, 2, 3, 4]),
       bench = shuffle(active[g.squad][2].map((_, i) => i).slice(5));
     g.targets = first.slice(0, 3).flatMap((n, i) => [n, bench[i]]);
@@ -344,4 +363,4 @@ function view(g, id) {
       (reveal ? q : { title: q.title, detail: q.detail, choices: q.choices }),
   };
 }
-module.exports = { create, act, view };
+module.exports = { create, act, view, canPlay };

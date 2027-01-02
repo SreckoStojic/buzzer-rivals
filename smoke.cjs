@@ -27,11 +27,11 @@ const { chromium } = require("playwright-core"),
       q = await open(390, 844, 1);
     await q.evaluate(() => {
       directory();
-      $("#yr").value = "2000";
-      $("#yr").onchange();
+      $("#toYear").value = "2000";
+      $("#toYear").oninput();
+      $("#toYear").onchange();
       if (available.length < 300) throw Error("2000 roster");
-      $("#yr").value = "0";
-      $("#yr").onchange();
+      $(".allYears").click();
       $("#q").value = "Bodiroga";
       filterNames();
       $("#opts button").click();
@@ -41,11 +41,10 @@ const { chromium } = require("playwright-core"),
       $("#start").click();
       choose(true);
       for (let yr = 2000; yr <= 2026; yr++) {
-        era = yr;
-        guess();
+        guess([], 0, "", [yr, yr]);
         if (!$("#opts button")) throw Error("no guesses");
       }
-      era = 0;
+
       home();
     });
 

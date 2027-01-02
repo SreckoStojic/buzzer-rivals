@@ -41,8 +41,8 @@ function portrait(name) {
 function versus(names, loading = false) {
   return `<div class="matchup">${names.map((name, i) => `<div class="rival">${loading && i === 1 ? '<div class="radar">?</div>' : portrait(name)}<span translate="no">${name}</span></div>`).join("<i>VS</i>")}</div>`;
 }
-function searchFace(mode, total) {
-  return `<div class="matching"><small>${mode === "euro" ? "Euro " + total : duelModes[mode][0]} · Online</small><h2>Tražimo rivala…</h2>${versus([displayName(), "•••"], true)}<p>Meč počinje čim se poveže drugi igrač.</p><button id="cancelSearch" onclick="setup('queue')">Otkaži pretragu</button></div>`;
+function searchFace(mode, total,span) {
+  return `<div class="matching"><small>${mode === "euro" ? "Euro " + total : duelModes[mode][0]} · Online ${periodText(span)}</small><h2>Tražimo rivala…</h2>${versus([displayName(), "•••"], true)}<p>Meč počinje čim se poveže drugi igrač.</p><button id="cancelSearch" onclick="setup('queue')">Otkaži pretragu</button></div>`;
 }
 function duelBoard(title, subtitle) {
   const done = g.phase === "done",

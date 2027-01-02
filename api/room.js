@@ -5,8 +5,8 @@ const online = require("../online.cjs"),
   modes = require("../modes.js");
 function gameFor(r, names) {
   return !r.mode || r.mode === "euro"
-    ? {...create(names, r.total),match:crypto.randomUUID()}
-    : online.create(r.mode, names);
+    ? { ...create(names, r.total), match: crypto.randomUUID() }
+    : online.create(r.mode, names, r.span);
 }
 let db;
 module.exports = async (req, res) => {
@@ -26,6 +26,15 @@ module.exports = async (req, res) => {
       return fail(400, "Neispravan zahtev");
     const profile = await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    if (
+      ["new", "queue"].includes(a.type) &&
+      a.span !== undefined &&
+      !online.canPlay(a.mode, a.span)
+    )
+      return fail(
+        400,
+        "Nema dovoljno podataka u ovom periodu. Proširi raspon.",
+      );
     if (["queue", "waiting", "cancel"].includes(a.type)) {
       const result = await require("../queue.cjs")(db, profile, a, gameFor);
       return res.status(result.error ? 400 : 200).json(result);
@@ -46,6 +55,7 @@ module.exports = async (req, res) => {
       r = {
         name,
         mode: a.mode || "euro",
+        span: a.span,
         keys: [key],
         users: [profile.id],
         votes: [],
@@ -112,6 +122,7 @@ module.exports = async (req, res) => {
       key,
       code,
       mode: r.mode || "euro",
+      span: r.span,
       game: r.game?.mode ? online.view(r.game, id) : r.game,
       voted: r.votes.includes(id),
       now: Date.now(),
