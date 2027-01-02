@@ -29,6 +29,34 @@ const server = process.env.URL ? null : require("./server.cjs");
         ),
       );
       await p.evaluate(() => guess([], 0, "", [2010, 2014]));
+      if (width < 800) {
+        await p.setViewportSize({ width, height: 330 });
+        await p.evaluate(() => {
+          document
+            .querySelector("#pick")
+            .insertAdjacentHTML(
+              "beforebegin",
+              '<div style="height:400px"></div>',
+            );
+          window.scrollTo(0, 0);
+        });
+        await p.click(".thumbSearch");
+        await p.fill("#q", "teo");
+        await p.waitForSelector(".expanded #opts button");
+        await p.waitForFunction(
+          () =>
+            document.querySelector("#opts button").getBoundingClientRect()
+              .bottom <= innerHeight,
+        );
+        await p.press("#q", "Enter");
+        assert(
+          await p.evaluate(() =>
+            document.activeElement.matches("#opts button"),
+          ),
+        );
+        await p.click(".search-context button");
+        await p.setViewportSize({ width, height: 800 });
+      }
       await p.click("main>.back");
       await p.click("dialog .go");
       await p.waitForSelector("#q");

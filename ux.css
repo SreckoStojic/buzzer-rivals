@@ -527,3 +527,104 @@ main > .rulesHelp {
   vertical-align: middle;
   margin-left: 4px;
 }
+
+.loadingRows {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.loadingRows i,
+#leaguePanel[aria-busy="true"]:after {
+  content: "";
+  display: block;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(105deg, #8882 30%, #8884 50%, #8882 70%) 100%
+    0/250% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loadingRows i,
+  #leaguePanel[aria-busy="true"]:after {
+    animation: brLoad 1.3s linear infinite;
+  }
+}
+@keyframes brLoad {
+  to {
+    background-position: -100% 0;
+  }
+}
+.thumbSearch {
+  display: none;
+}
+@media (max-width: 850px) {
+  body.playing main:has(.thumbSearch:not([hidden])) {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  body.playing #pick:not(.expanded) > .thumbSearch:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: fixed;
+    inset: auto 14px max(12px, env(safe-area-inset-bottom));
+    margin: auto;
+    max-width: 460px;
+    width: calc(100% - 28px);
+    min-height: 50px;
+    background: var(--orange);
+    color: #15151a;
+    box-shadow: 0 6px 24px #0004;
+    border-radius: 17px;
+    font-size: 16px;
+    font-weight: 750;
+    z-index: 9;
+  }
+  .thumbSearch svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  body #pick.expanded {
+    --sheetHeight: min(
+      620px,
+      calc(var(--visible-height, 100dvh) - max(6px, env(safe-area-inset-top)))
+    );
+  }
+  body #pick.expanded :is(.searchbox, .search-context) {
+    flex: none;
+  }
+  body #pick.expanded #opts {
+    overflow-y: auto;
+    scroll-padding-bottom: 6px;
+  }
+  body #pick.expanded:has(#q:focus) {
+    padding-bottom: 5px;
+  }
+  body.playing main > section:not(.resultsPage):has(.guide) {
+    padding-bottom: 10px;
+  }
+  body:not(.playing) section:has(.guide) > button.go {
+    position: sticky;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 4;
+    box-shadow: 0 5px 18px #0003;
+  }
+  body.playing main > section:has(.expanded) {
+    transform: none;
+    animation: none;
+  }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  body #pick.expanded {
+    gap: 3px;
+    padding-block: 4px;
+  }
+  body #pick.expanded:before {
+    display: none;
+  }
+  body #pick.expanded .search-context div {
+    -webkit-line-clamp: 1;
+  }
+}

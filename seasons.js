@@ -226,7 +226,7 @@ async function loadMatch(mode, span, play) {
   const token = epoch,
     button = $("section .go");
   button.disabled = true;
-  $("#error").textContent = "Učitavanje…";
+  const loading = loadingRows(button);
   try {
     const res = await fetch(
       "/api/seasons?mode=" + mode + "&from=" + span[0] + "&to=" + span[1],
@@ -241,6 +241,7 @@ async function loadMatch(mode, span, play) {
     if (token === epoch)
       $("#error").textContent = e.message || "Pokušaj ponovo.";
   } finally {
+    loading.remove();
     button.disabled = false;
   }
 }

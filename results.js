@@ -64,6 +64,7 @@ function answerBook(rows) {
 function stageResult() {
   const card = main.querySelector(".resultCard");
   if (!card) return;
+  if(card.classList.contains("gold")) pulse([22,55,22,55,65]);
   const section = card.closest("section");
   section.classList.add("resultsPage");
   const row = document.createElement("div");

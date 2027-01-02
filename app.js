@@ -32,6 +32,7 @@ const icons = [
 let guestSecret;
 function guestPayload(){return me?.guest?{name:me.username,key:guestSecret??=crypto.randomUUID()}:undefined}
 function reset() {
+  releasePicker();
   clearDuel();
   stopSearch();
   guestSecret=undefined;
@@ -45,6 +46,7 @@ function reset() {
   scrollTo(0, 0);
 }
 function page(html) {
+  releasePicker();
   main.innerHTML =
     '<button class="back" onclick="home()">← Sve igre</button><section>' +
     html +
@@ -1171,6 +1173,7 @@ function mobilePicker() {
   bar.innerHTML =
     '<div></div><span class="seconds"></span><button type="button" aria-label="Zatvori pretragu">×</button>';
   panel.prepend(bar);
+  thumbSearch(panel,input);
   const close = () => {
     panel.classList.remove("expanded");
     input.blur();
@@ -1178,6 +1181,7 @@ function mobilePicker() {
   swipeDown(bar,close);
   bar.querySelector("button").onclick = close;
   panel.onkeydown = (e) => {
+    if(e.key==="Enter" && e.target===input && !e.isComposing){e.preventDefault();input.blur();panel.querySelector("#opts button")?.focus({preventScroll:true});}
     if (e.key === "Escape") {
       e.preventDefault();
       close();
@@ -1199,6 +1203,7 @@ function mobilePicker() {
         "Pretraga";
     bar.querySelector(".seconds").textContent = $("#clock")?.textContent || "";
     panel.classList.add("expanded");
+    panel.querySelector(".thumbSearch")?.setAttribute("hidden","");
     fitSearch();
   };
 }

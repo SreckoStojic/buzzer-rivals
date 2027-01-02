@@ -261,3 +261,52 @@ function mountRules() {
   };
   $("main>.back").after(b);
 }
+
+let releasePicker = () => {};
+function thumbSearch(panel, input) {
+  releasePicker();
+  input.enterKeyHint = "search";
+  input.spellcheck = false;
+  input.autocapitalize = "words";
+  input.addEventListener("input", () => {
+    panel.querySelector("#opts").scrollTop = 0;
+  });
+  if (
+    !document.body.classList.contains("playing") ||
+    !window.IntersectionObserver
+  )
+    return;
+  const quick = document.createElement("button");
+  quick.type = "button";
+  quick.className = "thumbSearch";
+  quick.hidden = true;
+  quick.innerHTML =
+    panel.querySelector("svg").outerHTML + tr("Pretraži igrače");
+  quick.onclick = () => input.focus({ preventScroll: true });
+  panel.append(quick);
+  const observer = new IntersectionObserver(
+    ([item]) => {
+      quick.hidden =
+        item.isIntersecting ||
+        panel.classList.contains("expanded") ||
+        !input.getClientRects().length;
+    },
+    { rootMargin: "0px 0px -40px 0px" },
+  );
+  observer.observe(input);
+  releasePicker = () => {
+    observer.disconnect();
+    quick.remove();
+    releasePicker = () => {};
+  };
+}
+function loadingRows(button) {
+  $("#error").textContent = "";
+  const box = document.createElement("div");
+  box.className = "loadingRows";
+  box.setAttribute("role", "status");
+  box.innerHTML =
+    "<small>" + tr("Učitavanje…") + "</small><i></i><i></i><i></i>";
+  button.before(box);
+  return box;
+}
