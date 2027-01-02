@@ -22,7 +22,7 @@ function resultCard(
             'ms"></i>',
         ).join("")
       : "";
-  return `<div class="resultCard ${win || full ? "gold" : ""}">${sparks}<div class="resultIcon">${icon}</div><div class="resultCopy"><small>${label}</small><h2>${title}</h2></div><div class="finalNumber">${value}${max ? "<span> / " + max + "</span>" : ""}</div>${max ? '<progress value="' + value + '" max="' + max + '"></progress>' : ""}${detail ? '<div class="resultDetail">' + detail + "</div>" : ""}<div class="resultBadges">${personalBest && !room ? "<b>Lični rekord</b>" : ""}${room?.ranked && room.change != null ? "<b>" + (room.change > 0 ? "+" : "") + room.change + " Elo</b>" : ""}</div></div>`;
+  return `<div data-result-mode="${mode}" class="resultCard ${win || full ? "gold" : ""}">${sparks}<div class="resultIcon">${icon}</div><div class="resultCopy"><small>${label}</small><h2>${title}</h2></div><div class="finalNumber">${value}${max ? "<span> / " + max + "</span>" : ""}</div>${max ? '<progress value="' + value + '" max="' + max + '"></progress>' : ""}${detail ? '<div class="resultDetail">' + detail + "</div>" : ""}<div class="resultBadges">${personalBest && !room ? "<b>Lični rekord</b>" : ""}${room?.ranked && room.change != null ? "<b>" + (room.change > 0 ? "+" : "") + room.change + " Elo</b>" : ""}</div></div>`;
 }
 function matchResult(game, id, diff, mode = game.mode) {
   const rival = 1 - id,
@@ -79,6 +79,7 @@ function stageResult() {
   const again = section.querySelector("button.go");
   if (again) row.prepend(again);
   card.after(row);
+  const feedback=document.createElement("button");feedback.className="feedbackBtn";feedback.textContent="Pošalji utisak";feedback.onclick=()=>sendThoughts(card.dataset.resultMode);section.append(feedback);
   resultText =
     "Buzzer Rivals · " +
     [...card.querySelectorAll("small,h2,.finalNumber,.resultDetail")]

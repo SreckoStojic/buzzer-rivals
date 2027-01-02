@@ -23,6 +23,8 @@ function catalog(grid) {
   const cards = [...grid.children];
   for (const card of cards) {
     card.insertAdjacentHTML("afterbegin", gameIcon(card.dataset.game));
+    const minutes={cross:6,draft:2,blind:2,salary:2,five:2,hunter:2,grid:4,lineup:5,euro:5}[card.dataset.game]||3;
+    card.insertAdjacentHTML("beforeend",'<div class="gameInfo"><span>≈ '+minutes+' min</span><span>'+glyph("duel")+' 1v1</span></div>');
   }
   let active = 0;
   function choose(i) {

@@ -1,0 +1,10 @@
+CREATE TABLE br_feedback(
+ id INTEGER PRIMARY KEY,
+ rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+ category TEXT NOT NULL,
+ comment TEXT NOT NULL CHECK(length(comment) BETWEEN 1 AND 1000),
+ game TEXT,
+ user_id TEXT REFERENCES br_users(id) ON DELETE SET NULL,
+ submitted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE br_feedback_limit(bucket TEXT PRIMARY KEY, until_ms INTEGER NOT NULL);

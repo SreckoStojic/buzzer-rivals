@@ -53,7 +53,7 @@ function dock(active) {
   }
   document
     .querySelectorAll("#dock button")
-    .forEach((b) => b.classList.toggle("selected", b.dataset.tab === active));
+    .forEach(b=>{const selected=b.dataset.tab===active;b.classList.toggle("selected",selected);if(selected)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
 }
 function allGames() {
   if (!$(".hero")) home();

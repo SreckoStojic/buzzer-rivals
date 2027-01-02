@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
     <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="friends.css"><link rel="stylesheet" href="rounds.css"><link rel="stylesheet" href="cross.css">
-    <link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="duel.css"><link rel="stylesheet" href="results.css">
+    <link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="duel.css"><link rel="stylesheet" href="results.css"><link rel="stylesheet" href="ux.css">
   </head>
   <body>
     <header>
@@ -35,6 +35,7 @@
       <span>BUZZER RIVALS &nbsp; / &nbsp; Nezavisni košarkaški kviz</span
       ><button onclick="records()">Moji rezultati ↗</button>
       <div class="support">
+        <button class="feedbackBtn" onclick="sendThoughts()">Pošalji utisak</button>
         <a id="donate" href="https://www.paypal.com/donate/?business=stojic.srecko%40gmail.com&amp;item_name=Buzzer%20Rivals&amp;currency_code=EUR" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.7 12.7C-2 6.9 6.2-.8 12 5.6 17.8-.8 26 6.9 20.3 12.7Z"/></svg>
           Doniraj preko PayPal-a
@@ -47,7 +48,7 @@
     <script src="flags.js"></script>
     <script src="squads.js"></script>
     <script src="profile.js?v=3"></script>
-    <script src="locale.js"></script><script src="crests.js"></script><script src="modes.js"></script><script src="stat-rules.js"></script><script src="cross.js"></script><script src="cross-ui.js"></script><script src="rounds.js"></script><script src="round-ui.js"></script><script src="picks.js"></script><script src="pick-ui.js"></script><script src="seasons.js"></script><script src="arena.js"></script><script src="online.js?v=5"></script><script src="card-images.js"></script><script src="duel-ui.js"></script><script src="experience.js"></script><script src="dashboard.js"></script><script src="friends.js"></script><script src="results.js"></script><script src="app.js?v=7"></script>
+    <script src="locale.js"></script><script src="crests.js"></script><script src="modes.js"></script><script src="stat-rules.js"></script><script src="cross.js"></script><script src="cross-ui.js"></script><script src="rounds.js"></script><script src="round-ui.js"></script><script src="picks.js"></script><script src="pick-ui.js"></script><script src="seasons.js"></script><script src="arena.js"></script><script src="online.js?v=5"></script><script src="card-images.js"></script><script src="duel-ui.js"></script><script src="experience.js"></script><script src="dashboard.js"></script><script src="friends.js"></script><script src="results.js"></script><script src="ux.js"></script><script src="app.js?v=7"></script>
   <script>
     const themeBtn=document.querySelector('#theme')
     function applyTheme(light){

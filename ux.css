@@ -1,0 +1,175 @@
+footer .support {
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+body .feedbackBtn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 0 18px;
+  min-height: 46px;
+  border-radius: 15px;
+  color: var(--ink);
+  font: 16px B;
+}
+body .feedbackBtn:hover {
+  border-color: var(--orange);
+}
+.resultsPage > .feedbackBtn {
+  display: block;
+  margin: 18px auto 0;
+  color: var(--mute);
+}
+#thoughts fieldset {
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+  min-width: 0;
+}
+#thoughts legend {
+  margin-bottom: 7px;
+}
+#thoughts h2 {
+  margin: 6px 0;
+}
+#thoughts p,
+#thoughts .row {
+  font-size: 14px;
+  color: var(--mute);
+}
+#thoughts .row {
+  margin: 6px 0 12px;
+}
+#thoughts .go,
+#thoughts textarea {
+  width: 100%;
+}
+#thoughts textarea {
+  font: 16px B;
+  color: var(--ink);
+  background: var(--soft, #10151e);
+  resize: vertical;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  margin-top: 7px;
+}
+.ratings,
+.categories {
+  display: flex;
+  gap: 6px;
+}
+.categories {
+  flex-wrap: wrap;
+}
+#thoughts fieldset label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 13px;
+  background: var(--soft, #10151e);
+  border: 1px solid var(--line);
+  padding: 0 10px;
+  margin: 0;
+}
+#thoughts .ratings label {
+  flex: 1;
+  font-size: 25px;
+  padding: 0;
+}
+#thoughts fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+#thoughts label:has(:checked) {
+  border-color: var(--orange);
+  background: #ff803029;
+}
+#thoughts fieldset label:has(:focus-visible),
+#thoughts textarea:focus-visible {
+  outline: 2px solid var(--orange);
+}
+.tiles > .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.tiles > .tile .gameInfo {
+  margin-top: auto;
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  font: 13px B;
+  color: var(--mute);
+  padding-top: 12px;
+}
+.gameInfo span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tile .gameInfo svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.tiles > .tile .gameTag:not(:empty) {
+  order: 1;
+}
+@media (max-width: 720px) {
+  body:not(.playing) {
+    padding-bottom: calc(91px + env(safe-area-inset-bottom));
+  }
+  body #dock {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    border-radius: 21px;
+    box-shadow: 0 6px 25px #0003;
+    padding: 5px 2px;
+    grid-template-columns: 1fr 1fr 0.95fr 1.2fr 1fr;
+  }
+  body #dock button {
+    min-width: 0;
+    font-size: clamp(10px, 3vw, 13px);
+    position: relative;
+    white-space: nowrap;
+  }
+  #dock button[data-tab="duel"] {
+    background: linear-gradient(150deg, #ff9b54, #ff702c);
+    color: #201204;
+  }
+  #dock button.selected:after {
+    content: "";
+    position: absolute;
+    bottom: 1px;
+    width: 17px;
+    height: 3px;
+    border-radius: 4px;
+    background: currentColor;
+    animation: tabIn 0.18s ease-out;
+  }
+  @keyframes tabIn {
+    from {
+      scale: 0.3 1;
+    }
+  }
+  footer .feedbackBtn {
+    width: min(100%, 340px);
+  }
+}
+@media (max-width: 380px) {
+  .tiles > .tile .gameInfo {
+    font-size: 12px;
+  }
+}

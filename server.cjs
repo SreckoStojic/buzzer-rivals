@@ -28,7 +28,7 @@ const files = [
   "engine.js","modes.js","online.js",
   "players.js",
   "style.css",
-  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css","controls.css","experience.js","results.js","results.css","duel-ui.js","duel.css","experience.css",
+  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css","controls.css","experience.js","results.js","results.css","ux.js","ux.css","duel-ui.js","duel.css","experience.css",
   ...fs.readdirSync(__dirname).filter((f) => f.endsWith(".woff2")),
 ];
 const server = http.createServer(async (req, res) => {
@@ -49,7 +49,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   const routes = new Map([
-    ["room", "room"],
+    ["room", "room"],["api/feedback","feedback"],
     ["api/auth", "auth"],["api/overview","overview"],["api/seasons","seasons"],
     ["api/squads", "squads"],
   ]);

@@ -144,6 +144,18 @@ Osvojena polja|Squares claimed
 Mogući odgovori|Possible answers
 Optimalna petorka|Optimal five
 Doniraj preko PayPal-a|Donate via PayPal
+Pošalji utisak|Send feedback
+Utisak je privatan i neće biti objavljen.|Your feedback is private and will not be published.
+Kako ti se dopada igra?|How do you like the game?
+Dizajn|Design
+Greška|Bug
+Predlog|Suggestion
+Ostalo|Other
+Komentar|Comment
+Slanje…|Sending…
+Sačekaj minut pre sledećeg utiska.|Wait a minute before sending more feedback.
+Hvala na utisku!|Thanks for your feedback!
+Slanje nije uspelo. Pokušaj ponovo.|Could not send. Try again.
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

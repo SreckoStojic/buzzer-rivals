@@ -10,7 +10,7 @@ fs.mkdirSync("dist", { recursive: true });
 for (let name of [
   "index.html",
   "style.css",
-  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css","controls.css","experience.js","results.js","results.css","duel-ui.js","duel.css","experience.css",
+  "hero.png","club-PAR.png","club-RED.png","cross.js","cross-ui.js","cross.css","controls.css","experience.js","results.js","results.css","ux.js","ux.css","duel-ui.js","duel.css","experience.css",
   "players.js",
   "engine.js","modes.js","online.js",
   "card-images.js","dashboard.css","dashboard.js","friends.js","friends.css","rounds.js","round-ui.js","rounds.css","picks.js","pick-ui.js","stat-rules.js","seasons.js","arena.js","arena.css","app.js","locale.js",
