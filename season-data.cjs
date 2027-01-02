@@ -76,7 +76,7 @@ async function select(db, mode, span = [2000, 2026]) {
       p = data.players;
     if (
       pickGames.is(mode)
-        ? pickGames.categories(p, mode).length
+        ? pickGames.categories(p, mode,data.year).length
         : mode === "grid"
           ? gridRules(p, day)
           : mode === "euro"

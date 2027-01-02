@@ -1,0 +1,148 @@
+.roundScore,
+.roundChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.roundScore > div,
+.roundGoal,
+.roundReview > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.roundScore > div {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.roundScore > div:only-child,
+.roundChoices button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.roundScore b,
+.roundReview b,
+.roundGoal b {
+  font: 25px/1 D;
+  white-space: nowrap;
+}
+.roundScore > div + div b {
+  color: #609ffa;
+}
+.roundGoal {
+  margin: 12px 0;
+  padding: 13px 16px;
+  background: linear-gradient(112deg, #ff76251c, #ff742503);
+  border: 1px solid #ff873952;
+  border-radius: 14px;
+  font: 23px D;
+  overflow-wrap: anywhere;
+}
+.roundGoal span {
+  font: 16px B;
+  color: var(--mute);
+}
+.roundGoal b {
+  font-size: 30px;
+}
+.roundGoal div b {
+  margin-left: 8px;
+}
+.roundChoices button[data-pick] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+}
+.roundChoices .pickPerson {
+  flex: 1;
+}
+.roundChoices em {
+  font: 18px D;
+  color: var(--orange);
+  white-space: nowrap;
+}
+.roundBoard .roundChoices button[data-pick]:disabled:not(.chosen) {
+  opacity: 0.47;
+}
+.roundBoard .chosen,
+.roundBoard .roundChoices button:enabled:hover {
+  border-color: #fc883e;
+  background: #ff782b19;
+}
+.roundReview {
+  border-top: 1px solid var(--line);
+  margin: 14px 0 0;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.roundReview > div {
+  padding-top: 6px;
+  font-size: 15px;
+}
+.roundReview b {
+  font-size: 19px;
+}
+.roundBoard .roundHint,
+.spent {
+  font-size: 14px;
+  color: var(--mute);
+  text-align: center;
+  margin: 8px 0;
+}
+@media (max-width: 600px) {
+  .roundScore,
+  .roundChoices {
+    gap: 7px;
+  }
+  .roundScore > div {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .roundGoal {
+    font-size: 20px;
+    margin: 8px 0;
+    padding: 10px;
+  }
+  .roundGoal b {
+    font-size: 23px;
+  }
+  .roundGoal span {
+    font-size: 14px;
+  }
+  .roundChoices button[data-pick] {
+    padding: 9px;
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 116px;
+  }
+  .roundChoices .headshot {
+    width: 43px;
+    height: 43px;
+  }
+  .roundChoices em {
+    position: absolute;
+    top: 16px;
+    right: 10px;
+    font-size: 17px;
+  }
+  .roundChoices .pickPerson b {
+    font-size: 15px;
+  }
+  .roundBoard .roundHint {
+    font-size: 13px;
+  }
+  .roundReview > div {
+    font-size: 13px;
+  }
+}
+.roundReview .nearest {
+  font-size: 14px;
+  line-height: 1.3;
+  margin: 7px 0 0;
+  color: var(--mute);
+}

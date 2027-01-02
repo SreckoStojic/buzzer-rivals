@@ -82,10 +82,13 @@ function home() {
    ["Trening 501", "Vežbaj završnicu bez rivala.", "#74bcff", "setup(1)"],
    ["Draft Battle","Sastavi jaču petorku od računara.","#ffab67","statsSetup('draft')"],
    ["Blind Ranking","Pet imena, pet zaključanih mesta.","#7ddddd","statsSetup('blind')"],
+   ["Salary Cap","100 kredita za najbolju petorku.","#7ce9bc","statsSetup('salary')"],
+   ["Starting Five","Pet klubova, tvoja petorka.","#f7be66","statsSetup('five')"],
+   ["Stat Hunter","Ko je najbliži cilju?","#bfa2ff","statsSetup('hunter')"],
  ]
    .map(
      ([title, desc, color, fn], i) =>
-       `<button class="tile" style="--c:${color}" onclick="${fn}">${gamePoster(i===5?"blind":i===4?"draft":i)}<h3>${title}</h3><p>${desc}</p></button>`,
+       `<button class="tile" style="--c:${color}" onclick="${fn}">${i>=6?roundPoster(i):gamePoster(i===5?"blind":i===4?"draft":i)}<h3>${title}</h3><p>${desc}</p></button>`,
    )
    .join(
      "",
@@ -408,7 +411,6 @@ function render(voted) {
   tick();
 }
 const clubs = {
-  RED: "Zvezda",
   PAR: "Partizan",
   MCO: "Monako",
   MAD: "Real",

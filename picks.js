@@ -1,5 +1,6 @@
 const pickGames = (() => {
-  const is = (mode) => mode === "draft" || mode === "blind";
+  const rounds=typeof module!=="undefined"?require("./rounds"):rosterRounds;
+  const is = (mode) => rounds.is(mode)|| mode === "draft" || mode === "blind";
   function shuffle(values) {
     const a = values.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -8,7 +9,8 @@ const pickGames = (() => {
     }
     return a;
   }
-  function categories(players, mode) {
+  function categories(players, mode, year) {
+    if(rounds.is(mode))return rounds.categories(players,mode,year);
     return [3, 4, 5, 6, 7].filter(
       (k) =>
         new Set(players.filter((p) => p[k] > 0).map((p) => p[k])).size >=
@@ -16,6 +18,7 @@ const pickGames = (() => {
     );
   }
   function setup(g, players) {
+    if(rounds.is(g.mode))return rounds.setup(g,players);
     const draft = g.mode === "draft",
       k = shuffle(categories(players, g.mode))[0];
     if (!k) throw Error("Nema dovoljno podataka");
@@ -38,6 +41,7 @@ const pickGames = (() => {
     if (draft) g.who = g.first;
   }
   function free(g, id) {
+    if(rounds.is(g.mode))return rounds.free(g,id);
     return g.turns
       ? g.deck
           .map((_, i) => i)
@@ -87,6 +91,7 @@ const pickGames = (() => {
       }
       return;
     }
+    if(rounds.is(g.mode))return rounds.act(g,id,a,now);
     const late = now >= g.until;
     if (
       !late &&
@@ -117,6 +122,7 @@ const pickGames = (() => {
     g.until = now + 24000;
   }
   function view(g, id) {
+    if(rounds.is(g.mode))return rounds.view(g,id);
     const { deck, slots, misses, ...state } = g,
       done = g.phase === "done";
     return {

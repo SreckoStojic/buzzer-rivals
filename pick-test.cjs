@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict"),
   online = require("./online.cjs");
-for (const mode of ["draft", "blind"]) {
+for (const mode of ["draft", "blind", "salary", "five", "hunter"]) {
   const g = online.create(mode, ["A", "B"]);
   g.ready = [true, true];
   online.act(g, 0, {}, 0);
@@ -17,8 +17,10 @@ for (const mode of ["draft", "blind"]) {
       const p = await b.newPage({ viewport: { width, height: 800 } });
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
-      p.setDefaultTimeout(7000);
-      for (const mode of ["draft", "blind"]) {
+      p.setDefaultTimeout(process.env.URL ? 30000 : 7000);
+      for (const mode of process.env.URL
+        ? ["salary", "five", "hunter"]
+        : ["draft", "blind", "salary", "five", "hunter"]) {
         await p.goto(
           process.env.URL ||
             require("node:url").pathToFileURL(process.cwd() + "/index.html")
@@ -37,6 +39,8 @@ for (const mode of ["draft", "blind"]) {
         for (let i = 0; i < 5; i++)
           await p.locator("[data-pick]:enabled").first().click();
         await p.waitForSelector(".pickVerdict");
+        if (mode === "hunter")
+          assert.equal(await p.locator(".nearest").count(), 5);
         assert(
           await p.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,

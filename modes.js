@@ -8,6 +8,9 @@ const duelModes = {
   quick: ["Brzi duel", "Po pet napada, zatim po jedan do odluke.", 0],
   draft:["Draft Battle","Birajte naizmenično po pet igrača. Posle prvog izbora svako bira po dva zaredom. Veći zbir pobeđuje.",0],
   blind:["Blind Ranking","Rasporedi pet igrača od najvećeg učinka do najmanjeg. Tačno mesto vredi 100, susedno 50. Izbor je konačan.",0],
+  salary:["Salary Cap","Sastavi petorku za 100 kredita. Cene zavise od zbira poena, skokova i asistencija u sezoni. Pobeđuje veći zbir u zadatoj kategoriji.",0],
+  five:["Starting Five","Iz pet klubova izaberi dva beka, dva krila i centra. Pobeđuje veći zbir u zadatoj kategoriji.",0],
+  hunter:["Stat Hunter","Izaberi igrača najbližeg cilju. Od 100 poena oduzimamo procenat odstupanja, najmanji rezultat je 0.",0],
   higher: ["Više ili manje", "Uporedi statistiku dvojice igrača.", 5],
   guess: ["Pogodi igrača", "Prepoznaj igrača po klubu, visini i poziciji.", 5],
   grid: [

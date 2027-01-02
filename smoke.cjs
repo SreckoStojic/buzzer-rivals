@@ -256,7 +256,7 @@ const { chromium } = require("playwright-core"),
       ),
     );
     console.log("Ranked browser match OK");
-    for(const mode of ["draft","blind"]){
+    for(const mode of ["draft","blind","salary","five","hunter"]){
       await both(x=>x.locator(".logo:visible, .back:visible").first().click());
       await p.click("#createRoom");
       await p.click('[data-mode="'+mode+'"]');

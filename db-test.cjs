@@ -132,7 +132,7 @@ async function request(body, status = 200, route = handler) {
   assert(!d.question);
   assert.equal((await request({ type: "passport" })).stats.games, 2);
   await request({ type: "standings", daily: true });
-  for(const mode of ["draft","blind"]){
+  for(const mode of ["draft","blind","salary","five","hunter"]){
     const find={type:"queue",mode,span:[2023,2023],ticket:require("crypto").randomUUID()};
     cookie=cookies[a.key];
     assert((await request(find)).waiting);
@@ -143,7 +143,7 @@ async function request(body, status = 200, route = handler) {
     assert.match(match.game.season,/2023\/24/);
     assert(!match.ranked);
     assert(!match.players);
-    assert(match.game.deck.every(p=>p.value===undefined));
+    assert(match.game.deck.every(p=>!p||p.value===undefined));
   }
   cookie=cookies[a.key];
   const ranked = {

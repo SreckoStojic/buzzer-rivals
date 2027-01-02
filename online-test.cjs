@@ -8,6 +8,29 @@ for (const m of Object.keys(require("./modes")).slice(1)) {
     send(0, "ready");
     send(1, "ready");
     if (require("./picks").is(m)) {
+      if (require("./rounds").is(m)) {
+        while (g.phase !== "done") {
+          const round = g.round,
+            ids = require("./picks").free(g, 0);
+          assert(ids.length);
+          const v = d.view(g, 0);
+          assert(
+            v.rounds[round - 1].indices.every(
+              (i) => v.deck[i].value === undefined,
+            ),
+          );
+          send(0, "answer", ids[0]);
+          send(0, "answer", ids.at(-1));
+          assert.equal(g.slots[0][round - 1], ids[0]);
+          assert.equal(d.view(g, 1).slots[0][round - 1], null);
+          send(1, "answer", ids[0]);
+        }
+        assert.equal(g.score[0], g.score[1]);
+        assert(g.balance[0] >= 0);
+        if (m === "five")
+          assert.equal(new Set(g.rounds.map((r) => r.club)).size, 5);
+        continue;
+      }
       const draft = m === "draft";
       while (g.phase !== "done") {
         const first = d.view(g, 0);

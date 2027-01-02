@@ -22,6 +22,7 @@ const hubModes = [
   "euro",
   "draft",
   "blind",
+  "salary","five","hunter",
   "lineup",
   "missing",
   "career",
@@ -195,9 +196,15 @@ function updatePresence(data) {
 }
 function shelf() {
   const tiles = Array.from(document.querySelectorAll(".tiles>.tile"));
-  const storage = "shelf:" + resultKey();
+  const storage = "shelfV2:" + resultKey();
   let state = { stars: [], recent: [] };
   try {
+    const old=localStorage["shelf:"+resultKey()];
+    if(!localStorage[storage]&&old){
+      const legacy=JSON.parse(old);
+      for(const key of ["recent","stars"])legacy[key]=legacy[key].map(i=>i<6?i:i+3);
+      localStorage[storage]=JSON.stringify(legacy);
+    }
     state = JSON.parse(localStorage[storage]) || state;
   } catch {}
   const saveState = () => {
@@ -224,7 +231,7 @@ function shelf() {
         .setAttribute("aria-pressed", state.stars.includes(i));
       tile.querySelector(".gameTag").textContent = state.recent.includes(i)
         ? "Igrano"
-        : [4, 5].includes(i)
+        : [6,7,8].includes(i)
           ? "Novo"
           : "";
     });

@@ -1,4 +1,18 @@
 const phrases = `
+Najbliže|Closest
+Sastavi petorku za 100 kredita. Cene zavise od zbira poena, skokova i asistencija u sezoni. Pobeđuje veći zbir u zadatoj kategoriji.|Build a team for 100 credits. Prices reflect season points, rebounds and assists combined. Highest total in the selected category wins.
+Iz pet klubova izaberi dva beka, dva krila i centra. Pobeđuje veći zbir u zadatoj kategoriji.|Choose two guards, two forwards and a center from five clubs. Highest total in the selected category wins.
+Izaberi igrača najbližeg cilju. Od 100 poena oduzimamo procenat odstupanja, najmanji rezultat je 0.|Pick the player closest to the target. Score 100 minus the percentage error, with a minimum of 0.
+100 kredita za najbolju petorku.|Build your best five with 100 credits.
+Pet klubova, tvoja petorka.|Five clubs, your starting five.
+Ko je najbliži cilju?|Who is closest to the target?
+5 rundi|5 rounds
+Budžet|Budget
+Rezerva pokriva najjeftinije preostale izbore.|Reserve covers the cheapest remaining picks.
+Rezerva|Reserve
+Cilj|Target
+Potrošeno|Spent
+Krilo|Forward
 Prijatelji|Friends
 Zahtevi za prijateljstvo|Friend requests
 Zahtevi|Requests
@@ -438,7 +452,6 @@ Preskočeno|Skipped
 Imao|Had
 imao|have
 kolo|round
-Zvezda|Crvena Zvezda
 Monako|Monaco
 Barselona|Barcelona
 Panatinaikos|Panathinaikos

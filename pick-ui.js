@@ -51,6 +51,7 @@ function practiceMove(id, index) {
   }
 }
 function pickScreen(game, voted) {
+  if(rosterRounds.is(game.mode))return roundScreen(game,voted);
   const id = room?.id ?? 0,
     draft = game.turns,
     done = game.phase === "done";
