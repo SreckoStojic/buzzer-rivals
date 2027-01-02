@@ -76,15 +76,19 @@ function sheet(html) {
 }
 function duelSheet() {
   const d = sheet(
-    '<h2>Dueli</h2><button class="go">Nađi rivala →</button><button>Ranked · 1 na 1</button><button>Kreiraj sobu</button><button>Uđi u sobu</button>',
+    '<h2>Dueli</h2><button class="go">Nađi rivala →</button><button>Ranked · 1 na 1</button><button>Kreiraj sobu</button><button>Uđi u sobu</button><button>Prijatelji ↗</button>',
   );
   d.querySelectorAll("button:not(.dismiss)").forEach(
     (b, i) =>
       (b.onclick = () => {
         d.close();
-        [() => setup("queue"), () => hub("rank"), () => setup("online"), join][
-          i
-        ]();
+        [
+          () => setup("queue"),
+          () => hub("rank"),
+          () => setup("online"),
+          join,
+          () => friends(),
+        ][i]();
       }),
   );
 }
@@ -137,6 +141,7 @@ function gameChrome() {
     "#clock,.pickBoard,.onlineBoard,.court,.matrix,.good,.route,.cluebox,.matching,#pick:not(#profile #pick),.grid button[onclick^='choose(']",
   );
   document.body.classList.toggle("playing", playing);
+  if (playing) $("#socialToast")?.remove();
   if (!playing) document.body.classList.remove("focusPlay");
   dock(
     main.querySelector("#login,#passport")
@@ -278,6 +283,7 @@ function mountDashboard() {
   $(".era").after($(".tiles").previousElementSibling);
   $(".tiles").insertAdjacentHTML("beforebegin", '<div id="shortcuts"></div>');
   main.append($(".era"));
+  friendButton();
   const target = $("#hello");
   function clock() {
     if (!target.isConnected) return;

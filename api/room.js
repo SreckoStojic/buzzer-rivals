@@ -59,6 +59,11 @@ module.exports = async (req, res) => {
       ? guests.guest(a)
       : await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    const { social, accepted, pair } = require("../friends.cjs");
+    if (a.type === "friends") {
+      const data = await social(db, profile.id, a);
+      return res.status(data.error ? 409 : 200).json(data);
+    }
     if (a.type === "presence") {
       await db.execute({
         sql: "INSERT INTO br_presence VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET seen=excluded.seen WHERE excluded.seen-seen>=55000",
@@ -129,6 +134,46 @@ module.exports = async (req, res) => {
         votes: [],
         ...format501(a.mode === "euro" ? a.total : 501),
       };
+      if (a.target !== undefined) {
+        if (a.guest || typeof a.target !== "string" || a.target === profile.id)
+          return fail(403, "Samo za prijatelje.");
+        const label =
+          r.mode === "euro"
+            ? r.variant === "classic"
+              ? "Euro " + r.total
+              : { blitz: "301 Blitz", random: "501 Mix", series: "501 BO3" }[
+                  r.variant
+                ]
+            : r.mode;
+        const [, insert] = await db.batch(
+          [
+            { sql: "DELETE FROM br_rooms WHERE expires<=?", args: [now] },
+            {
+              sql:
+                "INSERT INTO br_rooms(code,state,expires,host_id,invited_id,invite_mode) SELECT ?,?,?,?,?,? WHERE " +
+                accepted +
+                " AND NOT EXISTS(SELECT 1 FROM br_rooms WHERE version=1 AND ((host_id=? AND invited_id=?) OR (host_id=? AND invited_id=?))) ON CONFLICT DO NOTHING",
+              args: [
+                code,
+                JSON.stringify(r),
+                now + 300000,
+                profile.id,
+                a.target,
+                label,
+                ...pair(profile.id, a.target),
+                profile.id,
+                a.target,
+                a.target,
+                profile.id,
+              ],
+            },
+          ],
+          "write",
+        );
+        if (!insert.rowsAffected)
+          return fail(409, "Proveri prijateljstvo i postojeće pozive.");
+        return res.status(200).json({ ok: true, code });
+      }
       await db.batch(
         [
           { sql: "DELETE FROM br_rooms WHERE expires<?", args: [now] },
@@ -143,12 +188,20 @@ module.exports = async (req, res) => {
       if (!/^[A-F0-9]{6}$/.test(code)) return fail(400, "Proveri kod sobe");
       row = (
         await db.execute({
-          sql: "SELECT state,version FROM br_rooms WHERE code=? AND expires>?",
+          sql: "SELECT state,version,host_id,invited_id FROM br_rooms WHERE code=? AND expires>?",
           args: [code, now],
         })
       ).rows[0];
       if (!row) return fail(404, "Soba je istekla ili ne postoji");
       r = JSON.parse(row.state);
+      if (row.host_id) {
+        if (![row.host_id, row.invited_id].includes(profile.id))
+          return fail(403, "Samo za pozvanog prijatelja.");
+        if (a.type === "resume" && r.users.includes(profile.id))
+          key = r.keys[r.users.indexOf(profile.id)];
+        if (a.type === "join" && profile.id !== row.invited_id)
+          return fail(403, "Samo za pozvanog prijatelja.");
+      }
       if (a.type === "join") {
         if (r.game) return fail(409, "Soba je puna");
         key = crypto.randomUUID();
@@ -205,7 +258,10 @@ module.exports = async (req, res) => {
     let state = JSON.stringify(r);
     if (row && state !== row.state) {
       const command = {
-        sql: "UPDATE br_rooms SET state=?,version=version+1,expires=? WHERE code=? AND version=?",
+        sql:
+          "UPDATE br_rooms SET state=?,version=version+1,expires=?" +
+          (r.game?.phase === "done" ? ",host_id=NULL,invited_id=NULL" : "") +
+          " WHERE code=? AND version=?",
         args: [state, expiry, code, row.version],
       };
       const update =
@@ -232,6 +288,7 @@ module.exports = async (req, res) => {
         r.mode === "euro" && a.loaded !== code ? r.dataset?.players : undefined,
       span: r.span,
       game: r.game?.mode ? online.view(r.game, id) : r.game,
+      direct: !!row?.host_id,
       ranked: !!r.ranked,
       change:
         r.ranked && r.game?.phase === "done"

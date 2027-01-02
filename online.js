@@ -1,5 +1,5 @@
-function onlineMenu(random = false) {
-  page(`<small>${random ? "Nađi rivala" : "Privatna soba"} · 1 na 1</small><h2>Izaberi igru</h2>
+function onlineMenu(random = false,friend=null) {
+  page(`<small>${friend?friend.username:random ? "Nađi rivala" : "Privatna soba"} · 1 na 1</small><h2>Izaberi igru</h2>
  <div class="modeGrid">${Object.entries(duelModes)
    .map(
      ([key, [title, , limit]]) =>
@@ -20,9 +20,9 @@ function onlineMenu(random = false) {
         ? " Oboje imate 24 sekunde po pitanju. Tačan odgovor vredi 100 poena."
         : "");
     $(".modeInfo .go").textContent =
-      (random ? "Nađi rivala · " : "Otvori sobu · ") + name + " →";
+      (friend?"Pošalji izazov · ":random ? "Nađi rivala · " : "Otvori sobu · ") + name + " →";
     $(".modeInfo .go").onclick = () =>
-      random
+      friend?sendChallenge(friend,mode,selectedFormat(),read()):random
         ? findRival(mode, selectedFormat(), read())
         : connect({
             type: "new",

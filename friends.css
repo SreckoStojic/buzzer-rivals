@@ -1,0 +1,220 @@
+section:has(#social) {
+  max-width: 750px;
+  margin-inline: auto;
+}
+#social {
+  min-width: 0;
+}
+#friendHome,
+.socialHero,
+.friendRow,
+.friendActs,
+#socialSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#friendHome {
+  position: relative;
+  min-height: 42px;
+  padding: 7px 14px;
+}
+#friendHome svg {
+  width: 22px;
+  height: 22px;
+}
+.friendCount {
+  background: #ff803b;
+  color: #171313;
+  border-radius: 12px;
+  min-width: 21px;
+  padding: 3px 6px;
+  font: 14px D;
+}
+.friendsLink {
+  width: 100%;
+  margin-bottom: 12px;
+}
+#socialToast {
+  position: fixed;
+  right: 18px;
+  bottom: 24px;
+  z-index: 98;
+  background: #ff853f;
+  color: #131721;
+  box-shadow: 0 8px 32px #0005;
+  padding: 16px 22px;
+}
+.socialHero {
+  justify-content: space-between;
+  background:
+    radial-gradient(
+      circle at 85% -30%,
+      transparent 90px,
+      #ffffff10 91px 93px,
+      transparent 94px
+    ),
+    linear-gradient(120deg, #18253b, #292541);
+  padding: 24px;
+  border-radius: 18px;
+  color: white;
+}
+.socialHero h2 {
+  margin: 4px 0 0;
+  color: white;
+  font: 38px D;
+}
+#onlineFriends {
+  color: #7ce7be;
+  font: 16px B;
+  white-space: nowrap;
+}
+#socialSearch {
+  margin: 18px 0 12px;
+}
+#socialSearch input,
+#socialSearch .go {
+  margin: 0;
+  min-width: 0;
+  height: 49px;
+}
+#socialSearch .go {
+  width: auto;
+  flex: none;
+  padding: 0 20px;
+}
+#socialNotice,
+.socialHint {
+  color: var(--mute);
+  font-size: 14px;
+}
+#socialNotice:not(:empty) {
+  margin-bottom: 12px;
+}
+#socialList h3 {
+  font-size: 23px;
+}
+.friendRow {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.friendName {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.friendName b {
+  color: var(--ink);
+  font: 18px B;
+}
+.friendName span {
+  display: block;
+  color: var(--mute);
+  font: 14px B;
+  margin-top: 3px;
+}
+.friendFace {
+  position: relative;
+  flex-shrink: 0;
+}
+.friendFace svg {
+  width: 44px;
+  border-radius: 14px;
+  display: block;
+  color: #52699e;
+}
+.friendFace i {
+  position: absolute;
+  bottom: -2px;
+  right: -3px;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  background: #8690a5;
+  border: 2px solid var(--surface, #1c2433);
+}
+.friendFace i.live {
+  background: #36d39c;
+}
+.friendActs button,
+#socialList > .primary {
+  font-size: 15px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+#social .primary {
+  background: #ff823d;
+  color: #181721;
+  border-color: transparent;
+}
+#socialList > .primary {
+  width: 100%;
+  margin-top: 13px;
+}
+#socialMatches:not(:empty) {
+  margin: 0 0 16px;
+  max-height: 38dvh;
+  overflow: auto;
+}
+.friendRow > i {
+  color: var(--orange);
+  font: 22px D;
+}
+@media (max-width: 720px) {
+  #friendHome {
+    padding: 7px;
+    min-height: 36px;
+  }
+  #friendHome > span {
+    display: none;
+  }
+  #friendHome .friendCount {
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    text-align: center;
+  }
+  #socialToast {
+    bottom: calc(85px + env(safe-area-inset-bottom));
+    max-width: 90vw;
+  }
+  section:has(#social) {
+    padding: 13px;
+  }
+  .socialHero {
+    padding: 16px 12px;
+  }
+  .socialHero h2 {
+    font-size: 27px;
+  }
+  #onlineFriends {
+    font-size: 14px;
+  }
+  .friendRow {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .friendName b {
+    font-size: 16px;
+  }
+  .friendFace svg {
+    width: 37px;
+  }
+  .friendActs {
+    gap: 6px;
+  }
+  .friendActs:has(button + button) {
+    flex: 1 0 100%;
+    padding-left: 45px;
+  }
+  .friendActs button {
+    flex: 1;
+    padding: 9px 11px;
+  }
+  .greeting #hello {
+    font-size: 14px;
+  }
+  #socialSearch .go {
+    padding-inline: 14px;
+  }
+}

@@ -1,4 +1,38 @@
 const phrases = `
+Prijatelji|Friends
+Zahtevi za prijateljstvo|Friend requests
+Zahtevi|Requests
+Izazovi|Challenges
+Izazov poslat|Challenge sent
+Čekamo prijatelja. Poziv važi pet minuta.|Waiting for your friend. The invite expires in five minutes.
+Pretraži prijatelje|Search friends
+Pošalji izazov|Send challenge
+Otkaži izazov|Cancel challenge
+Poziv više nije aktivan.|Invite is no longer active.
+Samo za prijatelje.|Friends only.
+Samo za pozvanog prijatelja.|Only the invited friend can join.
+Proveri prijateljstvo i postojeće pozive.|Check your friendship and existing invitations.
+Zahtev više nije dostupan.|Request is no longer available.
+Pronađi prijatelja po korisničkom imenu.|Find a friend by username.
+Online · aktivan u poslednja 3 minuta|Online · active in the last 3 minutes
+Nema zahteva.|No requests.
+Nema novih igrača.|No new players found.
+Zahtev je poslat.|Request sent.
+Ukloni prijatelja|Remove friend
+Potvrdi uklanjanje|Confirm removal
+Međusobni skor|Head to head
+Traži|Search
+Poslato|Sent
+Primljeno|Received
+Prihvati|Accept
+Odbij|Decline
+Povuci|Withdraw
+Dodaj|Add
+Poziv|Invitation
+U toku|In progress
+Nastavi|Resume
+Skor|Record
+Pozovi na duel|Challenge
 Gost|Guest
 Igraj kao gost|Play as guest
 Ime u igri|Display name

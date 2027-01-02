@@ -276,10 +276,11 @@ async function remote(a,retries=2) {
       if (res.status === 404 || res.status === 403) {
         sessionStorage.removeItem("brRoom");
         clearInterval(loop);
+        if(room?.direct&&!g){friends("Poziv više nije aktivan.");return}
       }
       throw Error(d.error || "Neuspešan ulazak");
     }
-    room = { ranked:d.ranked,change:d.change,code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
+    room = { direct:d.direct,ranked:d.ranked,change:d.change,code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
     if(d.players){statPlayers=d.players;loadedCode=d.code}
     if(d.mode==="euro"&&!d.season){statPlayers=P;loadedCode=""}
     season=d.season||"Evroliga · 2023/24 · Regularna sezona"
@@ -293,6 +294,7 @@ async function remote(a,retries=2) {
     }
     if ($("#error")) $("#error").textContent = "";
   } catch (e) {
+
     if (token === epoch && $("#error"))
       $("#error").textContent = " " + e.message;
   } finally {
@@ -343,6 +345,7 @@ function render(voted) {
         }
       : null;
   if (!restore) scrollTo(0, 0);
+  if(!g&&room?.direct)return page(directLobby());
   if (!g)
     return page(
       `<small>${duelModes[room.mode||"euro"][0]} · 1 na 1 ${room.mode==="euro"?season:periodText(room.span)}</small><h2>Čekamo rivala</h2><p>Podeli link sa prijateljem ili mu pošalji kod sobe.</p><strong>${room.code}</strong><input id="invite" readonly aria-label="Link za poziv" value="${location.origin}/?join=${room.code}" onclick="this.select()"><div class="actions"><button class="go" onclick="sendInvite(this,true)">Pozovi prijatelja ↗</button><button onclick="sendInvite(this,false)">Kopiraj link</button></div>`,

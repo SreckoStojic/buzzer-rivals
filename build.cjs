@@ -13,7 +13,7 @@ for (let name of [
   "hero.png",
   "players.js",
   "engine.js","modes.js","online.js",
-  "card-images.js","dashboard.css","dashboard.js","picks.js","pick-ui.js","stat-rules.js","seasons.js","arena.js","arena.css","app.js","locale.js",
+  "card-images.js","dashboard.css","dashboard.js","friends.js","friends.css","picks.js","pick-ui.js","stat-rules.js","seasons.js","arena.js","arena.css","app.js","locale.js",
   "profile.js","crests.js","sw.js",
   "squads.js",
   "icon.svg",

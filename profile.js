@@ -10,6 +10,7 @@ function updateProfile(profile) {
   btn.textContent = me?.username || "Prijava";
   if (profile && !profile.guest && !document.hidden)
     competitionRequest("presence").catch(() => {});
+  window.dispatchEvent(new Event("profilechange"));
   btn.title = me?.username || "Prijavi se";
 }
 async function authRequest(body) {
@@ -65,10 +66,11 @@ async function account(register = false, after = null, membersOnly = false) {
   }
   if (me && !me.guest) {
     page(
-      '<div id="passport">Učitavanje…</div>' +
+      '<button class="friendsLink" onclick="friends()">Prijatelji ↗ <b class="friendCount" hidden></b></button><div id="passport">Učitavanje…</div>' +
         playerCard() +
         '<div class="actions"><button class="go" onclick="records()">Moji rezultati</button><button id="logout">Odjavi se</button></div>',
     );
+    notificationCount(socialCount);
     showPassport();
     $("#logout").onclick = async () => {
       try {
