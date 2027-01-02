@@ -255,6 +255,26 @@ const { chromium } = require("playwright-core"),
       ),
     );
     console.log("Ranked browser match OK");
+    for(const mode of ["draft","blind"]){
+      await both(x=>x.click(".logo"));
+      await p.click("#createRoom");
+      await p.click('[data-mode="'+mode+'"]');
+      await p.click(".modeInfo .go");
+      await q.goto(await p.inputValue("#invite"));
+      await q.click("section .go");
+      await both(x=>x.click(".pickBoard .go"));
+      await both(x=>x.waitForSelector("[data-pick]"));
+      await q.screenshot({path:mode+".tmp",type:"png"});
+      for(let round=1;round<=(mode==="draft"?10:5);round++){
+        await both(x=>x.waitForFunction(r=>g.round===r,round));
+        const active=mode==="draft"?[await p.evaluate(()=>room.id===g.who)?p:q]:[p,q];
+        await Promise.all(active.map(x=>x.locator("[data-pick]:enabled").first().click()));
+      }
+      await both(x=>x.waitForSelector(".pickVerdict"));
+      assert.deepEqual(await p.evaluate(()=>g.score),await q.evaluate(()=>g.score));
+      assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      console.log(mode,"duel OK");
+    }
     assert.deepEqual(errors, []);
     console.log("Chrome OK", code);
   } finally {

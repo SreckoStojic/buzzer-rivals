@@ -16,6 +16,10 @@ const db = require("./db.cjs")(),
       const g = online.create(mode, ["a", "b"], [y, y], d);
       g.ready = [true, true];
       online.act(g, 1, {}, 0, d);
+      if (require("./picks").is(mode)) {
+        assert(g.deck.length >= 5);
+        continue;
+      }
       if (g.turns)
         online.act(
           g,

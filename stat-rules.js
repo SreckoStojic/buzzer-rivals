@@ -1,4 +1,4 @@
-const statModes = ["euro", "higher", "grid", "basket", "quick"];
+const statModes = ["euro", "higher", "grid", "basket", "quick","draft","blind"];
 // Each selected team has three distinct players above all three thresholds.
 function gridRules(players, day = Math.floor(Date.now() / 86400000)) {
   const clubs = [...new Set(players.flatMap((p) => p[1]))].sort();

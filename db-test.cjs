@@ -132,6 +132,20 @@ async function request(body, status = 200, route = handler) {
   assert(!d.question);
   assert.equal((await request({ type: "passport" })).stats.games, 2);
   await request({ type: "standings", daily: true });
+  for(const mode of ["draft","blind"]){
+    const find={type:"queue",mode,span:[2023,2023],ticket:require("crypto").randomUUID()};
+    cookie=cookies[a.key];
+    assert((await request(find)).waiting);
+    cookie=cookies[b.key];
+    const paired=await request({...find,ticket:require("crypto").randomUUID()});
+    const match=await request({...paired,type:"poll"});
+    assert.equal(match.game.mode,mode);
+    assert.match(match.game.season,/2023\/24/);
+    assert(!match.ranked);
+    assert(!match.players);
+    assert(match.game.deck.every(p=>p.value===undefined));
+  }
+  cookie=cookies[a.key];
   const ranked = {
     type: "queue",
     ranked: true,

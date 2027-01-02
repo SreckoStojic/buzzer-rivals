@@ -1,4 +1,15 @@
 const phrases = `
+5 igrača|5 players
+Sastavi jaču petorku od računara.|Draft a stronger five than the computer.
+Pet imena, pet zaključanih mesta.|Five names, five locked spots.
+Izaberi mesto · 1 = najveći učinak|Choose a slot · 1 = highest total
+Zaključano · Čekamo rivala…|Locked · Waiting for opponent…
+Tvoj izbor|Your pick
+Tačan redosled|Correct order
+Izabrane petorke|Drafted teams
+Ako vreme istekne, automatski izbor vredi 0.|If time runs out, the automatic pick scores 0.
+Birajte naizmenično po pet igrača. Posle prvog izbora svako bira po dva zaredom. Veći zbir pobeđuje.|Draft five players each. After the first pick, take two in a row. Highest total wins.
+Rasporedi pet igrača od najvećeg učinka do najmanjeg. Tačno mesto vredi 100, susedno 50. Izbor je konačan.|Rank five players from highest to lowest. Score 100 for an exact rank or 50 for one spot away. Picks are final.
 Dnevni izazov|Daily challenge
 Rang-lista|Leaderboard
 Uredi profil|Edit profile

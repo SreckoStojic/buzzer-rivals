@@ -76,10 +76,12 @@ function home() {
    ["Pogodi igrača", "Pet tragova za skriveno ime.", "#ff8e46", "playerSetup(-1)"],
    ["Dnevna mreža", "Devet polja, devet pokušaja.", "#62d9a8", "statsSetup('grid')"],
    ["Trening 501", "Vežbaj završnicu bez rivala.", "#74bcff", "setup(1)"],
+   ["Draft Battle","Sastavi jaču petorku od računara.","#ffab67","statsSetup('draft')"],
+   ["Blind Ranking","Pet imena, pet zaključanih mesta.","#7ddddd","statsSetup('blind')"],
  ]
    .map(
      ([title, desc, color, fn], i) =>
-       `<button class="tile" style="--c:${color}" onclick="${fn}">${gamePoster(i)}<h3>${title}</h3><p>${desc}</p></button>`,
+       `<button class="tile" style="--c:${color}" onclick="${fn}">${gamePoster(i===5?"blind":i===4?"draft":i)}<h3>${title}</h3><p>${desc}</p></button>`,
    )
    .join(
      "",

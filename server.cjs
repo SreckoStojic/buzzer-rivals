@@ -17,7 +17,7 @@ const rooms = new Map(),
   };
 const files = [
   "index.html",
-  "stat-rules.js","seasons.js","arena.js","arena.css","app.js","locale.js",
+  "picks.js","pick-ui.js","stat-rules.js","seasons.js","arena.js","arena.css","app.js","locale.js",
   "profile.js","crests.js","sw.js",
   "squads.js",
   "icon.svg",

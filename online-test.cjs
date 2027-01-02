@@ -7,6 +7,32 @@ for (const m of Object.keys(require("./modes")).slice(1)) {
       d.act(g, id, { type, index, match: g.match, step: g.step }, 1000);
     send(0, "ready");
     send(1, "ready");
+    if (require("./picks").is(m)) {
+      const draft = m === "draft";
+      while (g.phase !== "done") {
+        const first = d.view(g, 0);
+        assert(first.deck.every((p) => p.value === undefined));
+        assert.equal(first.deck.length, draft ? 10 : g.round);
+        if (draft) {
+          const step = g.step;
+          send(1 - g.who, "answer", 0);
+          assert.equal(step, g.step);
+          send(g.who, "answer", require("./picks").free(g, g.who)[0]);
+        } else {
+          send(0, "answer", g.round - 1);
+          assert(d.view(g, 1).slots[0].every((x) => x === null));
+          send(1, "answer", 5 - g.round);
+        }
+      }
+      assert.equal(g.slots[0].length, 5);
+      if (draft)
+        assert.equal(
+          g.score[0] + g.score[1],
+          g.deck.reduce((s, p) => s + p.value, 0),
+        );
+      else assert(g.score.every((n) => n >= 0 && n <= 500));
+      continue;
+    }
     for (let i = 0; i < 80 && g.phase !== "done"; i++) {
       if (g.phase === "review") d.act(g, 0, {}, g.until);
       if (g.phase === "shot") send(g.who, "shot", 3);

@@ -240,6 +240,7 @@ function pickTop(list, k, count) {
     ...shuffle(sorted.filter((p) => p[k] < top[k])).slice(0, count - 1),
   ];
 }
+const pickGames=require("./picks");
 function create(mode, names, span, data) {
   const g = {
     mode,
@@ -258,6 +259,7 @@ function create(mode, names, span, data) {
     turns: ["basket", "quick"].includes(mode),
     who: 0,
   };
+  if(pickGames.is(mode))pickGames.setup(g,data?.players||legacy);
   if (mode === "grid") {
     const { teams, cols } = gridRules(data?.players || legacy);
     g.cells = teams.flatMap((c) => cols.map((col) => [c, ...col]));
@@ -289,6 +291,7 @@ function begin(g, now, data) {
   }
 }
 function act(g, id, a, now, data) {
+  if(pickGames.is(g.mode))return pickGames.act(g,id,a,now);
   const valid = a.match === g.match && a.step === g.step;
   if (g.phase === "ready") {
     if (valid && a.type === "ready") g.ready[id] = true;
@@ -361,6 +364,7 @@ function act(g, id, a, now, data) {
   phase(g, end ? "done" : "review", now, 3500);
 }
 function view(g, id) {
+  if(pickGames.is(g.mode))return pickGames.view(g,id);
   const { used, cells, targets, squad, picks, q, ...publicGame } = g;
   const reveal = ["review", "done"].includes(g.phase);
   return {

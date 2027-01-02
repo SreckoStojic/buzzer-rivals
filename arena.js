@@ -187,6 +187,11 @@ function gamePoster(index) {
       .join("");
   const number = (n) =>
     `<text y="9" fill="#121a29" font-family="D" font-size="24" text-anchor="middle">${n}</text>`;
+  if(index==="blind"||index==="draft"){
+    const art=index==="blind"?'<path fill="currentColor" d="M-47 24v-28h29v28zm33 0v-47h28v47zm33 0V6h28v18z"/><text x="0" y="10" text-anchor="middle" font-size="32" font-family="D" fill="#142234">?</text>':
+    '<g transform="translate(-21 -1) rotate(-13) scale(.72)">'+kit+'</g><g transform="translate(21 -1) rotate(13) scale(.72)">'+kit+'</g><circle r="12" fill="#152335"/><path stroke="white" stroke-width="3" d="M-6 0H6M0 -6V6"/>';
+    return '<svg class="poster" viewBox="-65 -32 130 64" aria-hidden="true"><g transform="rotate(-7)">'+art+'</g></svg>';
+  }
   const illustrations = [
     '<path fill="currentColor" d="M-25 15V-9H-34L-18-25 -2-9H-11V15ZM11-15H25V9H34L18 25 2 9H11Z"/>',
     kit + number("?"),

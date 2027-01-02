@@ -695,3 +695,72 @@ section:has(#leaguePanel){max-width:760px;margin-inline:auto}
 .week b{display:block;font:18px D;margin-top:4px}
 .week .played{color:inherit;background:#19ba8e21;border-color:#19ba8e80}
 .score.side>small{font-size:11px;display:block;margin-top:5px;color:#f9bb81}
+
+@media(min-width:1000px){.tiles:has(.tile:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+section:has(.pickBoard){max-width:760px;margin:auto}
+.pickTop,.pickTotals,.pickTotals>div,.draftPool button,.blindSlots button,.nextPlayer,.pickResult,.rankKey{display:flex;align-items:center;gap:12px}
+.pickTop,.pickTotals>div,.draftPool button{justify-content:space-between}
+.pickTop{background:radial-gradient(circle at 80% 50%,transparent 52px,#ffffff0d 53px 54px,transparent 55px),linear-gradient(115deg,#37231e,#191c29 55%,#193552);padding:18px 24px;border-radius:17px;color:white}
+.pickTop small,.pickTop #clock{color:#ff985e}
+.pickTop h2,.pickVerdict h2{font:38px/1 D;margin:5px 0 0;text-transform:uppercase}
+.pickTop #clock.urgent{color:#ff646b}
+.pickBoard .pickSeason{margin:9px 0 14px;font-size:14px;line-height:1.25;color:var(--mute)}
+.pickTotals>div{flex:1;min-width:0;background:color-mix(in srgb,var(--side,#8895af) 10%,transparent);border:1px solid var(--line);border-radius:13px;padding:10px 14px}
+.pickTotals span,.owner,.rankKey span{overflow-wrap:anywhere;min-width:0}
+.pickTotals b{font:27px D}
+.team0{--side:#ff873e}
+.team1{--side:#509fff}
+.pickTotals .picking{border-color:var(--side);box-shadow:inset 4px 0 var(--side)}
+.turnLine{text-align:center;font:21px D;margin:14px 0}
+.draftPool,.blindSlots{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.blindSlots{grid-template-columns:1fr}
+.pickBoard button[data-pick]{padding:10px 14px;border-radius:13px;text-align:left;min-height:63px;width:100%;white-space:normal;line-height:1.08;transition:background .18s,border-color .18s}
+.pickBoard button[data-pick]:disabled{opacity:1;cursor:default}
+.draftPool button:is(.team0,.team1),.blindSlots button:disabled:has(b){border-color:var(--side,#479bc9);background:color-mix(in srgb,var(--side,#479bc9) 13%,transparent)}
+.draftPool button.team-1:disabled{opacity:.65}
+.pickPerson{display:block;min-width:0;text-align:left;overflow-wrap:anywhere}
+.pickPerson b{font:17px/1.1 B;text-transform:none}
+.pickPerson small,.placed small{display:block;letter-spacing:0;font:14px/1.1 B;text-transform:none;margin-top:4px;color:var(--mute)}
+.pickBoard i,.blindSlots button>span:only-of-type:not(.pickPerson){font:24px D;color:var(--side,#ff823d)}
+.blindSlots i{width:42px}
+.nextPlayer{background:linear-gradient(100deg,#ff86321c,#ff863205);border:1px solid #ff873a66;border-radius:14px;padding:14px}
+.nextPlayer .portrait{width:48px;border-radius:12px;color:#ed7e39;flex-shrink:0}
+.nextPlayer b{font:26px D}
+.pickVerdict{text-align:center;margin:16px auto}
+.pickBoard>.go{width:100%;margin-top:15px}
+.pickResult{padding:11px 0;border-bottom:1px solid var(--line)}
+.pickResult .pickPerson{flex:1}
+.pickResult i{width:22px}
+.owner{color:var(--side);width:29%;text-align:right}
+.placed,.rankKey span{text-align:center;width:80px}
+.rankKey{justify-content:flex-end;font-size:13px}
+.placed.hit small{color:#25b489}
+@media(max-width:600px){
+ main:has(.pickBoard){width:96%}
+ section:has(.pickBoard){padding:10px}
+ .pickBoard .pickTop{padding:10px 14px}
+ .pickTop h2,.pickVerdict h2{font-size:28px}
+ .pickTop #clock{height:49px;width:49px;font-size:25px}
+ .pickBoard .pickSeason{font-size:12px;margin:6px 0 9px}
+ .pickTotals,.pickTotals>div,.draftPool,.blindSlots,.pickResult,.rankKey{gap:6px}
+ .pickTotals>div{padding:6px 9px;font-size:14px}
+ .pickTotals b{font-size:21px}
+ .turnLine{margin:9px 0;font-size:18px}
+ .pickBoard button[data-pick]{padding:7px 9px;min-height:56px;gap:4px}
+ .pickPerson b{font-size:15px}
+ .pickPerson small{font-size:12px}
+ .pickBoard i{font-size:18px}
+ .nextPlayer{padding:9px}
+ .nextPlayer b{font-size:21px}
+ .placed,.rankKey span{width:48px}
+ .pickResult i{width:16px}
+ .pickResult{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){.nextPlayer,.pickVerdict,.pickResult{animation:land .21s ease-out}}
+.pickBoard .pickPerson b{color:var(--ink,#fafafa)}
+.pickBoard .draftPool .team-1:disabled{opacity:.86}
+.pickBoard .pickTop h2{color:white}
+.pickBoard .pickTotals b{color:var(--side,var(--ink,#fafafa))}
+.pickBoard .draftPool button:enabled:hover{border-color:var(--orange)}
+:root[data-theme="light"] .pickBoard .team0{--side:#ac4509}
+:root[data-theme="light"] .pickBoard .team1{--side:#1e58b6}

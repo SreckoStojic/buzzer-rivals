@@ -60,6 +60,7 @@ async function load(db, entry) {
   cache.set(year, data);
   return data;
 }
+const pickGames = require("./picks");
 async function select(db, mode, span = [2000, 2026]) {
   if (!statModes.includes(mode) || !validSpan(span)) return null;
   const choices = (await list(db)).filter((t) => within(t.year, span));
@@ -72,11 +73,13 @@ async function select(db, mode, span = [2000, 2026]) {
     const data = await load(db, season),
       p = data.players;
     if (
-      mode === "grid"
-        ? gridRules(p, day)
-        : mode === "euro"
-          ? p.length >= 24
-          : p.length >= 4 && p.some((a) => a[3] !== p[0][3])
+      pickGames.is(mode)
+        ? pickGames.categories(p, mode).length
+        : mode === "grid"
+          ? gridRules(p, day)
+          : mode === "euro"
+            ? p.length >= 24
+            : p.length >= 4 && p.some((a) => a[3] !== p[0][3])
     )
       return data;
   }
