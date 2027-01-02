@@ -71,28 +71,38 @@ async function request(body, status = 200, route = handler) {
   assert.deepEqual(x.game.score, y.game.score);
   await request({ code: a.code, key: "wrong", type: "poll" }, 403);
 
-  cookie=cookies[a.key];
-  const host=await request({type:"new",mode:"euro",total:"series"});
-  cookies[host.key]=cookie;
-  cookie=cookies[b.key];
-  const guest=await request({type:"join",code:host.code});
-  cookies[guest.key]=cookie;
-  let current=guest.game;
-  for(let leg=1;leg<=2;leg++){
-    const starter=current.who;
-    for(let seq=0;seq<24;seq++){
-      const user=current.who?guest:host;
-      current=(await request({...user,type:"ready",seq})).game;
-      const k=current.options[0];
-      const index=require("./players").findIndex(p=>p[k]>0&&p[k]<501);
-      current=(await request({...user,type:!current.who&&!current.used.length?"pick":"skip",seq,k,index})).game;
+  cookie = cookies[a.key];
+  const host = await request({ type: "new", mode: "euro", total: "series" });
+  cookies[host.key] = cookie;
+  cookie = cookies[b.key];
+  const guest = await request({ type: "join", code: host.code });
+  cookies[guest.key] = cookie;
+  let current = guest.game;
+  for (let leg = 1; leg <= 2; leg++) {
+    const starter = current.who;
+    for (let seq = 0; seq < 24; seq++) {
+      const user = current.who ? guest : host;
+      current = (await request({ ...user, type: "ready", seq })).game;
+      const k = current.options[0];
+      const index = require("./players").findIndex(
+        (p) => p[k] > 0 && p[k] < 501,
+      );
+      current = (
+        await request({
+          ...user,
+          type: !current.who && !current.used.length ? "pick" : "skip",
+          seq,
+          k,
+          index,
+        })
+      ).game;
     }
-    assert.deepEqual(current.wins,[leg,0]);
-    assert.equal(current.seriesOver,leg===2);
-    await request({...host,type:"rematch"});
-    current=(await request({...guest,type:"rematch"})).game;
-    assert.deepEqual(current.wins,[leg===2?0:1,0]);
-    if(leg===1)assert.notEqual(current.who,starter);
+    assert.deepEqual(current.wins, [leg, 0]);
+    assert.equal(current.seriesOver, leg === 2);
+    await request({ ...host, type: "rematch" });
+    current = (await request({ ...guest, type: "rematch" })).game;
+    assert.deepEqual(current.wins, [leg === 2 ? 0 : 1, 0]);
+    if (leg === 1) assert.notEqual(current.who, starter);
   }
   const ticket = require("crypto").randomUUID(),
     other = require("crypto").randomUUID();
@@ -110,5 +120,77 @@ async function request(body, status = 200, route = handler) {
   await request({ type: "waiting", ticket: other }, 400);
   cookie = cookies[a.key];
   await request({ type: "cancel", ticket });
+  const daily = await request({ type: "daily" });
+  assert.equal(daily.question.answer, undefined);
+  let d = daily;
+  for (let index = 0; index < 5; index++) {
+    const answer = { type: "daily", day: d.day, index, choice: 0 };
+    d = await request(answer);
+    assert.deepEqual((await request(answer)).results, d.results);
+    assert.equal(d.results.length, index + 1);
+  }
+  assert(!d.question);
+  assert.equal((await request({ type: "passport" })).stats.games, 2);
+  await request({ type: "standings", daily: true });
+  const ranked = {
+    type: "queue",
+    ranked: true,
+    mode: "career",
+    ticket: require("crypto").randomUUID(),
+  };
+  assert((await request(ranked)).waiting);
+  cookie = cookies[b.key];
+  const right = await request({
+    ...ranked,
+    ticket: require("crypto").randomUUID(),
+  });
+  cookies[right.key] = cookie;
+  cookie = cookies[a.key];
+  const left = await request({ ...ranked, type: "waiting" });
+  cookies[left.key] = cookie;
+  let state = await request({ ...left, type: "poll" });
+  assert(state.ranked);
+  for (const player of [left, right])
+    state = await request({
+      ...player,
+      type: "ready",
+      match: state.game.match,
+      step: state.game.step,
+    });
+  for (let round = 1; round <= 5; round++) {
+    const local = require("./db.cjs")();
+    const fixture = await local.execute({
+      sql: "SELECT state FROM br_rooms WHERE code=?",
+      args: [left.code],
+    });
+    const answer = JSON.parse(fixture.rows[0].state).game.q.answer;
+    local.close();
+    assert.equal(state.game.q.answer, undefined);
+    for (const player of [left, right])
+      state = await request({
+        ...player,
+        type: "answer",
+        index:
+          player === left ? answer : (answer + 1) % state.game.q.choices.length,
+        match: state.game.match,
+        step: state.game.step,
+      });
+    if (round < 5) {
+      const clock = Date.now;
+      Date.now = () => state.game.until + 1;
+      try {
+        state = await request({ ...left, type: "poll" });
+      } finally {
+        Date.now = clock;
+      }
+    }
+  }
+  assert.equal(state.game.phase, "done");
+  assert.equal(state.change, -16);
+  assert.equal((await request({ type: "passport" })).rating.elo, 1016);
+  await request({ ...right, type: "poll" });
+  assert.equal((await request({ type: "passport" })).rating.games, 1);
+  assert((await request({ type: "standings" })).rows.length >= 2);
+  console.log("Daily and ranked OK");
   console.log("DB rooms and cancellation OK");
 })();

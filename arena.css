@@ -631,3 +631,67 @@ section .duelAnswers button{border-radius:14px;line-height:1.2;overflow-wrap:any
  section:has(.arena) .category select{margin:4px 0}
  section:has(.arena) .actions button{padding-inline:8px}
 }
+
+.leagueNav,.leagueTabs,.statSix,.badges,.ladder,.recap .avatars{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.leagueNav button,.leagueRow,.rankFace,.rankFace>div,.levelLine,.dailyStrip,.identity,.badges>div{display:flex;align-items:center;gap:12px}
+.leagueNav button{min-height:74px;font:23px D;text-transform:uppercase;justify-content:center}
+.leagueNav i,.leagueRow i{font:22px D;color:#ff833e;background:#ff711519;min-width:42px;line-height:40px;border-radius:12px;text-align:center}
+.leagueNav button:nth-child(2) i{background:#387ddd20;color:#649df6}
+.leagueNav button:last-child i{color:#1eaf86;background:#27ce971f}
+#leaguePanel,#passport{overflow-wrap:anywhere}
+section:has(#leaguePanel){max-width:760px;margin-inline:auto}
+.leagueTabs{grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin:0 0 18px;gap:6px}
+.leagueTabs button{font-size:16px;min-height:48px;padding:7px 4px}
+.leagueTabs .on,.ladder .on{background:#ff823d;color:#19120d;border-color:transparent}
+.rankFace,.dailyStrip{padding:22px;border-radius:18px;background:radial-gradient(circle at right top,#38375c,transparent 56%),linear-gradient(130deg,#2c211f,#131924);color:white;justify-content:space-between}
+.rankFace h2{font-size:32px;line-height:1;margin:5px 0}
+.rankFace small,.dailyStrip small{color:#ffa46c}
+.rankFace>div:last-child{flex-direction:column;gap:0}
+.rankFace b,.dailyStrip b{font:40px D}
+.rankFace .portrait{width:65px;flex-shrink:0;border-radius:16px}
+.levelLine{justify-content:space-between}
+#passport progress{width:100%;height:10px;accent-color:#ff782e}
+.identity{padding-top:10px;justify-content:center}
+.statSix>div,.badges>div,.ladder span{border:1px solid var(--line);padding:13px;border-radius:13px;text-align:center;font-size:15px}
+.statSix b{display:block;font:32px D}
+.badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+.badges>div{color:var(--mute);text-align:left}
+.badges small{margin-left:auto;white-space:nowrap}
+.badges b{font-size:22px}
+.badges .won,.leagueRow.mine{background:#ff782e12;border-color:#ff782e66;color:inherit}
+.badges .won b{color:#ff8a3f}
+.leagueRow{padding:12px 6px;border-bottom:1px solid var(--line);font-size:16px}
+.leagueRow div{flex:1;min-width:0}
+.leagueRow small{display:block;color:var(--mute);margin-top:3px}
+.leagueRow>b,.leagueRow>span{white-space:nowrap}
+.recap .avatars{grid-template-columns:repeat(4,minmax(0,1fr))}
+.avatars label{margin:0;cursor:pointer;position:relative;text-align:center}
+.avatars input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}
+.avatars .portrait{width:min(100%,64px);border-radius:15px;color:#456692}
+.avatars input:checked+svg,.avatars input:focus-visible+svg{outline:3px solid #ff782e;color:#ff782e}
+.dailyDots{letter-spacing:6px;text-align:center;margin:20px auto}
+#leaguePanel h2{font-size:clamp(26px,5vw,38px)}
+@media(max-width:600px){
+ .leagueNav{gap:6px;margin:10px 0}
+ .leagueNav button{flex-direction:column;padding:9px 3px;gap:6px;font-size:16px}
+ .leagueNav i,.leagueRow i{font-size:17px;min-width:32px;line-height:32px}
+ section:has(#leaguePanel,#passport){padding:12px}
+ .leagueTabs button{font-size:14px}
+ .rankFace,.dailyStrip{padding:14px;gap:6px}
+ .rankFace>div{gap:7px}
+ .rankFace .portrait{width:42px}
+ .rankFace b,.dailyStrip b{font-size:28px}
+ .rankFace h2,#leaguePanel .rankFace h2{font-size:21px}
+ .rankFace small{font-size:11px;letter-spacing:0}
+ .badges,.statSix,.ladder{gap:6px}
+ .badges>div,.statSix>div,.ladder span{font-size:13px;padding:9px 4px;gap:4px}
+ .badges small{font-size:11px}
+ .leagueRow{gap:7px;font-size:14px}
+ .leagueRow small{letter-spacing:0;font-size:11px}
+ .ladder{grid-template-columns:1fr 1fr}
+}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:16px 0}
+.week span{padding:9px 0;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:9px}
+.week b{display:block;font:18px D;margin-top:4px}
+.week .played{color:inherit;background:#19ba8e21;border-color:#19ba8e80}
+.score.side>small{font-size:11px;display:block;margin-top:5px;color:#f9bb81}

@@ -61,6 +61,47 @@ const { chromium } = require("playwright-core"),
       await x.click("#login .go");
       await x.waitForSelector(".hero");
     }
+    for (const width of [320, 390, 1366]) {
+      await q.setViewportSize({ width, height: 800 });
+      const fit = async () =>
+        assert(
+          await q.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      await q.click("#profileBtn");
+      await q.waitForSelector(".badges");
+      await fit();
+      await q.click("#passport summary");
+      await q.selectOption("#country", "SRB");
+      await q.click("#saveIdentity");
+      await q.waitForSelector(".identity img");
+      await fit();
+      if (width === 390)
+        await q.screenshot({ path: "passport.tmp", type: "png" });
+      await q.click(".logo");
+      await q.click(".leagueNav button:first-child");
+      await q.waitForSelector(".dailyDots");
+      for (
+        let j = 0;
+        j < 5 && (await q.locator("#leaguePanel .duelAnswers").count());
+        j++
+      ) {
+        await fit();
+        await q.click(".duelAnswers button:first-child");
+        await q.waitForSelector(".dailyDots");
+      }
+      await q.waitForSelector("#shareDay");
+      await q.click(".leagueTabs button:last-child");
+      await q.waitForSelector(".leagueTabs + h2");
+      await fit();
+      await q.click(".leagueTabs button:nth-child(2)");
+      await q.waitForSelector(".ladder");
+      await fit();
+      await q.click(".logo");
+      console.log("Profile and daily OK", width);
+    }
+    await q.setViewportSize({ width: 390, height: 844 });
     await p.click("#createRoom");
     await p.click(".go");
     await p.waitForSelector("strong");
@@ -188,6 +229,32 @@ const { chromium } = require("playwright-core"),
         move("skip");
       }
     });
+    await both((x) => x.click(".logo"));
+    await both((x) => x.click(".leagueNav button:nth-child(2)"));
+    await both((x) => x.click("#leaguePanel .go"));
+    await both((x) => x.waitForSelector(".onlineBoard", { timeout: 10000 }));
+    await both((x) => x.click(".go"));
+    for (let round = 0; round < 5; round++) {
+      await both((x) =>
+        x.waitForSelector(".duelAnswers button:enabled", { timeout: 10000 }),
+      );
+      await both((x) => x.click(".duelAnswers button:first-child"));
+      await both((x) =>
+        x.waitForSelector(round === 4 ? ".finish" : ".correct", {
+          timeout: 9000,
+        }),
+      );
+    }
+    await q.click(".logo");
+    await q.click("#language");
+    await q.click(".leagueNav button:last-child");
+    await q.waitForSelector(".leagueRow");
+    assert(
+      await q.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    console.log("Ranked browser match OK");
     assert.deepEqual(errors, []);
     console.log("Chrome OK", code);
   } finally {

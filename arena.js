@@ -75,7 +75,8 @@ function duelBoard(title, subtitle) {
                 ? "Na potezu"
                 : ""
               : "";
-    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n)}<div class="score-name"><span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}</div>`;
+    const card=g.cards?.[i],flag=playerFlags[card?.country];
+    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n+String(card?.avatar??0))}<div class="score-name">${flag?'<img width="16" src="'+flag[1]+'" alt="'+card.country+'"> ':""}<span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}${room.ranked?"<small>"+card.elo+" Elo</small>":""}</div>`;
   });
   return `<div class="arena onlineBoard"><div class="row"><small>${title}</small><span>${subtitle}</span></div><div class="faceoff">${scores[0]}<div class="midClock">${ready || done ? "VS" : '<span id="clock">24</span>'}</div>${scores[1]}</div></div>`;
 }
@@ -146,28 +147,8 @@ function podium(diff) {
       );
   return `<div class="finish ${diff > 0 ? "winner" : ""}"><div class="medal">${diff > 0 ? "★" : diff === 0 ? "=" : "↻"}</div><h2>${diff > 0 ? "Pobeda!" : diff === 0 ? "Nerešeno" : "Poraz"}</h2>${figures ? `<p>${g.mode ? "Tačni odgovori" : "Uspešni potezi"} · ${figures[id]} / ${figures[1 - id]}<br>Runda · ${g.round}</p>` : ""}</div>${summaryRows()}`;
 }
-function playerCard() {
-  let list = [];
-  try {
-    list = JSON.parse(localStorage[resultKey()] || "[]").filter(
-      (x) => typeof x.outcome === "number",
-    );
-  } catch {}
-  const wins = list.filter((x) => x.outcome === 1).length;
-  const lvl = 1 + Math.floor(list.length / 5);
-  return `<div class="playerCard">${portrait(me.username)}<small>Moj profil · Nivo ${lvl}</small><h2 translate="no">${me.username}</h2><div class="metrics"><div><b>${list.length}</b>Online</div><div><b>${wins}</b>Pobede</div><div><b>${list.length ? Math.round((100 * wins) / list.length) + "%" : "—"}</b>Uspešnost</div></div>
- <div class="awards">${[
-   [list.length, "Prvi duel"],
-   [wins, "Prva pobeda"],
-   [wins >= 10, "10 pobeda"],
- ]
-   .map(
-     ([ok, label]) =>
-       `<span class="${ok ? "won" : ""}">${ok ? "★" : "◇"} ${label}</span>`,
-   )
-   .join("")}</div>
- <p>Do 100 poslednjih partija na ovom uređaju · Nivo raste na svakih 5 duela.</p>
- <div class="preferences">${[
+function playerCard(){
+ return `<div class="playerCard"><div class="preferences">${[
    ["brSound", "Zvuk igre"],
    ["brHaptic", "Vibracija"],
  ]

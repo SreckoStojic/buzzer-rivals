@@ -8,12 +8,12 @@ const online = require("../online.cjs"),
 function gameFor(r, names) {
   const game =
     !r.mode || r.mode === "euro"
-      ? { ...create(names, r.total,r.variant), match: crypto.randomUUID() }
+      ? { ...create(names, r.total, r.variant), match: crypto.randomUUID() }
       : online.create(r.mode, names, r.span, r.dataset);
   if (r.dataset) game.season = statTitle(r.dataset);
-  if(r.variant==="series"){
-    game.wins = r.game?.seriesOver ? [0,0] : r.game?.wins || [0,0];
-    game.first = r.game && !r.game.seriesOver ? 1-r.game.first : game.who;
+  if (r.variant === "series") {
+    game.wins = r.game?.seriesOver ? [0, 0] : r.game?.wins || [0, 0];
+    game.first = r.game && !r.game.seriesOver ? 1 - r.game.first : game.who;
     game.who = game.first;
   }
   return game;
@@ -36,6 +36,16 @@ module.exports = async (req, res) => {
       return fail(400, "Neispravan zahtev");
     const profile = await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    const competition = require("../competition.cjs");
+    if (["daily", "standings", "passport", "identity"].includes(a.type)) {
+      const data = await competition.handle(db, profile, a);
+      return res.status(data.error ? 400 : 200).json(data);
+    }
+    if (a.type === "queue" && a.ranked === true) {
+      a.mode = "career";
+      a.span = [2000, 2026];
+      a.total = 501;
+    }
     let dataset;
     if (
       ["new", "queue"].includes(a.type) &&
@@ -87,7 +97,7 @@ module.exports = async (req, res) => {
         keys: [key],
         users: [profile.id],
         votes: [],
-        ...format501(a.mode==="euro"?a.total:501),
+        ...format501(a.mode === "euro" ? a.total : 501),
       };
       await db.batch(
         [
@@ -122,6 +132,23 @@ module.exports = async (req, res) => {
     let id = r.keys.indexOf(key);
     if (id < 0 || r.users?.[id] !== profile.id)
       return fail(403, "Nevažeća sesija");
+    if (r.game && !r.game.cards) {
+      const cards = (
+        await db.execute({
+          sql: "SELECT id,avatar,country,elo FROM br_users u LEFT JOIN br_identity p ON p.user_id=u.id LEFT JOIN br_ratings t ON t.user_id=u.id AND t.month=? WHERE u.id IN (?,?)",
+          args: [r.ranked || competition.dateKey().slice(0, 7), ...r.users],
+        })
+      ).rows;
+      r.game.cards = r.users.map((id) => {
+        const card = cards.find((c) => c.id === id);
+        return {
+          avatar: card?.avatar ?? 0,
+          country: card?.country,
+          elo: card?.elo ?? 1000,
+        };
+      });
+    }
+    const wasDone = r.game?.phase === "done";
     const players = r.dataset?.players || P;
     if (r.game) {
       if (r.game.mode && r.game.phase !== "done")
@@ -129,6 +156,7 @@ module.exports = async (req, res) => {
       else if (r.game.phase === "live" && Date.now() >= r.game.until)
         act(r.game, r.game.who, {}, players);
       else if (a.type === "rematch" && r.game.phase === "done") {
+        if (r.ranked) return fail(400, "Pokreni novu pretragu");
         if (!r.votes.includes(id)) r.votes.push(id);
         if (r.votes.length === 2) {
           r.game = gameFor(r, r.game.names);
@@ -137,18 +165,23 @@ module.exports = async (req, res) => {
       } else if (!r.game.mode && a.seq === r.game.log.length)
         act(r.game, id, a, players);
     }
-    if(r.game?.wins && r.game.phase==="done" && !r.game.counted){
-      const game=r.game, diff=game.score[0]-game.score[1];
-      if(diff)game.wins[diff<0?0:1]++;
-      game.counted=true;
-      game.seriesOver=game.wins.includes(2);
+    if (r.game?.wins && r.game.phase === "done" && !r.game.counted) {
+      const game = r.game,
+        diff = game.score[0] - game.score[1];
+      if (diff) game.wins[diff < 0 ? 0 : 1]++;
+      game.counted = true;
+      game.seriesOver = game.wins.includes(2);
     }
     let state = JSON.stringify(r);
     if (row && state !== row.state) {
-      let update = await db.execute({
+      const command = {
         sql: "UPDATE br_rooms SET state=?,version=version+1,expires=? WHERE code=? AND version=?",
         args: [state, expiry, code, row.version],
-      });
+      };
+      const update =
+        !wasDone && r.game?.phase === "done" && r.game.match
+          ? await competition.finish(db, command, r)
+          : await db.execute(command);
       if (!update.rowsAffected)
         return fail(409, "Potez se promenio, pokušaj ponovo.");
     }
@@ -162,6 +195,16 @@ module.exports = async (req, res) => {
         r.mode === "euro" && a.loaded !== code ? r.dataset?.players : undefined,
       span: r.span,
       game: r.game?.mode ? online.view(r.game, id) : r.game,
+      ranked: !!r.ranked,
+      change:
+        r.ranked && r.game?.phase === "done"
+          ? (
+              await db.execute({
+                sql: "SELECT delta FROM br_results WHERE user_id=? AND match_id=?",
+                args: [profile.id, r.game.match],
+              })
+            ).rows[0]?.delta
+          : undefined,
       voted: r.votes.includes(id),
       now: Date.now(),
     });

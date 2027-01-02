@@ -66,7 +66,7 @@ const seasonOptions = (years) =>
 function home() {
   reset();
   main.innerHTML = `<div class="hero"><div class="tag">1 NA 1 &nbsp; / &nbsp; 24 SEKUNDE</div><h1>EURO <span>501</span></h1><p>Biraj košarkaše i oduzimaj njihov učinak. Ko prvi stigne tačno do nule?</p><div class="actions"><button class="go" onclick="setup('queue')">Nađi rivala &nbsp; →</button><button id="createRoom" onclick="setup('online')">Kreiraj sobu</button><button id="joinRoom" onclick="join()">Uđi u sobu</button></div></div>
- <div class="era"><div><small>ARHIVA EVROLIGE</small><div id="overview" aria-live="polite">Učitavanje…</div></div><button onclick="directory()">Istraži igrače ↗</button><button onclick="scoreQuiz()">Ko je pobedio? →</button></div><div class="title">Solo igre <span>Evroliga</span></div><div class="tiles">${[
+ <div class="leagueNav"><button onclick="hub('daily')"><i>05</i>Dnevni izazov</button><button onclick="hub('rank')"><i>VS</i>Ranked</button><button onclick="hub('top')"><i>#1</i>Rang-lista</button></div><div class="era"><div><small>ARHIVA EVROLIGE</small><div id="overview" aria-live="polite">Učitavanje…</div></div><button onclick="directory()">Istraži igrače ↗</button><button onclick="scoreQuiz()">Ko je pobedio? →</button></div><div class="title">Solo igre <span>Evroliga</span></div><div class="tiles">${[
    [
      "Više ili manje",
      "Uporedi statistiku i produži niz.",
@@ -269,7 +269,7 @@ async function remote(a,retries=2) {
       }
       throw Error(d.error || "Neuspešan ulazak");
     }
-    room = { code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
+    room = { ranked:d.ranked,change:d.change,code: d.code, key: d.key, id: d.id, mode:d.mode||"euro",span:d.span };
     if(d.players){statPlayers=d.players;loadedCode=d.code}
     if(d.mode==="euro"&&!d.season){statPlayers=P;loadedCode=""}
     season=d.season||"Evroliga · 2023/24 · Regularna sezona"

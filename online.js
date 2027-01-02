@@ -49,7 +49,7 @@ function renderOnline(voted) {
     q = g.q;
   const mine = !g.turns || id === g.who;
   let html = duelBoard(
-    title,
+    room.ranked?"Ranked · "+title:title,
     (g.turns ? "Napad " : "Pitanje ") +
       g.round +
       (g.limit ? "/" + g.limit : ""),
@@ -76,7 +76,8 @@ function renderOnline(voted) {
         '<div class="solution">Rešenje · ' +
         (q.result || q.choices[q.answer]) +
         "</div>" +
-        `<button class="go" onclick="onlineAction('rematch')" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : "Revanš"}</button>`;
+        (room.ranked?`<h3>${room.change>0?"+":""}${room.change??0} Elo</h3><button class="go" onclick="hub('rank')">Ranked →</button>`:
+        `<button class="go" onclick="onlineAction('rematch')" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : "Revanš"}</button>`);
     }
   }
   playFeedback();
@@ -93,7 +94,7 @@ function queueRequest(type, search) {
       type,
       ticket: search.ticket,
       mode: search.mode,
-      total: search.total,
+      ranked:search.ranked,total: search.total,
       span: search.span,
     }),
     keepalive: type === "cancel",
@@ -108,15 +109,15 @@ function stopSearch() {
   queueRequest("cancel", search).catch(() => {});
 }
 window.addEventListener("pagehide", stopSearch);
-function findRival(mode, total, span) {
+function findRival(mode, total, span, ranked=false) {
   reset();
   const search = (currentSearch = {
-    mode,
+    ranked,mode,
     total,
     span,
     ticket: crypto.randomUUID(),
   });
-  page(searchFace(mode, total, span));
+  page((ranked?"<small>Ranked · Elo</small>":"")+searchFace(mode, total, span));
   async function check(type) {
     try {
       const data = await queueRequest(type, search);

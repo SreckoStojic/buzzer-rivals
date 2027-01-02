@@ -1,4 +1,27 @@
 const phrases = `
+Dnevni izazov|Daily challenge
+Rang-lista|Leaderboard
+Uredi profil|Edit profile
+Omiljeni klub|Favorite club
+Država|Country
+Sačuvaj|Save
+Porazi|Losses
+Preciznost|Accuracy
+Najbolji niz|Best streak
+Dnevni niz|Daily streak
+Najviše pobeda|Most wins
+Dostignuća|Achievements
+Tri u nizu|Three in a row
+7 izazova|7 challenges
+Savršen dan|Perfect day
+Poslednji dueli|Recent duels
+Još nema duela|No duels yet
+Još nema rezultata|No results yet
+Izazov završen|Challenge completed
+Podeli rezultat|Share result
+Jedan pokušaj dnevno|One attempt a day
+5 pitanja|5 questions
+Tražimo najbliži dostupan rejting. Svakog meseca krećeš sa 1000 Elo. Privatni dueli ne menjaju rejting.|We match the closest available rating. Start each month at 1000 Elo. Private duels do not affect your rating.
 Pregled partije|Match recap
 Sledeća partija|Next game
 Na dve pobede|Best of three

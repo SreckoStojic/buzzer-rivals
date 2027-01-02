@@ -42,9 +42,11 @@ async function account(register = false, after = null) {
     );
   if (me) {
     page(
-      playerCard() +
+      '<div id="passport">Učitavanje…</div>' +
+        playerCard() +
         '<div class="actions"><button class="go" onclick="records()">Moji rezultati</button><button id="logout">Odjavi se</button></div>',
     );
+    showPassport();
     $("#logout").onclick = async () => {
       try {
         await authRequest({ action: "logout" });
@@ -237,4 +239,205 @@ function loadGoogle() {
     throw e;
   });
   return googleLoader;
+}
+
+async function competitionRequest(type, data = {}) {
+  const response = await fetch("/room", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, ...data }),
+  });
+  const reply = await response.json();
+  if (!response.ok) throw Error(reply.error || "Pokušaj ponovo.");
+  return reply;
+}
+function tier(n) {
+  return n < 1000
+    ? "Bronze"
+    : n < 1200
+      ? "Silver"
+      : n < 1400
+        ? "Gold"
+        : n < 1600
+          ? "Diamond"
+          : n < 1800
+            ? "All-Star"
+            : "MVP";
+}
+function rankFace(d) {
+  const elo = d.rating?.elo ?? 1000;
+  return `<div class="rankFace"><div>${portrait(me.username + String(d.identity?.avatar || 0))}<div><small>${tier(elo)} · ${d.day.slice(0, 7)}</small><h2 translate="no">${me.username}</h2></div></div><div><b>${elo}</b> Elo</div></div>`;
+}
+async function showPassport(data) {
+  const el = $("#passport");
+  try {
+    const d = await competitionRequest(data ? "identity" : "passport", data);
+    const s = d.stats,
+      w = s.wins || 0,
+      xp = s.games * 20 + w * 30 + d.completed * 50;
+    const { club = "", country = "", avatar = 0 } = d.identity || {};
+    const options = (items, value) =>
+      '<option value="">—</option>' +
+      items
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .map(
+          ([id, label]) =>
+            `<option value="${id}" ${id === value ? "selected" : ""}>${label}</option>`,
+        )
+        .join("");
+    const metrics = [
+      [w, "Pobede"],
+      [s.losses || 0, "Porazi"],
+      [s.games - w - s.losses, "Nerešeno"],
+      [
+        s.attempts ? Math.round((100 * s.hits) / s.attempts) + "%" : "—",
+        "Preciznost",
+      ],
+      [d.streak, "Najbolji niz"],
+      [d.chain, "Dnevni niz"],
+    ];
+    const badges = [
+      [s.games, 1, "Prvi duel"],
+      [w, 1, "Prva pobeda"],
+      [w, 10, "10 pobeda"],
+      [d.streak, 3, "Tri u nizu"],
+      [d.completed, 7, "7 izazova"],
+      [+d.perfect, 1, "Savršen dan"],
+      [d.rating?.games || 0, 1, "Ranked"],
+      [d.rating?.elo || 0, 1200, "Gold"],
+    ];
+    el.innerHTML =
+      rankFace(d) +
+      `
+ <div class="identity">${country ? '<img width="24" alt="' + country + '" src="' + playerFlags[country][1] + '"> ' + playerFlags[country][0] : ""} ${club ? displayClub(club) : ""}</div>
+ <details class="recap"><summary>Uredi profil</summary>
+ <div class="avatars">${Array.from({ length: 8 }, (_, i) => `<label><input name="face" type="radio" value="${i}" ${i === avatar ? "checked" : ""}>${portrait(me.username + String(i))}</label>`).join("")}</div>
+ <label>Država<select id="country">${options(
+   Object.entries(playerFlags)
+     .filter(([id]) => /^[A-Z]{3}$/.test(id))
+     .map(([id, v]) => [id, v[0]]),
+   country,
+ )}</select></label>
+ <label>Omiljeni klub<select id="fave">${options(Object.entries(league.teams), club)}</select></label>
+ <button id="saveIdentity" class="go">Sačuvaj</button></details>
+ <div class="levelLine"><span>Nivo ${1 + Math.floor(xp / 250)}</span><span>${xp} XP</span></div><progress max="250" value="${xp % 250}"></progress>
+ <div class="statSix">${metrics.map(([v, label]) => `<div><b>${v}</b>${label}</div>`).join("")}</div>
+ ${d.best ? "<p>Najviše pobeda · " + (duelModes[d.best]?.[0] || d.best) + "</p>" : ""}
+ <div class="week">${Array.from({ length: 7 }, (_, i) => {
+   const day = new Date(Date.parse(d.day) - (6 - i) * 86400000)
+     .toISOString()
+     .slice(0, 10);
+   const result = d.days.find((x) => x.day === day);
+   return `<span class="${result ? "played" : ""}">${day.slice(8)}.${day.slice(5, 7)}<b>${result ? result.hits + "/5" : "·"}</b></span>`;
+ }).join("")}</div>
+ <h3>Dostignuća · ${badges.filter(([n, k]) => n >= k).length}/8</h3>
+ <div class="badges">${badges.map(([n, k, label]) => `<div class="${n >= k ? "won" : ""}"><b>${n >= k ? "★" : "◇"}</b>${label}<small>${Math.min(n, k)}/${k}</small></div>`).join("")}</div>
+ <h3>Poslednji dueli</h3>
+ ${d.recent.map((r) => `<div class="leagueRow"><i>${r.outcome > 0 ? "✓" : r.outcome < 0 ? "×" : "="}</i><div><b translate="no">${r.username}</b><small>${duelModes[r.mode]?.[0] || r.mode}</small></div><b>${r.score} : ${r.against}</b>${r.delta === null ? "" : "<span>" + signedElo(r.delta) + "</span>"}</div>`).join("") || "<p>Još nema duela</p>"}
+ <button class="go" onclick="hub('rank')">Ranked →</button>`;
+    el.querySelector("#saveIdentity").onclick = () =>
+      showPassport({
+        club: $("#fave").value,
+        country: $("#country").value,
+        avatar: +$("input[name=face]:checked").value,
+      });
+  } catch (e) {
+    el.textContent = e.message;
+  }
+}
+function signedElo(v) {
+  return (v > 0 ? "+" : "") + v + " Elo";
+}
+async function hub(tab, data = {}) {
+  reset();
+  const token = epoch;
+  await authReady;
+  if (token !== epoch) return;
+  if (!me) return account(false, () => hub(tab));
+  page('<div id="leaguePanel">Učitavanje…</div>');
+  const el = $("#leaguePanel");
+  try {
+    const d = await competitionRequest(
+      tab === "rank" ? "passport" : tab === "daily" ? "daily" : "standings",
+      data,
+    );
+    if (token !== epoch) return;
+    const nav = `<div class="leagueTabs">${[
+      ["daily", "Dnevni izazov"],
+      ["rank", "Ranked"],
+      ["top", "Rang-lista"],
+    ]
+      .map(
+        ([k, name]) =>
+          `<button class="${tab === k ? "on" : ""}" onclick="hub('${k}')">${name}</button>`,
+      )
+      .join("")}</div>`;
+    if (tab === "rank") {
+      el.innerHTML =
+        nav +
+        rankFace(d) +
+        `<h2>Put karijere</h2><p>5 pitanja · 24 s · 1 na 1</p><p>Tražimo najbliži dostupan rejting. Svakog meseca krećeš sa 1000 Elo. Privatni dueli ne menjaju rejting.</p><button class="go" onclick="findRival('career',501,[2000,2026],true)">Nađi rivala →</button>
+ <div class="ladder">${[0, 1000, 1200, 1400, 1600, 1800].map((n) => `<span class="${tier(d.rating?.elo ?? 1000) === tier(n) ? "on" : ""}">${tier(n)} · ${n}+</span>`).join("")}</div>`;
+    } else if (tab === "top") {
+      el.innerHTML =
+        nav +
+        `<h2>Top 50</h2><small>${d.period} · UTC</small><div class="leagueTabs"><button class="${data.daily ? "" : "on"}" onclick="hub('top')">Elo</button><button class="${data.daily ? "on" : ""}" onclick="hub('top',{daily:true})">Dnevni izazov</button></div>` +
+        (d.rows
+          .map(
+            (r) =>
+              `<div class="leagueRow ${r.mine ? "mine" : ""}"><i>#${r.pos}</i><div><b translate="no">${r.username}</b>${data.daily ? "" : "<small>" + tier(r.value) + "</small>"}</div><b>${r.value}${data.daily ? "/5" : " Elo"}</b></div>`,
+          )
+          .join("") || "<p>Još nema rezultata</p>");
+    } else {
+      const q = d.question,
+        n = d.results.length,
+        score = d.results.filter((r) => r.ok).length;
+      const dots = Array.from({ length: 5 }, (_, i) =>
+        i >= n ? "⬜" : d.results[i].ok ? "🟩" : "🟥",
+      ).join("");
+      el.innerHTML =
+        nav +
+        `<div class="dailyStrip"><small>${d.day} · UTC</small><b>${score}/5</b></div><div class="dailyDots">${dots}</div>` +
+        (q
+          ? `<small>Pitanje ${n + 1}/5</small><h2>${q.title}</h2><p>${q.detail}</p><div class="duelAnswers">${q.choices.map((v) => `<button>${v}</button>`).join("")}</div><p>Jedan pokušaj dnevno · 00:00 UTC</p>`
+          : `<h2>Izazov završen</h2><div class="actions"><button class="go" id="shareDay">Podeli rezultat</button><button onclick="hub('top',{daily:true})">Rang-lista</button></div>`) +
+        d.results
+          .map(
+            (r, i) =>
+              `<div class="leagueRow"><i>${r.ok ? "✓" : "×"}</i><div>${i + 1}. ${r.label}</div></div>`,
+          )
+          .join("");
+      el.querySelectorAll(".duelAnswers button").forEach(
+        (b, choice) =>
+          (b.onclick = () => {
+            hub("daily", { choice, index: n, day: d.day });
+          }),
+      );
+      if (data.day === d.day && n === data.index + 1)
+        playCue(d.results[n - 1].ok);
+      if (!q)
+        $("#shareDay").onclick = async (e) => {
+          const text =
+            "Buzzer Rivals · " +
+            d.day +
+            " · " +
+            score +
+            "/5\n" +
+            dots +
+            "\n" +
+            location.origin;
+          try {
+            if (navigator.share) await navigator.share({ text });
+            else {
+              await navigator.clipboard.writeText(text);
+              e.target.textContent = "Kopirano";
+            }
+          } catch (err) {
+            if (err.name !== "AbortError") e.target.textContent = text;
+          }
+        };
+    }
+  } catch (e) {
+    el.textContent = e.message;
+  }
 }

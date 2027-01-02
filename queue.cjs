@@ -30,8 +30,17 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
   if (typeof a.mode !== "string" || !Object.hasOwn(modes, a.mode))
     return { error: "Nepoznata igra" };
   const mode = a.mode,
-    {total,variant} = require("./engine").format501(mode==="euro"?a.total:501);
-  const matchMode = (a.span ? mode + ":" + a.span.join("-") : mode)+(variant==="classic"?"":":"+variant);
+    { total, variant } = require("./engine").format501(
+      mode === "euro" ? a.total : 501,
+    );
+  const season =
+    a.ranked === true
+      ? require("./competition.cjs").dateKey(now).slice(0, 7)
+      : null;
+  const matchMode = season
+    ? "ranked:" + season
+    : (a.span ? mode + ":" + a.span.join("-") : mode) +
+      (variant === "classic" ? "" : ":" + variant);
   const tx = await db.transaction("write");
   try {
     const q = (sql, ...args) => execute(tx, sql, ...args);
@@ -47,10 +56,15 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
     await q("DELETE FROM br_queue WHERE user_id=?", user.id);
     const other = (
       await q(
-        "SELECT q.user_id,u.username FROM br_queue q JOIN br_users u ON u.id=q.user_id WHERE q.mode=? AND q.total=? AND q.code IS NULL AND q.expires>? ORDER BY random() LIMIT 1",
+        "SELECT q.user_id,u.username FROM br_queue q JOIN br_users u ON u.id=q.user_id WHERE q.mode=? AND q.total=? AND q.code IS NULL AND q.expires>? ORDER BY " +
+          (season
+            ? "abs(coalesce((SELECT elo FROM br_ratings WHERE month=? AND user_id=q.user_id),1000)-coalesce((SELECT elo FROM br_ratings WHERE month=? AND user_id=?),1000)),"
+            : "") +
+          "random() LIMIT 1",
         matchMode,
         total,
         now,
+        ...(season ? [season, season, user.id] : []),
       )
     ).rows[0];
     let code = null,
@@ -59,11 +73,13 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
       code = randomBytes(3).toString("hex").toUpperCase();
       key = randomUUID();
       const r = {
+        ranked: season,
         dataset,
         mode,
         span: a.span,
         total,
-        variant, name: other.username,
+        variant,
+        name: other.username,
         users: [other.user_id, user.id],
         keys: [randomUUID(), key],
         votes: [],
