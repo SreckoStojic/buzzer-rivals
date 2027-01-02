@@ -219,3 +219,250 @@ body #clock.urgent,
     animation: appearSoft 0.18s ease-out;
   }
 }
+/* Shared visual rhythm. D and B are the locally hosted Barlow families. */
+:root {
+  --ui-font: B, system-ui, sans-serif;
+  --display-font: D, "Arial Narrow", sans-serif;
+  --ui-copy: clamp(15px, 1.5vw, 17px);
+  --ui-caption: clamp(13px, 1.1vw, 14px);
+  --ui-title: clamp(27px, 4vw, 40px);
+  --ui-hit: 44px;
+  --ui-radius: 14px;
+  --ui-quick: 160ms;
+  --ui-shift: 220ms;
+  --ui-positive: #61dfb4;
+  --ui-negative: #ff8178;
+}
+:root[data-theme="light"] {
+  --ui-positive: #076b4b;
+  --ui-negative: #b32623;
+}
+body {
+  font-family: var(--ui-font);
+  --mint: var(--ui-positive);
+  --danger: var(--ui-negative);
+}
+body :is(h1, h2, h3, .title) {
+  font-family: var(--display-font);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+body section > h2,
+.drawer > h2 {
+  font-size: var(--ui-title);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+body :is(section, dialog) > p {
+  font-size: var(--ui-copy);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+body :is(.muted, .pickSeason, .rangeNote, .gameInfo, .notice) {
+  font-family: var(--ui-font);
+  font-size: var(--ui-caption);
+  line-height: 1.35;
+}
+body
+  :is(
+    .tally,
+    .score,
+    .drill,
+    .roundScore,
+    .pickTotals,
+    .finalNumber,
+    .rangeLabels,
+    .resultDetail,
+    .ranking,
+    .seconds,
+    #resetTime,
+    #clock,
+    .pointsValue,
+    .crossCount,
+    .spent,
+    .roundGoal
+  ) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+body :is(.good, .nearest, .lastPlay.made b, .draftCompare .better) {
+  color: var(--ui-positive);
+}
+body :is(.danger, .lastPlay.over b, #error:not(:empty)) {
+  color: var(--ui-negative);
+}
+body .duelAnswers :is(.correct, .missed) {
+  opacity: 1;
+  color: var(--tone);
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--panel));
+}
+.duelAnswers .correct {
+  --tone: var(--ui-positive);
+}
+.duelAnswers .missed {
+  --tone: var(--ui-negative);
+}
+body
+  :is(
+    button,
+    input:not([type="range"], [type="radio"], [type="checkbox"]),
+    select,
+    textarea
+  ) {
+  font-family: var(--ui-font);
+}
+body :is(.logo, .go, .tile h3, .leagueNav b) {
+  font-family: var(--display-font);
+}
+body
+  :is(
+    .actions,
+    .modeInfo,
+    .exportActions,
+    .leagueTabs,
+    .filters,
+    .drawer,
+    .row,
+    .rangeBox,
+    .preferences,
+    footer
+  )
+  button,
+body
+  :is(
+    .navlink,
+    .prefs,
+    .dismiss,
+    .seasonSlide,
+    .search-context button,
+    .allYears,
+    .modeGrid button,
+    .duelAnswers button,
+    .grid button,
+    #hint,
+    #give,
+    #dock button,
+    #opts button,
+    #shortcuts button
+  ),
+body :is(.preferences label, summary) {
+  min-height: var(--ui-hit);
+}
+body button.go,
+body .resultsPage .exportActions button.go {
+  font: 18px/1.15 var(--ui-font);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  min-height: 48px;
+}
+body
+  :is(
+    .modeGrid button,
+    .drawer > button:not(.dismiss),
+    .duelAnswers button,
+    .actions button,
+    .grid button
+  ) {
+  border-radius: var(--ui-radius);
+  line-height: 1.2;
+}
+body :is(.modeGrid button, .grid button, .duelAnswers button, .drawer button) {
+  overflow-wrap: anywhere;
+}
+body :is(.preferences label, summary) {
+  align-content: center;
+}
+body :is(.dismiss, .prefs, .search-context button) {
+  min-width: var(--ui-hit);
+}
+body .filters button {
+  display: grid;
+  align-items: center;
+}
+body .tiles > .tile .gameInfo {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  body header nav :is(#language, #theme) {
+    width: 44px;
+    min-width: 44px;
+  }
+  body header nav :is(#language, #theme, #profileBtn, .logo) {
+    min-height: 44px;
+  }
+  body header nav #profileBtn {
+    padding-inline: 7px;
+  }
+  body header nav .logo {
+    letter-spacing: -0.4px;
+  }
+  body .hero .actions button.go {
+    font-size: 17px;
+  }
+  body
+    :is(
+      input:not([type="range"], [type="checkbox"], [type="radio"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+    min-height: var(--ui-hit);
+  }
+  .drawer {
+    overscroll-behavior: contain;
+  }
+  body .filters button {
+    font-size: 14px;
+  }
+  body .tiles > .tile h3 {
+    letter-spacing: 0;
+    line-height: 1.08;
+  }
+}
+@media (max-width: 360px) {
+  body header nav {
+    width: 96%;
+    gap: 4px;
+  }
+  body header nav .logo {
+    font-size: 13px;
+  }
+  body header nav #profileBtn {
+    font-size: 13px;
+    max-width: 21vw;
+  }
+  body .filters button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body
+    :is(
+      .modeGrid button,
+      .grid button,
+      .filters button,
+      .duelAnswers button,
+      .drawer button,
+      .actions button
+    ):not(:active) {
+    transition:
+      background-color var(--ui-quick),
+      border-color var(--ui-quick),
+      color var(--ui-quick),
+      box-shadow var(--ui-shift),
+      scale var(--ui-shift) var(--response),
+      translate var(--ui-shift) var(--response);
+  }
+  .drawer[open],
+  body #pick.expanded {
+    animation-duration: var(--ui-shift);
+  }
+  .drawer::backdrop {
+    animation: softIn var(--ui-quick) ease-out;
+  }
+  @keyframes softIn {
+    from {
+      opacity: 0;
+    }
+  }
+}

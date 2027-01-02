@@ -38,6 +38,25 @@ const server = process.env.URL ? null : require("./server.cjs");
           type: "png",
           animations: "disabled",
         });
+      if (width <= 720) {
+        await p.screenshot({
+          path: "system" + width + ".tmp",
+          type: "png",
+          animations: "disabled",
+        });
+        assert(
+          await p.evaluate(() =>
+            [
+              ...document.querySelectorAll(
+                "header button,.filters button,#dock button,.hero button",
+              ),
+            ].every(
+              (b) =>
+                !b.offsetWidth || (b.offsetHeight >= 44 && b.offsetWidth >= 44),
+            ),
+          ),
+        );
+      }
       const hero = p.locator(".hero"),
         btn = hero.locator(".go");
       await hero.screenshot({
@@ -54,13 +73,11 @@ const server = process.env.URL ? null : require("./server.cjs");
         () => (document.documentElement.dataset.theme = "light"),
       );
       if (width === 1366)
-        await p
-          .locator(".tiles")
-          .screenshot({
-            path: "lightIcons.tmp",
-            type: "png",
-            animations: "disabled",
-          });
+        await p.locator(".tiles").screenshot({
+          path: "lightIcons.tmp",
+          type: "png",
+          animations: "disabled",
+        });
       await btn.focus();
       assert.equal(
         await btn.evaluate((el) => getComputedStyle(el).outlineStyle),
