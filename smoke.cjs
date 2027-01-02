@@ -114,10 +114,13 @@ const { chromium } = require("playwright-core"),
       .screenshot({ path: "overview390.tmp", type: "png" });
     await q.locator("header").screenshot({ path: "head390.tmp", type: "png" });
     await q.locator(".hero").screenshot({ path: "hero390.tmp", type: "png" });
-    await q.click("#language")
-    await q.waitForSelector("html[lang=en]")
-    assert.equal(await q.innerText("#joinRoom").then(s=>s.toLowerCase()),"join room")
-    await q.locator(".era").screenshot({path:"enoverview.tmp",type:"png"})
+    await q.click("#language");
+    await q.waitForSelector("html[lang=en]");
+    assert.equal(
+      await q.innerText("#joinRoom").then((s) => s.toLowerCase()),
+      "join room",
+    );
+    await q.locator(".era").screenshot({ path: "enoverview.tmp", type: "png" });
     await both((x) => x.click(".hero .go"));
     await both((x) => x.click('[data-mode="higher"]'));
     await p.click(".modeInfo .go");
@@ -133,11 +136,14 @@ const { chromium } = require("playwright-core"),
       await p.evaluate(() => room.id),
       await q.evaluate(() => room.id),
     );
-    assert.equal(await q.getAttribute("html","lang"),"en")
-    assert.equal(await p.getAttribute("html","lang"),"sr-Latn")
-    await q.locator("section").screenshot({path:"enqueue.tmp",type:"png"})
-    await q.click("#language")
-    assert.equal(await p.evaluate(()=>room.code),await q.evaluate(()=>room.code))
+    assert.equal(await q.getAttribute("html", "lang"), "en");
+    assert.equal(await p.getAttribute("html", "lang"), "sr-Latn");
+    await q.locator("section").screenshot({ path: "enqueue.tmp", type: "png" });
+    await q.click("#language");
+    assert.equal(
+      await p.evaluate(() => room.code),
+      await q.evaluate(() => room.code),
+    );
     console.log("Queue OK");
     await q.click(".logo");
     await q.click(".extra button:nth-child(2)");
@@ -178,7 +184,8 @@ const { chromium } = require("playwright-core"),
       setup(1);
       start();
       while (g.phase !== "done") {
-        move("ready");
+        if (g.phase !== "live" || !document.querySelector("#q"))
+          throw Error("Training should start automatically");
         move("skip");
       }
     });

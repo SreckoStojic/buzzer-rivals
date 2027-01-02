@@ -211,6 +211,7 @@ function create(mode, names) {
     names,
     match: randomUUID(),
     score: [0, 0],
+    hits: [0, 0],
     phase: "ready",
     ready: [false, false],
     round: 1,
@@ -251,6 +252,7 @@ function phase(g, name, now, ms = 24000) {
 }
 function begin(g, now) {
   g.picks = [null, null];
+  g.award = [0, 0];
   g.steal = false;
   g.q = null;
   if (g.turns) {
@@ -313,8 +315,14 @@ function act(g, id, a, now) {
     phase(g, "live", now);
     return;
   }
-  for (let i = 0; i < 2; i++)
-    if (g.picks[i] === g.q.answer) g.score[i] += g.turns ? g.value : 100;
+  g.hits ??= [0, 0];
+  g.award = g.picks.map((answer, i) => {
+    if (answer !== g.q.answer) return 0;
+    g.hits[i]++;
+    const points = g.turns ? g.value : 100;
+    g.score[i] += points;
+    return points;
+  });
   const diff = Math.abs(g.score[0] - g.score[1]);
   const end = !g.turns
     ? g.round >= g.limit

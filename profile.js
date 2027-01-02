@@ -42,9 +42,8 @@ async function account(register = false, after = null) {
     );
   if (me) {
     page(
-      "<small>Moj profil</small><h2>" +
-        me.username +
-        '</h2><p>Ovo ime koristiš u svim igrama. Rezultati su sačuvani na ovom uređaju.</p><div class="actions"><button class="go" onclick="records()">Moji rezultati</button><button id="logout">Odjavi se</button></div>',
+      playerCard() +
+        '<div class="actions"><button class="go" onclick="records()">Moji rezultati</button><button id="logout">Odjavi se</button></div>',
     );
     $("#logout").onclick = async () => {
       try {

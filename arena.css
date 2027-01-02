@@ -1,0 +1,462 @@
+/* Scoreboard */
+.arena.onlineBoard {
+  --orange: #ff894f;
+  --blue: #71bdff;
+  --ink: #fff;
+  --mute: #cad6ed;
+  --line: #364760;
+  --surface: #111c2e;
+  display: block;
+  color: white;
+  border: 1px solid #34425c;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 0 100%, #482822, transparent 56%),
+    radial-gradient(ellipse at 100% 100%, #173960, transparent 56%), #101929;
+  margin: 0 0 24px;
+  box-shadow: 0 8px 24px #02071122;
+}
+.arena > .row {
+  border-bottom: 1px solid #ffffff1c;
+  padding: 12px 20px;
+  font: 15px B;
+  color: #c4d1e5;
+}
+.arena small {
+  color: #ff955d;
+}
+.faceoff,
+.matchup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+}
+.arena .faceoff .score.side {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 19px 6px 15px;
+  display: block;
+  color: white;
+  text-align: center;
+  min-width: 0;
+  border-radius: 0;
+}
+.arena .score.side:before,
+.arena .score.side:after,
+.arena .score-name:before {
+  display: none;
+}
+.side.active {
+  box-shadow: inset 0 -4px var(--team) !important;
+}
+.side,
+.rival,
+.playerCard {
+  --team: #ff8547;
+}
+.side:last-child,
+.rival:last-child {
+  --team: #70bdff;
+}
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.arena .side .score-name {
+  color: #f5f8ff;
+  font: 16px B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  max-width: 95%;
+}
+.portrait {
+  width: 40px;
+  aspect-ratio: 1;
+  flex: none;
+  color: var(--team);
+  border-radius: 50%;
+  border: 2px solid #ffffff50;
+}
+.arena .side strong {
+  display: block;
+  font: 72px/1 D;
+  letter-spacing: -1px;
+  margin: 5px 0;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.arena .side.active strong,
+.turnTag {
+  color: var(--team);
+}
+.turnTag {
+  min-height: 19px;
+  font: 14px/19px B;
+}
+.earned {
+  color: #78e9b1;
+  animation: gain 0.35s ease-out;
+}
+.midClock,
+.matchup i {
+  font: italic 26px D;
+  color: #99acc6;
+}
+.arena #clock {
+  width: 76px;
+  height: 76px;
+  font: 38px D;
+  color: #ff8845;
+  box-shadow: 0 0 0 6px #ffffff09;
+}
+.arena #clock.urgent {
+  color: #ff626a;
+}
+section:has(.arena),
+section:has(.matching),
+section:has(.playerCard) {
+  max-width: 780px;
+  margin-inline: auto;
+}
+section:has(.arena) > .go,
+section:has(.finish) .actions {
+  margin-top: 18px;
+  width: 100%;
+}
+.duelAnswers {
+  counter-reset: answers;
+}
+.duelAnswers button {
+  counter-increment: answers;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  border-radius: 14px;
+}
+.duelAnswers button:before {
+  content: counter(answers, upper-alpha);
+  font: 18px D;
+  background: #859bc526;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+}
+.duelAnswers button.picked {
+  color: var(--orange);
+}
+.solution {
+  padding: 12px;
+  background: #50ca9b15;
+  border-radius: 10px;
+  color: var(--success, #70e8b1);
+  text-align: center;
+}
+.matching,
+.playerCard,
+.finish {
+  text-align: center;
+}
+.matchup {
+  max-width: 480px;
+  margin: 36px auto;
+}
+.rival {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.rival span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rival .portrait,
+.radar,
+.playerCard .portrait {
+  width: clamp(66px, 18vw, 96px);
+  border: 3px solid var(--team);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--team) 14%, transparent);
+}
+.radar {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font: 48px D;
+  display: grid;
+  place-items: center;
+  color: #8fceff;
+  background: #132746;
+  position: relative;
+}
+.radar:after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 3px solid transparent;
+  border-block-color: #68c9ff;
+  border-radius: 50%;
+  animation: scan 1.5s linear infinite;
+}
+.playerCard .portrait {
+  display: block;
+  margin: 12px auto 22px;
+}
+.playerCard h2 {
+  overflow-wrap: anywhere;
+}
+.metrics,
+.awards,
+.preferences {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px auto;
+  flex-wrap: wrap;
+}
+.metrics > div {
+  flex: 1;
+  background: var(--soft, #121824);
+  border-radius: 14px;
+  padding: 14px 4px;
+  font: 15px B;
+}
+.metrics b {
+  display: block;
+  font: 32px D;
+}
+.awards span {
+  padding: 6px 10px;
+  border-radius: 22px;
+  color: var(--mute);
+  border: 1px dashed var(--line);
+  font: 14px B;
+}
+.awards .won {
+  background: #ff912921;
+  color: var(--orange);
+  border: 1px solid #ff923549;
+}
+.preferences label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.preferences input {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: #ff7126;
+}
+.medal {
+  font: 44px D;
+  color: var(--mute);
+}
+.winner .medal {
+  color: #ffaa31;
+  text-shadow: 0 0 24px #ff9b5266;
+  animation: gain 0.6s cubic-bezier(0.16, 0.95, 0.28, 1.5);
+}
+.winner h2 {
+  color: var(--orange);
+}
+@keyframes scan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gain {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.65);
+  }
+}
+/* Hardwood */
+.formation .court {
+  background:
+    linear-gradient(
+      90deg,
+      #3a160b44,
+      transparent 29%,
+      #fff1,
+      transparent 70%,
+      #4b1a0744
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 2px,
+      #ffe8b413 2px 3px,
+      transparent 3px 7px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #dca16b 0 16px,
+      #a3623788 16px 17px,
+      #c78954 17px 34px,
+      #b87b50 34px 35px,
+      #d99656 35px 51px,
+      #905832 51px 52px
+    ),
+    #b67e4e;
+  border-color: #c79068;
+  box-shadow: inset 0 0 70px #51251160;
+}
+.court .lines {
+  stroke: #fff9ecba;
+  stroke-width: 2.6;
+}
+.court .jersey svg {
+  color: var(--kit);
+  --trim: var(--edge);
+  filter: drop-shadow(0 4px 4px #31160499);
+}
+.court .jersey svg text {
+  fill: var(--digit);
+}
+.court .jersey span {
+  display: inline-block;
+  max-width: 100%;
+  color: white;
+  background: #11192ee6;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font: 14px/1.1 B;
+}
+.court .jersey[aria-pressed="true"] span {
+  background: #ff8338;
+  color: #181b20;
+}
+.court .jersey.hit span {
+  background: #075c47;
+}
+@media (max-width: 590px) {
+  section:has(.arena) {
+    padding: 12px;
+  }
+  .arena.onlineBoard {
+    margin-bottom: 16px;
+    border-radius: 14px;
+  }
+  .arena > .row {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .arena .faceoff .score.side {
+    padding: 11px 2px 9px;
+  }
+  .arena .side strong {
+    font-size: 48px;
+  }
+  .face {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .face .portrait {
+    width: 31px;
+  }
+  .arena .side .score-name {
+    font-size: 13px;
+  }
+  .turnTag {
+    font-size: 13px;
+    min-height: 17px;
+  }
+  .arena #clock {
+    width: 54px;
+    height: 54px;
+    font-size: 28px;
+  }
+  .duelAnswers {
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .duelAnswers button {
+    min-height: 50px;
+    padding: 9px;
+    font-size: 16px;
+  }
+  .duelAnswers button:before {
+    height: 27px;
+    flex-basis: 27px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metrics > div {
+    font-size: 13px;
+  }
+  .court .jersey span {
+    font-size: 12px;
+    padding: 3px 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar:after,
+  .earned,
+  .winner .medal {
+    animation: none;
+  }
+}
+.modeGrid h3 {
+  grid-column: 1/-1;
+  margin: 8px 0 0;
+  font: 16px B;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+  text-transform: none;
+}
+.tiles .tile .poster {
+  width: 128px;
+  height: 64px;
+  margin: 0 0 16px -8px;
+  transition: transform 0.2s;
+}
+.tile:hover .poster {
+  transform: rotate(7deg) scale(1.07);
+}
+.tiles .tile {
+  background:
+    radial-gradient(
+      ellipse at top left,
+      color-mix(in srgb, var(--c) 20%, transparent),
+      transparent 70%
+    ),
+    var(--surface, #171e2b);
+}
+.lastPlay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--soft, #101725);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: -8px 0 14px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.lastPlay b {
+  animation: gain 0.25s;
+}
+@media (max-width: 540px) {
+  .tiles .tile .poster {
+    width: 94px;
+    height: 50px;
+    margin-bottom: 8px;
+  }
+  .modeGrid {
+    gap: 6px;
+  }
+  .modeGrid h3 {
+    font-size: 14px;
+  }
+}

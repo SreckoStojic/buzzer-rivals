@@ -27,7 +27,35 @@ async function request(rows) {
   if (!r.ok) throw Error("Stats API " + r.status);
   return r.json();
 }
+async function source(url, deadline) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15000),
+        redirect: "error",
+      });
+    } catch (e) {
+      if (attempt === 4) throw e;
+    }
+    if (response && (response.ok || response.status === 404)) return response;
+    if (response && ![408, 429, 500, 502, 503, 504].includes(response.status))
+      throw Error("Source HTTP " + response.status);
+    const retry = response?.headers.get("retry-after");
+    const wait = Math.max(
+      30000 * 2 ** attempt,
+      Number(retry) * 1000 || Date.parse(retry) - Date.now() || 0,
+    );
+    console.log("Source paused", response?.status || "network", wait);
+    if (Date.now() + wait >= deadline)
+      throw Error("Backoff exceeds run window");
+    await sleep(wait);
+  }
+  throw Error("Source retry limit");
+}
 async function run() {
+  const deadline = Date.now() + 300 * 60000;
   const known = new Set((await request([])).known);
   const games = require("./league.json").games.filter(
     ([y, n, , , , , , score]) => score != null && !known.has(y + "-" + n),
@@ -46,33 +74,23 @@ async function run() {
   const offset = games.length
     ? (Number(process.env.GITHUB_RUN_NUMBER) * 50) % games.length
     : 0;
-  const batch = games.slice(offset).concat(games.slice(0, offset)).slice(0, 50);
+  const batch = games.slice(offset).concat(games.slice(0, offset));
   for (const game of batch) {
+    if (Date.now() >= deadline) break;
     const [y, n] = game;
-    const file = require("node:path").join(require("node:os").tmpdir(),require("node:crypto").randomUUID()+".tmp");
+    const file = require("node:path").join(
+      require("node:os").tmpdir(),
+      require("node:crypto").randomUUID() + ".tmp",
+    );
     try {
-      const response = await fetch(
+      const response = await source(
         "https://api-live.euroleague.net/v2/competitions/E/seasons/E" +
           y +
           "/games/" +
           n +
           "/stats",
-        {
-          headers: { Accept: "application/json" },
-          signal: AbortSignal.timeout(15000),
-          redirect: "error",
-        },
+        deadline,
       );
-      if (!response.ok && response.status !== 404) {
-        console.log("Source paused", response.status);
-        const retry = response.headers.get("retry-after");
-        const seconds =
-          Number(retry) || Math.ceil((Date.parse(retry) - Date.now()) / 1000);
-        await flush();
-        if (seconds > 900)
-          console.warn("::warning::Long Retry-After from source", seconds);
-        throw Error("Source unavailable " + response.status);
-      }
       if (response.ok) {
         fs.writeFileSync(file, await response.text());
         rows.push([y, n, JSON.stringify(compact(readBox(file), game))]);
@@ -91,7 +109,7 @@ async function run() {
     await sleep(4000);
   }
   await flush();
-  console.log("Skipped", skipped);
+  console.log("Skipped", skipped, "remaining", games.length - added);
 }
 run().catch((e) => {
   console.error(e.message);

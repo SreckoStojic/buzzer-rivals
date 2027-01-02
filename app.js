@@ -79,7 +79,7 @@ function home() {
  ]
    .map(
      ([title, desc, color, fn], i) =>
-       `<button class="tile" style="--c:${color}" onclick="${fn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[i]}"/></svg><h3>${title}</h3><p>${desc}</p></button>`,
+       `<button class="tile" style="--c:${color}" onclick="${fn}">${gamePoster(i)}<h3>${title}</h3><p>${desc}</p></button>`,
    )
    .join(
      "",
@@ -112,14 +112,14 @@ function watchOverview(){
  refresh()
 }
 
-function save(game, value, text) {
+function save(game, value, text,outcome) {
   resultText = "Buzzer Rivals • " + game + " • " + text;
   try {
     const list = JSON.parse(localStorage[resultKey()] || "[]");
     localStorage[resultKey()] = JSON.stringify(
       [
         {
-          game,
+          game,outcome,
           value,
           text,
           day: Math.floor(Date.now() / 86400000),
@@ -284,6 +284,7 @@ async function remote(a,retries=2) {
   }
 }
 function updateClock(t) {
+  timerSignal(t);
   const el = $("#clock");
   if (!el) return;
   el.textContent = String(Math.max(0, t)).padStart(2, "0");
@@ -313,7 +314,9 @@ function move(type, index) {
 }
 function render(voted) {
   if(g?.mode)return renderOnline(voted);
-  const restore =
+  const trainingTurn=!room && g?.names.length===1 && g.phase==="ready";
+  if(trainingTurn)act(g,0,{type:"ready"},P);
+  const restore = !trainingTurn &&
     document.querySelector("#clock") &&
     document.querySelector("#q") &&
     g?.phase === "live"
@@ -332,6 +335,11 @@ function render(voted) {
     done = g.phase === "done",
     live = g.phase === "live";
   let board = `<div class="row game-head"><small>Euro ${g.total} &nbsp; / &nbsp; Runda ${g.round} od 12</small>${live ? '<span id="clock">24</span>' : ""}</div><div class="${g.names.length === 2 ? "grid" : ""}">${g.names.map((n, i) => `<div class="score ${!done && g.who === i ? "active" : ""}"><div class="score-name">${n}${room?.id === i ? " (ti)" : ""}</div><strong>${g.score[i]}</strong><div class="progress"><div style="width:${(100 * g.score[i]) / g.total}%"></div></div></div>`).join("")}</div>`;
+  if(room){
+    board=duelBoard("Euro "+g.total,"Runda "+g.round+" / 12")
+    const play=g.log[0]
+    if(play&&!done)board+=`<div class="lastPlay"><span>${g.names[play.id]} · ${play.name}</span><b>${play.bust?"BUST":"−"+play.v}</b></div>`
+  }
   let history = g.log.map(
     (l) =>
       `<div class="history row"><span>${l.round}. ${g.names[l.id]} · ${l.name} ${l.k ? " / " + stats[l.k] : ""}</span><b>${l.bust ? "BUST " + l.v : "−" + l.v}</b></div>`,
@@ -347,9 +355,10 @@ function render(voted) {
           : g.score[0] === g.score[1]
             ? "Nerešeno"
             : g.names[winner] + " pobeđuje!";
-    if (!voted)
+    if(room)recordMatch("Euro "+g.total,g.score[1-room.id]-g.score[room.id])
+    else if (!voted)
       save("Euro " + g.total, g.score[0], title + " · " + g.score.join(" / "));
-    content = `<h2>${title}</h2><div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : "Revanš"}</button>${shareBtn}</div>`;
+    content = (room?podium(g.score[1-room.id]-g.score[room.id]):"<h2>"+title+"</h2>")+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : "Revanš"}</button>${shareBtn}</div>`;
   } else if (!mine) content = "<p>Na potezu je " + g.names[g.who] + ".</p>";
   else if (!live)
     content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni 24 s →</button>`;
@@ -360,6 +369,7 @@ function render(voted) {
       content +
       (history.length ? "<h3>Potezi</h3>" + history.join("") : ""),
   );
+  if(live)updateClock(Math.ceil((g.until-Date.now()-offset)/1000));
   if (live && mine)
     picker(
       P.filter((p, i) => !g.used.includes(i)).sort((a, b) =>
@@ -611,8 +621,8 @@ function archiveTiles() {
     '<div class="title">Petorke i karijere <span>2000/01 – 2026/27</span></div><div class="tiles extra">' +
     games
       .map(
-        ([title, desc, fn, color, path]) =>
-          `<button class="tile" style="--c:${color}" onclick="${fn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg><h3>${title}</h3><p>${desc}</p></button>`,
+        ([title, desc, fn, color],i) =>
+          `<button class="tile" style="--c:${color}" onclick="${fn}">${gamePoster(i+4)}<h3>${title}</h3><p>${desc}</p></button>`,
       )
       .join("") +
     "</div>"
@@ -710,7 +720,7 @@ function lineup(missing) {
         clubs[c] + " " + yearName(y) + " · " + points + "/" + max,
       );
     const position = (j) => posName[archive.bio[five[j][0]][0]] || "Igrač";
-    const court = `<div class="court"><svg class="lines" viewBox="0 0 500 360" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0v94a225 196 0 0 0 450 0V0M170 0v132h160V0M250 0v25m-34 0h68M194 360a56 56 0 0 1 112 0"/><circle cx="250" cy="132" r="49"/><circle cx="250" cy="39" r="11"/><path d="M214 39a36 36 0 0 0 72 0"/></svg>${five
+    const court = `<div class="court" style="${kit(c)}"><svg class="lines" viewBox="0 0 500 360" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0v94a225 196 0 0 0 450 0V0M170 0v132h160V0M250 0v25m-34 0h68M194 360a56 56 0 0 1 112 0"/><circle cx="250" cy="132" r="49"/><circle cx="250" cy="39" r="11"/><path d="M214 39a36 36 0 0 0 72 0"/></svg>${five
       .slice(0, 5)
       .map(([i, d], j) => {
         const revealed = solved[j] || over;
@@ -1147,7 +1157,7 @@ function mobilePicker() {
     const cat = $("#category");
     const txt = (sel) => $(sel)?.innerText.replaceAll("\n", " · ");
     bar.firstChild.textContent = cat
-      ? txt(".score.active") + " · " + cat.selectedOptions[0].textContent
+      ? (room ? g.score.join(" : ") : g.score[0]) + " · " + cat.selectedOptions[0].textContent
       : txt(".matrix .active")?.replace(" · +", "") ||
         txt("#guide .chips") ||
         txt(".cluebox .timeline") ||

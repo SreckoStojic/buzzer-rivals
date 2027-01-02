@@ -47,7 +47,8 @@ const { chromium } = require("playwright-core"),
       await p.evaluate(() => {
         setup(1);
         start();
-        move("ready");
+        if (g.phase !== "live" || !document.querySelector("#q"))
+          throw Error("Training should start automatically");
       });
       await snap("score");
       await p.fill("#q", "James");

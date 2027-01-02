@@ -1,4 +1,19 @@
 const phrases = `
+Dueli|Duels
+Kvizovi|Quizzes
+Na potezu|On the clock
+Tačni odgovori|Correct answers
+Uspešni potezi|Successful moves
+Nivo|Level
+Pobede|Wins
+Uspešnost|Win rate
+Prvi duel|First duel
+Prva pobeda|First win
+10 pobeda|10 wins
+Do 100 poslednjih partija na ovom uređaju|Up to 100 recent games on this device
+Nivo raste na svakih 5 duela.|Level up every 5 duels.
+Zvuk sirene|Buzzer sound
+Vibracija|Vibration
 Košarkaški kviz|Basketball quiz
 Buzzer Rivals početna|Buzzer Rivals home
 Nezavisni košarkaški kviz|Independent basketball quiz

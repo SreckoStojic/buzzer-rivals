@@ -5,7 +5,7 @@ const online = require("../online.cjs"),
   modes = require("../modes.js");
 function gameFor(r, names) {
   return !r.mode || r.mode === "euro"
-    ? create(names, r.total)
+    ? {...create(names, r.total),match:crypto.randomUUID()}
     : online.create(r.mode, names);
 }
 let db;

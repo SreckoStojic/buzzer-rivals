@@ -16,7 +16,7 @@ jobs:
   import:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
         with:
