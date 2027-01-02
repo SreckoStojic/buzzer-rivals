@@ -8,6 +8,7 @@ async function list(db) {
   );
   return rows.map(({ year, total, count }) => ({ year, total, count }));
 }
+const rosterIndex=new Map(require("./league.json").ids.map((id,i)=>[id,i]));
 const cache = new Map();
 async function load(db, entry) {
   const { year, total, count } = entry;
@@ -47,6 +48,7 @@ async function load(db, entry) {
         ];
         if (!p[1].includes(team)) p[1].push(team);
         p[2] = no;
+        p[11]=rosterIndex.get(id)??-1;
         [pts, reb, ast, three, steals, blocks, secs, 1].forEach(
           (n, i) => (p[i + 3] += n ?? 0),
         );

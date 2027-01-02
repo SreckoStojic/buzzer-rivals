@@ -125,6 +125,7 @@ function timerSignal(t) {
   pulse();
 }
 function recordMatch(title, diff) {
+  if(me?.guest)return;
   const key = g.match || room.code + "-" + g.log.length;
   if (sessionStorage.lastDuel === key) return;
   const i = room.id;

@@ -8,6 +8,8 @@ function updateProfile(profile) {
   const btn = document.querySelector("#profileBtn");
   btn.translate = !me;
   btn.textContent = me?.username || "Prijava";
+  if (profile && !profile.guest && !document.hidden)
+    competitionRequest("presence").catch(() => {});
   btn.title = me?.username || "Prijavi se";
 }
 async function authRequest(body) {
@@ -23,6 +25,7 @@ async function authRequest(body) {
       : { cache: "no-store" },
   );
   const reply = await response.json();
+  if (reply.chooseName) return "chooseName";
   if (!response.ok) throw Error(reply.error || "Pokušaj ponovo.");
   if (!body) googleClient = reply.clientId || "";
   updateProfile(reply.profile);
@@ -31,7 +34,15 @@ const authReady =
   location.protocol === "file:"
     ? Promise.resolve()
     : authRequest().catch(() => {});
-async function account(register = false, after = null) {
+async function openGuest() {
+  await account();
+  const details = $(".guestJoin");
+  if (details) {
+    details.open = true;
+    $("#guestName").focus();
+  }
+}
+async function account(register = false, after = null, membersOnly = false) {
   reset();
   const token = epoch;
   await authReady;
@@ -40,7 +51,19 @@ async function account(register = false, after = null) {
     return page(
       "<h2>Profil</h2><p>Otvori igru preko sajta da bi koristio profil.</p>",
     );
-  if (me) {
+  if (me?.guest && !membersOnly) {
+    page(
+      '<small>Gost</small><h2 translate="no">' +
+        me.username +
+        '</h2><p>Bez čuvanja rezultata i rangiranja.</p><button class="go" onclick="account(false,null,true)">Prijavi se</button><button id="logout">Odjavi se</button>',
+    );
+    $("#logout").onclick = () => {
+      updateProfile(null);
+      home();
+    };
+    return;
+  }
+  if (me && !me.guest) {
     page(
       '<div id="passport">Učitavanje…</div>' +
         playerCard() +
@@ -83,8 +106,20 @@ async function account(register = false, after = null) {
       </div>
       <button type="submit" class="go">${title} ${glyph('<path d="M4 12h16m-7-7 7 7-7 7"/>')}</button>
     </form>
+    ${register || membersOnly ? "" : '<details class="guestJoin"><summary>Igraj kao gost →</summary><form autocomplete="off" id="guestForm"><label>Ime u igri<input id="guestName" required maxlength="16" autocomplete="off" placeholder="Nadimak"></label><p>Bez čuvanja rezultata i rangiranja.</p><button type="submit">Nastavi kao gost</button></form></details>'}
     <div class="switchAuth">${register ? "Već imaš profil?" : "Nemaš profil?"} <button id="toggle">${register ? "Prijavi se" : "Registruj se"}</button></div>
   </div>`);
+  if ($("#guestForm"))
+    $("#guestForm").onsubmit = (e) => {
+      e.preventDefault();
+      const username = $("#guestName").value.normalize("NFC").trim();
+      if (!/^[-_\p{L}\p{N} ]{1,16}$/u.test(username)) {
+        $("#error").textContent = "Koristi slova, brojeve, razmak, - ili _.";
+        return;
+      }
+      updateProfile({ guest: true, username });
+      (after || home)();
+    };
   $("#reveal").onclick = (e) => {
     const input = $("#password"),
       show = input.type === "password";
@@ -94,7 +129,7 @@ async function account(register = false, after = null) {
       show ? "Sakrij lozinku" : "Prikaži lozinku",
     );
   };
-  $("#toggle").onclick = () => account(!register, after);
+  $("#toggle").onclick = () => account(!register, after, membersOnly);
   async function send(data) {
     if (token !== epoch) return;
     let button = $("#login .go");
@@ -104,7 +139,15 @@ async function account(register = false, after = null) {
     try {
       if (data.action === "google")
         $("#googleState").textContent = "Proveravamo Google prijavu…";
-      await authRequest(data);
+      if ((await authRequest(data)) === "chooseName") {
+        if (token !== epoch) return;
+        const slot = $("#googleState");
+        slot.innerHTML =
+          '<label>Korisničko ime<input maxlength="16" placeholder="3–16 slova, brojeva ili _"></label><button type="button">Potvrdi</button>';
+        slot.querySelector("button").onclick = () =>
+          send({ ...data, username: slot.querySelector("input").value.trim() });
+        return;
+      }
       if (data.action === "google") {
         await authRequest();
         if (!me)
@@ -311,6 +354,7 @@ async function showPassport(data) {
       `
  <div class="identity">${country ? '<img width="24" alt="' + country + '" src="' + playerFlags[country][1] + '"> ' + playerFlags[country][0] : ""} ${club ? displayClub(club) : ""}</div>
  <details class="recap"><summary>Uredi profil</summary>
+ ${me.google ? '<label>Korisničko ime<input id="publicName" maxlength="16" value="' + me.username + '"></label><div role="alert" id="nameError"></div>' : ""}
  <div class="avatars">${Array.from({ length: 8 }, (_, i) => `<label><input name="face" type="radio" value="${i}" ${i === avatar ? "checked" : ""}>${portrait(me.username + String(i))}</label>`).join("")}</div>
  <label>Država<select id="country">${options(
    Object.entries(playerFlags)
@@ -335,12 +379,23 @@ async function showPassport(data) {
  <h3>Poslednji dueli</h3>
  ${d.recent.map((r) => `<div class="leagueRow"><i>${r.outcome > 0 ? "✓" : r.outcome < 0 ? "×" : "="}</i><div><b translate="no">${r.username}</b><small>${duelModes[r.mode]?.[0] || r.mode}</small></div><b>${r.score} : ${r.against}</b>${r.delta === null ? "" : "<span>" + signedElo(r.delta) + "</span>"}</div>`).join("") || "<p>Još nema duela</p>"}
  <button class="go" onclick="hub('rank')">Ranked →</button>`;
-    el.querySelector("#saveIdentity").onclick = () =>
-      showPassport({
-        club: $("#fave").value,
-        country: $("#country").value,
-        avatar: +$("input[name=face]:checked").value,
-      });
+    el.querySelector("#saveIdentity").onclick = async () => {
+      const field = el.querySelector("#publicName");
+      if (field && field.value.trim() !== me.username) {
+        try {
+          await authRequest({ action: "rename", username: field.value.trim() });
+        } catch (e) {
+          el.querySelector("#nameError").textContent = e.message;
+          return;
+        }
+      }
+      if (el.isConnected)
+        showPassport({
+          club: $("#fave").value,
+          country: $("#country").value,
+          avatar: +$("input[name=face]:checked").value,
+        });
+    };
   } catch (e) {
     el.textContent = e.message;
   }
@@ -353,7 +408,7 @@ async function hub(tab, data = {}) {
   const token = epoch;
   await authReady;
   if (token !== epoch) return;
-  if (!me) return account(false, () => hub(tab));
+  if (!me || me.guest) return account(false, () => hub(tab), true);
   page('<div id="leaguePanel">Učitavanje…</div>');
   const el = $("#leaguePanel");
   try {

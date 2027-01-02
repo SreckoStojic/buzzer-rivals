@@ -25,7 +25,7 @@ const pickGames = (() => {
     const top = [...unique.values()].slice(0, draft ? 45 : 70);
     const deck = shuffle(top)
       .slice(0, draft ? 10 : 5)
-      .map((p) => ({ name: p[0], club: p[1][0], value: p[k] }));
+      .map((p) => ({ name:p[0],club:p[1].at(-1),number:p[2],person:p[11],value:p[k] }));
     Object.assign(g, {
       deck,
       k,
@@ -126,7 +126,7 @@ const pickGames = (() => {
         ? deck
         : deck
             .slice(0, g.turns ? 10 : g.round)
-            .map(({ name, club }) => ({ name, club })),
+            .map(({name,club,number,person})=>({name,club,number,person})),
       slots: slots.map((s, i) =>
         done || g.turns || i === id ? s : Array(5).fill(null),
       ),

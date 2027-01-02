@@ -93,7 +93,7 @@ function queueRequest(type, search) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       type,
-      ticket: search.ticket,
+      guest:search.guest,ticket: search.ticket,
       mode: search.mode,
       ranked:search.ranked,total: search.total,
       span: search.span,
@@ -116,7 +116,7 @@ function findRival(mode, total, span, ranked=false) {
     ranked,mode,
     total,
     span,
-    ticket: crypto.randomUUID(),
+    guest:guestPayload(),ticket: crypto.randomUUID(),
   });
   page((ranked?"<small>Ranked · Elo</small>":"")+searchFace(mode, total, span));
   async function check(type) {

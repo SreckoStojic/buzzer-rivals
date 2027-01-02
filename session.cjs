@@ -11,11 +11,15 @@ async function user(req, db) {
   const t = token(req);
   if (!t) return null;
   const r = await db.execute({
-    sql: "SELECT id,username FROM br_users u JOIN br_sessions s ON u.id=s.user_id WHERE digest=? AND expires>?",
+    sql: "SELECT id,username,google_sub IS NOT NULL AS google FROM br_users u JOIN br_sessions s ON u.id=s.user_id WHERE digest=? AND expires>?",
     args: [hash(t), Date.now()],
   });
   return r.rows.length
-    ? { id: r.rows[0].id, username: r.rows[0].username }
+    ? {
+        id: r.rows[0].id,
+        username: r.rows[0].username,
+        google: !!r.rows[0].google,
+      }
     : null;
 }
 const setCookie = (res, value, ttl) =>

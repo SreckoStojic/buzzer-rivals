@@ -9,7 +9,7 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
   if (a.type === "cancel") {
     await execute(
       db,
-      "DELETE FROM br_queue WHERE user_id=? AND ticket=? AND code IS NULL",
+      "DELETE FROM br_waiting WHERE user_id=? AND ticket=? AND code IS NULL",
       ...args,
     );
     return { cancelled: true };
@@ -18,7 +18,7 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
     const row = (
       await execute(
         db,
-        "UPDATE br_queue SET expires=? WHERE user_id=? AND ticket=? AND expires>? RETURNING code,room_key",
+        "UPDATE br_waiting SET expires=? WHERE user_id=? AND ticket=? AND expires>? RETURNING code,room_key",
         now + 20000,
         ...args,
         now,
@@ -44,8 +44,8 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
   const tx = await db.transaction("write");
   try {
     const q = (sql, ...args) => execute(tx, sql, ...args);
-    await q("DELETE FROM br_queue WHERE expires<=?", now);
-    const current = (await q("SELECT * FROM br_queue WHERE user_id=?", user.id))
+    await q("DELETE FROM br_waiting WHERE expires<=?", now);
+    const current = (await q("SELECT * FROM br_waiting WHERE user_id=?", user.id))
       .rows[0];
     if (current?.ticket === a.ticket) {
       await tx.commit();
@@ -53,10 +53,10 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
         ? { code: current.code, key: current.room_key }
         : { waiting: true };
     }
-    await q("DELETE FROM br_queue WHERE user_id=?", user.id);
+    await q("DELETE FROM br_waiting WHERE user_id=?", user.id);
     const other = (
       await q(
-        "SELECT q.user_id,u.username FROM br_queue q JOIN br_users u ON u.id=q.user_id WHERE q.mode=? AND q.total=? AND q.code IS NULL AND q.expires>? ORDER BY " +
+        "SELECT q.user_id,coalesce(u.username,'Gost') username FROM br_waiting q LEFT JOIN br_users u ON u.id=q.user_id WHERE q.mode=? AND q.total=? AND q.code IS NULL AND q.expires>? ORDER BY " +
           (season
             ? "abs(coalesce((SELECT elo FROM br_ratings WHERE month=? AND user_id=q.user_id),1000)-coalesce((SELECT elo FROM br_ratings WHERE month=? AND user_id=?),1000)),"
             : "") +
@@ -93,7 +93,7 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
         now + 3600000,
       );
       await q(
-        "UPDATE br_queue SET code=?,room_key=?,expires=? WHERE user_id=?",
+        "UPDATE br_waiting SET code=?,room_key=?,expires=? WHERE user_id=?",
         code,
         r.keys[0],
         now + 60000,
@@ -101,7 +101,7 @@ module.exports = async function queue(db, user, a, gameFor, dataset) {
       );
     }
     await q(
-      "INSERT INTO br_queue(user_id,ticket,mode,total,expires,code,room_key) VALUES(?,?,?,?,?,?,?)",
+      "INSERT INTO br_waiting(user_id,ticket,mode,total,expires,code,room_key) VALUES(?,?,?,?,?,?,?)",
       ...args,
       matchMode,
       total,

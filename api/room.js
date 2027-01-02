@@ -34,8 +34,38 @@ module.exports = async (req, res) => {
     const a = req.body;
     if (!a || JSON.stringify(a).length > 1500)
       return fail(400, "Neispravan zahtev");
-    const profile = await require("../session.cjs").user(req, db);
+    const guests = require("../guest.cjs");
+    if (
+      a.guest &&
+      (a.ranked ||
+        ![
+          "new",
+          "queue",
+          "waiting",
+          "cancel",
+          "join",
+          "poll",
+          "answer",
+          "shot",
+          "ready",
+          "rematch",
+          "pick",
+          "bonus",
+          "skip",
+        ].includes(a.type))
+    )
+      return fail(403, "Prijava je obavezna.");
+    const profile = a.guest
+      ? guests.guest(a)
+      : await require("../session.cjs").user(req, db);
     if (!profile) return fail(401, "Prijavi se za online duel.");
+    if (a.type === "presence") {
+      await db.execute({
+        sql: "INSERT INTO br_presence VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET seen=excluded.seen WHERE excluded.seen-seen>=55000",
+        args: [profile.id, Date.now()],
+      });
+      return res.status(200).json({ ok: true });
+    }
     const competition = require("../competition.cjs");
     if (["daily", "standings", "passport", "identity"].includes(a.type)) {
       const data = await competition.handle(db, profile, a);
@@ -179,12 +209,19 @@ module.exports = async (req, res) => {
         args: [state, expiry, code, row.version],
       };
       const update =
-        !wasDone && r.game?.phase === "done" && r.game.match
+        !r.users.some((uid) => uid.startsWith("guest:")) &&
+        !wasDone &&
+        r.game?.phase === "done" &&
+        r.game.match
           ? await competition.finish(db, command, r)
           : await db.execute(command);
       if (!update.rowsAffected)
         return fail(409, "Potez se promenio, pokušaj ponovo.");
     }
+    if (r.game)
+      r.users.forEach((uid, i) => {
+        if (uid.startsWith("guest:")) r.game.names[i] = guests.label(uid);
+      });
     res.status(200).json({
       id,
       key,

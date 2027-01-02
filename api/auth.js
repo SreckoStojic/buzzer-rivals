@@ -28,10 +28,32 @@ module.exports = async (req, res) => {
     const q = async (sql, ...args) => (await db.execute({ sql, args })).rows[0];
     const now = Date.now();
     if (action === "logout") {
-      if (token(req))
-        await q("DELETE FROM br_sessions WHERE digest=?", hash(token(req)));
+      if (token(req)) {
+        const digest = hash(token(req));
+        await q(
+          "DELETE FROM br_presence WHERE user_id=(SELECT user_id FROM br_sessions WHERE digest=?)",
+          digest,
+        );
+        await q("DELETE FROM br_sessions WHERE digest=?", digest);
+      }
       setCookie(res, "", 0);
       return res.status(200).json({ profile: null });
+    }
+    if (action === "rename") {
+      const u = await user(req, db);
+      if (!u?.google) return fail(403, "Google");
+      const name =
+        typeof username === "string" ? username.normalize("NFC") : "";
+      if (!require("../google-profile.cjs").valid(name))
+        return fail(400, "Koristi 3–16 slova, brojeva ili _");
+      const changed = await q(
+        "UPDATE OR IGNORE br_users SET username=?,normalized=? WHERE id=? AND google_sub IS NOT NULL RETURNING id,username",
+        name,
+        name.toLowerCase(),
+        u.id,
+      );
+      if (!changed) return fail(409, "Izaberi drugo korisničko ime.");
+      return res.status(200).json({ profile: { ...changed, google: true } });
     }
     if (!["login", "register", "google"].includes(action))
       return fail(400, "Pogrešna akcija");
@@ -52,35 +74,26 @@ module.exports = async (req, res) => {
         return fail(400, "Google prijava nije dostupna.");
       const { OAuth2Client } = require("google-auth-library");
       verifier ??= new OAuth2Client(clientId);
-      let sub;
+      let payload;
       try {
-        sub = (
+        payload = (
           await verifier.verifyIdToken({
             idToken: credential,
             audience: clientId,
           })
-        ).getPayload().sub;
+        ).getPayload();
       } catch {}
-      if (!sub) return fail(401, "Google nije potvrdio prijavu.");
-      profile = await q(
-        "SELECT id, username FROM br_users WHERE google_sub=?",
-        sub,
+      if (!payload?.sub) return fail(401, "Google nije potvrdio prijavu.");
+      profile = await require("../google-profile.cjs").signIn(
+        q,
+        payload,
+        username,
       );
-      if (!profile) {
-        const name = "Rival_" + randomBytes(4).toString("hex");
-        await q(
-          "INSERT INTO br_users(id,username,normalized,google_sub,created) VALUES(?,?,?,?,?) ON CONFLICT(google_sub) DO NOTHING",
-          randomUUID(),
-          name,
-          name.toLowerCase(),
-          sub,
-          now,
-        );
-        profile = await q(
-          "SELECT id,username FROM br_users WHERE google_sub=?",
-          sub,
-        );
-      }
+      if (!profile)
+        return res
+          .status(409)
+          .json({ chooseName: true, error: "Izaberi drugo korisničko ime." });
+      profile.google = true;
     } else {
       if (
         typeof username !== "string" ||

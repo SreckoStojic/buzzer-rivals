@@ -46,7 +46,7 @@ function filterSeasons(root, mode, changed = () => {}) {
   const key = "brSpan:" + mode;
   let span = [2000, 2026];
   try {
-    const saved = JSON.parse(localStorage[key]);
+    const saved = me?.guest?null:JSON.parse(localStorage[key]);
     if (validSpan(saved)) span = saved;
   } catch {}
   const careers = ["career", "both", "order", "hidden", "guess"].includes(mode);
@@ -124,7 +124,7 @@ function filterSeasons(root, mode, changed = () => {}) {
     track.style.setProperty("--lo", (100 * (span[0] - 2000)) / 26 + "%");
     track.style.setProperty("--hi", (100 * (2026 - span[1])) / 26 + "%");
     try {
-      localStorage[key] = JSON.stringify(span);
+      if(!me?.guest)localStorage[key] = JSON.stringify(span);
     } catch {}
   }
   handles.forEach((h, i) => {
@@ -179,6 +179,7 @@ function filterSeasons(root, mode, changed = () => {}) {
     changed([...span]);
   };
   draw();
+  if(mode!=="directory")seasonSheet(card);
   return () => [...span];
 }
 function playerSetup(mode) {

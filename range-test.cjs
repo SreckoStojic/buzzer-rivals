@@ -21,6 +21,7 @@ for (const mode of require("./seasons.js").seasonModes) {
         require("node:url").pathToFileURL(process.cwd() + "/index.html").href,
       );
       await p.click(".tiles .tile:nth-child(2)");
+      if(width<=600)await p.click(".seasonSlide");
       const r = await p.locator(".rangeTrack").boundingBox();
       async function drag(a, c) {
         const x = (t) => r.x + 12 + ((r.width - 24) * t) / 26;
@@ -41,6 +42,7 @@ for (const mode of require("./seasons.js").seasonModes) {
       await drag(10, 3);
       assert.equal(await p.inputValue("#fromYear"), "2003");
       assert.equal(await p.inputValue("#toYear"), "2010");
+      if(width<=600)await p.click(".drawer .go");
       await p.click("#playPeriod");
       await p.waitForSelector("#opts button");
       await p.evaluate(() => setup(1));

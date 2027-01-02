@@ -56,8 +56,8 @@ function pickScreen(game, voted) {
     done = game.phase === "done";
   const [title, description] = duelModes[game.mode];
   const can = draft ? id === game.who : !game.answered[id];
-  const person = (p) =>
-    `<span class="pickPerson"><b translate="no">${p.name}</b><small>${displayClub(p.club)}</small></span>`;
+  const person = (p) => rosterBadge(p,game.season)+
+    `<span class="pickPerson"><b translate="no">${p.name}</b><small>${playerLine(p,game.season)}</small></span>`;
   const head = `<div class="pickTop"><div><small>${title} · ${game.round}/${draft ? 10 : 5}</small><h2>${stats[game.k]}</h2></div>${game.phase === "live" ? '<span id="clock"></span>' : ""}</div><p class="pickSeason">${game.season}</p>`;
   let html = "";
   if (game.phase === "ready") {
@@ -79,6 +79,7 @@ function pickScreen(game, voted) {
   <div class="pickTotals">${game.names.map((n, i) => `<div><span translate="no">${n}</span><b>${game.score[i]}</b></div>`).join("")}</div>
   <button class="go" onclick="${room ? "onlineAction('rematch')" : "statsSetup('" + game.mode + "')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
   <h3>${draft ? "Izabrane petorke" : "Tačan redosled"}</h3>`;
+    if(draft)html+=teamCourt(game,id)+teamCourt(game,1-id);
     const sorted = game.deck
       .map((_, i) => i)
       .sort((a, b) => game.deck[b].value - game.deck[a].value);
@@ -103,12 +104,12 @@ function pickScreen(game, voted) {
               : `<span class="placed ${points === 100 ? "hit" : ""}">#${slot + 1}<small>+${points}</small></span>`;
           })
           .join("");
-        return `<div class="pickResult"><i>${rank + 1}</i>${person(p)}<b>${p.value}</b>${cells}</div>`;
+        return `<div class="pickResult" style="--reveal:${rank*48}ms"><i>${rank + 1}</i>${person(p)}<b>${p.value}</b>${cells}</div>`;
       })
       .join("");
   } else if (draft) {
     html = `<div class="pickTotals">${game.names.map((n, i) => `<div class="team${i} ${i === game.who ? "picking" : ""}"><span translate="no">${n}</span><b>${game.slots[i].filter((v) => v !== null).length}/5</b></div>`).join("")}</div>
-   <div class="turnLine">${can ? "Tvoj izbor" : "Na potezu je " + game.names[game.who]}</div>
+   ${teamCourt(game,id)}<div class="turnLine">${can ? "Tvoj izbor" : "Na potezu je " + game.names[game.who]}</div>
    <div class="draftPool">${game.deck
      .map((p, i) => {
        const owner = game.slots.findIndex((s) => s.includes(i));
@@ -117,7 +118,7 @@ function pickScreen(game, voted) {
      .join("")}</div>`;
   } else {
     const current = game.deck[game.round - 1];
-    html = `<div class="nextPlayer">${portrait(current.name)}${person(current)}</div>
+    html = `<div class="nextPlayer">${person(current)}</div>
    <div class="turnLine">${can ? "Izaberi mesto · 1 = najveći učinak" : "Zaključano · Čekamo rivala…"}</div>
    <div class="blindSlots">${game.slots[id].map((index, i) => `<button data-pick="${i}" ${index !== null || !can ? "disabled" : ""}><i>#${i + 1}</i>${index === null ? "<span>+</span>" : person(game.deck[index])}</button>`).join("")}</div>`;
   }

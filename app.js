@@ -29,8 +29,11 @@ const icons = [
   "M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18",
   "M5 4h14l3 6-4 2v9H6v-9l-4-2zM9 4q3 8 6 0M10 12h4v5h-4z",
 ];
+let guestSecret;
+function guestPayload(){return me?.guest?{name:me.username,key:guestSecret??=crypto.randomUUID()}:undefined}
 function reset() {
   stopSearch();
+  guestSecret=undefined;
   if (room) sessionStorage.removeItem("brRoom");
   clearInterval(loop);
   epoch++;
@@ -45,6 +48,7 @@ function page(html) {
     '<button class="back" onclick="home()">← Sve igre</button><section>' +
     html +
     '<div id="error" role="alert"></div></section>';
+  gameChrome();
 }
 
 const yearName = (y) => y + "/" + String(+y + 1).slice(-2);
@@ -86,6 +90,7 @@ function home() {
    .join(
      "",
    )}</div>${archiveTiles()}`;
+  mountDashboard();
   watchOverview();
 }
 window.addEventListener("brlanguage",()=>document.querySelector("#overview")?.draw?.())
@@ -99,6 +104,7 @@ function watchOverview(){
  const response=await fetch("/api/overview",{signal:AbortSignal.timeout(8000)})
  if(!response.ok)throw Error()
  const data=await response.json()
+ if(panel.isConnected)updatePresence(data)
  if(!["players","seasons","clubs","imported","played","coverage"].every(k=>Number.isFinite(data[k])))throw Error()
  panel.draw=()=>{const fmt=n=>n.toLocaleString(english?"en":"sr-Latn")
  panel.innerHTML=`<div class="archiveCounts">${[["players","Igrači"],["seasons","Sezone"],["clubs","Klubovi"]].map(([key,label])=>`<div><b>${fmt(data[key])}</b>${label}</div>`).join("")}</div>
@@ -115,6 +121,7 @@ function watchOverview(){
 }
 
 function save(game, value, text,outcome) {
+  if(me?.guest){resultText=game+" · "+text;return}
   resultText = "Buzzer Rivals • " + game + " • " + text;
   try {
     const list = JSON.parse(localStorage[resultKey()] || "[]");
@@ -133,6 +140,7 @@ function save(game, value, text,outcome) {
   } catch {}
 }
 function records() {
+  if(me?.guest)return account();
   reset();
   let list = [];
   try {
@@ -237,7 +245,7 @@ async function connect(a) {
   }
   await remote(a);
   if (room) {
-    sessionStorage.brRoom = JSON.stringify(room);if(location.search)history.replaceState(null,"",location.pathname);
+    if(!me?.guest)sessionStorage.brRoom = JSON.stringify(room);if(location.search)history.replaceState(null,"",location.pathname);
     loop = setInterval(tick, 150);
   }
 }
@@ -258,7 +266,7 @@ async function remote(a,retries=2) {
     let res = await fetch("/room", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...room, ...a,loaded:loadedCode, seq: g?.log.length }),
+      body: JSON.stringify({ ...room, ...a,guest:guestPayload(),loaded:loadedCode, seq: g?.log.length }),
       signal: AbortSignal.timeout(5000),
     });
     let d = await res.json();
@@ -276,6 +284,7 @@ async function remote(a,retries=2) {
     if(d.mode==="euro"&&!d.season){statPlayers=P;loadedCode=""}
     season=d.season||"Evroliga · 2023/24 · Regularna sezona"
     offset = d.now - Date.now();
+    if(d.game&&g?.match===d.game.match&&g?.names)d.game.names=d.game.names.map((n,i)=>n==="Gost"&&g.names[i]?.endsWith(" · Gost")?g.names[i]:n);
     g = d.game;
     let state = JSON.stringify([g, d.voted]);
     if (state !== previous) {
@@ -547,6 +556,7 @@ if(location.protocol!=='file:'&&/^[0-9A-F]{6}$/.test(invited)&&JSON.parse(sessio
  authReady.then(()=>{if(me)accept();else account(false,accept)})
 }else if(location.protocol!=='file:'&&sessionStorage.brRoom){
 
+  clearInterval(loop);
   room = JSON.parse(sessionStorage.brRoom);
   page("Povezivanje…");
   remote({ type: "poll" });

@@ -79,7 +79,7 @@ const { chromium } = require("playwright-core"),
       await fit();
       if (width === 390)
         await q.screenshot({ path: "passport.tmp", type: "png" });
-      await q.click(".logo");
+      await q.locator(".logo:visible, .back:visible").first().click();
       await q.click(".leagueNav button:first-child");
       await q.waitForSelector(".dailyDots");
       for (
@@ -98,7 +98,7 @@ const { chromium } = require("playwright-core"),
       await q.click(".leagueTabs button:nth-child(2)");
       await q.waitForSelector(".ladder");
       await fit();
-      await q.click(".logo");
+      await q.locator(".logo:visible, .back:visible").first().click();
       console.log("Profile and daily OK", width);
     }
     await q.setViewportSize({ width: 390, height: 844 });
@@ -126,7 +126,7 @@ const { chromium } = require("playwright-core"),
       await q.locator("strong").allTextContents(),
     );
 
-    await p.click(".logo");
+    await p.locator(".logo:visible, .back:visible").first().click();
     await p.click("#createRoom");
     await p.click('[data-mode="winner"]');
     await p.click(".modeInfo .go");
@@ -147,7 +147,7 @@ const { chromium } = require("playwright-core"),
     await p.waitForSelector(".onlineBoard");
     console.log("Online quiz OK");
 
-    await both((x) => x.click(".logo"));
+    await both((x) => x.locator(".logo:visible, .back:visible").first().click());
     await q.waitForSelector("#overview progress");
     await q
       .locator(".era")
@@ -179,13 +179,14 @@ const { chromium } = require("playwright-core"),
     assert.equal(await q.getAttribute("html", "lang"), "en");
     assert.equal(await p.getAttribute("html", "lang"), "sr-Latn");
     await q.locator("section").screenshot({ path: "enqueue.tmp", type: "png" });
-    await q.click("#language");
+    await q.click(".focusBtn[aria-label]");
+    await q.click(".drawer button:nth-child(3)");
     assert.equal(
       await p.evaluate(() => room.code),
       await q.evaluate(() => room.code),
     );
     console.log("Queue OK");
-    await q.click(".logo");
+    await q.locator(".logo:visible, .back:visible").first().click();
     await q.click(".extra button:nth-child(2)");
     await q.click("#begin");
     await q.click(".jersey:not(.hit)");
@@ -229,7 +230,7 @@ const { chromium } = require("playwright-core"),
         move("skip");
       }
     });
-    await both((x) => x.click(".logo"));
+    await both((x) => x.locator(".logo:visible, .back:visible").first().click());
     await both((x) => x.click(".leagueNav button:nth-child(2)"));
     await both((x) => x.click("#leaguePanel .go"));
     await both((x) => x.waitForSelector(".onlineBoard", { timeout: 10000 }));
@@ -245,7 +246,7 @@ const { chromium } = require("playwright-core"),
         }),
       );
     }
-    await q.click(".logo");
+    await q.locator(".logo:visible, .back:visible").first().click();
     await q.click("#language");
     await q.click(".leagueNav button:last-child");
     await q.waitForSelector(".leagueRow");
@@ -256,7 +257,7 @@ const { chromium } = require("playwright-core"),
     );
     console.log("Ranked browser match OK");
     for(const mode of ["draft","blind"]){
-      await both(x=>x.click(".logo"));
+      await both(x=>x.locator(".logo:visible, .back:visible").first().click());
       await p.click("#createRoom");
       await p.click('[data-mode="'+mode+'"]');
       await p.click(".modeInfo .go");

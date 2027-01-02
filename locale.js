@@ -1,4 +1,24 @@
 const phrases = `
+Gost|Guest
+Igraj kao gost|Play as guest
+Ime u igri|Display name
+Nadimak|Nickname
+Nastavi kao gost|Continue as guest
+Bez čuvanja rezultata i rangiranja.|No saved results or ranking.
+Koristi slova, brojeve, razmak, - ili _.|Use letters, numbers, spaces, - or _.
+Početna|Home
+Zdravo|Hello
+Omiljeno|Favorite
+Popularno|Popular
+Igrano|Played
+Novo|New
+Podešavanja|Settings
+Ceo ekran|Full screen
+Dueli|Duels
+Preostalo|Remaining
+Tvoja petorka|Your five
+Protivnik|Opponent
+Koristi 3–16 slova, brojeva ili _|Use 3–16 letters, digits or _
 5 igrača|5 players
 Sastavi jaču petorku od računara.|Draft a stronger five than the computer.
 Pet imena, pet zaključanih mesta.|Five names, five locked spots.
