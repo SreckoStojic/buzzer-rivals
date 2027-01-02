@@ -68,19 +68,11 @@ function pickScreen(game, voted) {
   } else if (done) {
     const diff = game.score[id] - game.score[1 - id];
     if (room) recordMatch(title, diff);
-    const verdict =
-      game.names.length === 1
-        ? game.score[0] + " / 500"
-        : diff > 0
-          ? "Pobeda!"
-          : diff < 0
-            ? "Poraz"
-            : "Nerešeno";
-    html = `<div class="pickVerdict"><small>${title}</small><h2>${verdict}</h2></div>
-  <div class="pickTotals">${game.names.map((n, i) => `<div><span translate="no">${n}</span><b>${game.score[i]}</b></div>`).join("")}</div>
+    html = `<div class="pickVerdict">${game.names.length===1?resultCard(game.mode,game.score[id],500):matchResult(game,id,diff)}</div>
+
   <button class="go" onclick="${room ? "onlineAction('rematch')" : "statsSetup('" + game.mode + "')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
   <h3>${draft ? "Izabrane petorke" : "Tačan redosled"}</h3>`;
-    if(draft)html+=teamCourt(game,id)+teamCourt(game,1-id);
+    if(draft)html+=teamCourt(game,id)+teamCourt(game,1-id)+draftComparison(game,id);
     const sorted = game.deck
       .map((_, i) => i)
       .sort((a, b) => game.deck[b].value - game.deck[a].value);
@@ -123,8 +115,9 @@ function pickScreen(game, voted) {
    <div class="turnLine">${can ? "Izaberi mesto · 1 = najveći učinak" : "Zaključano · Čekamo rivala…"}</div>
    <div class="blindSlots">${game.slots[id].map((index, i) => `<button data-pick="${i}" ${index !== null || !can ? "disabled" : ""}><i>#${i + 1}</i>${index === null ? "<span>+</span>" : person(game.deck[index])}</button>`).join("")}</div>`;
   }
-  page('<div class="pickBoard">' + head + html + "</div>");
+  page('<div class="pickBoard">' + (done?"":head+stages(game.round,draft?10:5)) + html + "</div>");
   if (game.phase === "live") {
+    if(!draft&&can)blindDrag();
     updateClock(Math.ceil((game.until - Date.now() - offset) / 1000));
     document.querySelectorAll("[data-pick]:enabled").forEach(
       (b) =>

@@ -64,6 +64,14 @@ function drawCross(game, voted = false) {
     } else playCue(game.last.correct);
   }
   const symbol = (i) => (i === game.first ? "X" : "O");
+  const mark = (i) =>
+    '<svg class="token" role="img" aria-label="' +
+    symbol(i) +
+    '" viewBox="0 0 40 40">' +
+    (symbol(i) === "X"
+      ? '<path pathLength="1" d="M5 5L35 35M35 5L5 35"/>'
+      : '<circle pathLength="1" cx="20" cy="20" r="15"/>') +
+    "</svg>";
   const title = duelModes.cross[0];
   if (game.phase === "ready") {
     page(
@@ -73,7 +81,7 @@ function drawCross(game, voted = false) {
   }
   const club = (c) => league.teams[c] || c;
   const badge = (c) =>
-    `<div class="crossClub" translate="no">${crests[c] ? '<img src="' + crests[c] + '" alt="" onerror="this.remove()">' : ""}<span>${club(c)}</span></div>`;
+    `<button class="crossClub" title="${club(c)}" translate="no">${crests[c] ? '<img src="' + crests[c] + '" alt="" onerror="this.remove()">' : ""}<span>${club(c)}</span></button>`;
   const pair = (j) =>
     club(game.rows[Math.floor(j / 3)]) + " × " + club(game.cols[j % 3]);
   const diff = game.score[id] - game.score[1 - id];
@@ -88,9 +96,9 @@ function drawCross(game, voted = false) {
       ? "Tvoj potez"
       : "Na potezu je " + game.names[game.who];
   const last = game.last;
-  page(`<div class="crossGame"><div class="pickTop"><div><small>${title} · ${game.round}</small><h2>${status}</h2></div>${done ? "" : '<span id="clock">60</span>'}</div>
- <div class="crossPeriod">${periodText(game.span)}</div><div class="crossPlayers">${game.names.map((n, i) => `<div class="mark${symbol(i)} ${i === game.who && !done ? "current" : ""}"><b>${symbol(i)}</b><span translate="no">${n}</span></div>`).join("")}</div>
- <div id="crossBoard"><div></div>${game.cols.map(badge).join("")}${game.rows
+  page(`<div class="crossGame">${done ? matchResult(game, id, diff, "cross") : ""}<div class="pickTop" ${done ? "hidden" : ""}><div><small>${title} · ${game.round}</small><h2>${status}</h2></div>${done ? "" : '<span id="clock">60</span>'}</div>
+ <div class="crossPeriod">${periodText(game.span)}</div><div class="crossPlayers">${game.names.map((n, i) => `<div class="mark${symbol(i)} ${i === game.who && !done ? "current" : ""}">${mark(i)}<span translate="no">${n}</span></div>`).join("")}</div>
+ <div id="crossBoard"><div class="crossCount">${game.marks.filter(Boolean).length}/9</div>${game.cols.map(badge).join("")}${game.rows
    .map(
      (c, row) =>
        badge(c) +
@@ -98,25 +106,71 @@ function drawCross(game, voted = false) {
          .slice(row * 3, row * 3 + 3)
          .map((m, col) => {
            const j = row * 3 + col;
-           return `<button data-cell="${j}" aria-label="${pair(j)}" ${m || done || !mine ? "disabled" : ""} class="${m ? "mark" + symbol(m.id) : ""} ${game.line?.includes(j) ? "winCell" : ""}">${m ? "<b>" + symbol(m.id) + '</b><span translate="no">' + league.names[m.player] + "</span>" : "＋"}</button>`;
+           return `<button data-cell="${j}" aria-label="${pair(j)}${m ? " · " + symbol(m.id) + " · " + league.names[m.player] : ""}" ${m || done || !mine ? "disabled" : ""} class="${m ? "mark" + symbol(m.id) : ""} ${game.line?.includes(j) ? "winCell" : ""}">${m ? mark(m.id) + '<span translate="no">' + league.names[m.player] + "</span>" : "＋"}</button>`;
          })
          .join(""),
    )
    .join("")}</div>
- ${last ? '<div class="crossLast">' + symbol(last.id) + " · " + (last.late ? "Isteklo vreme" : (last.correct ? "✓ " : "✗ ") + league.names[last.player]) + "</div>" : ""}
+ ${last ? '<div class="crossLast mark' + symbol(last.id) + '">' + mark(last.id) + " · " + (last.late ? "Isteklo vreme" : (last.correct ? "✓ " : "✗ ") + league.names[last.player]) + "</div>" : ""}
  ${done ? `<button class="go" onclick="${room ? "onlineAction('rematch')" : "startCross()"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : "Revanš"}</button>` : mine ? '<div id="crossPair">Izaberi polje</div><div id="pick"></div>' : "<p>Čekamo rivala…</p>"}</div>`);
-  document.querySelectorAll(".crossClub span").forEach((label) => {
-    const width = label.parentElement.clientWidth;
-    label.style.overflowWrap = "normal";
-    for (
-      let size = parseFloat(getComputedStyle(label).fontSize);
-      size > 10 && label.scrollWidth > width;
-      size--
-    )
-      label.style.fontSize = size - 1 + "px";
-    label.style.overflowWrap = "anywhere";
-  });
-  if (done) return;
+  document.querySelectorAll(".crossClub").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const d = sheet('<h2 translate="no"></h2>');
+        d.querySelector("h2").textContent = b.title;
+      }),
+  );
+  if (last?.correct)
+    document
+      .querySelector('[data-cell="' + last.cell + '"]')
+      ?.classList.add("fresh");
+  if (done) {
+    if (game.line) {
+      const [a, , b] = game.line;
+      const pos = (i) => [(i % 3) + 1.5, Math.floor(i / 3) + 1.34];
+      const [x, y] = pos(a),
+        [u, v] = pos(b);
+      $("#crossBoard").insertAdjacentHTML(
+        "beforeend",
+        '<svg aria-hidden="true" class="winningLine mark' +
+          symbol(game.marks[a].id) +
+          '" viewBox="0 0 4 4"><path pathLength="1" d="M' +
+          x +
+          " " +
+          y +
+          "L" +
+          u +
+          " " +
+          v +
+          '"/></svg>',
+      );
+    }
+    const answers = game.marks
+      .map((m, i) => {
+        const ids = clubCross.answers(game, i),
+          names = ids.map((k) => league.names[k]);
+        return (
+          '<details><summary translate="no">' +
+          pair(i) +
+          " (" +
+          ids.length +
+          ')</summary><p translate="no">' +
+          [
+            ...(m ? ["✓ " + league.names[m.player]] : []),
+            ...names.filter((_, j) => ids[j] !== m?.player),
+          ].join(", ") +
+          "</p></details>"
+        );
+      })
+      .join("");
+    $(".crossGame").insertAdjacentHTML(
+      "beforeend",
+      '<details class="solutions"><summary>Mogući odgovori</summary>' +
+        answers +
+        "</details>",
+    );
+    return;
+  }
   updateClock(Math.ceil((game.until - Date.now() - offset) / 1000));
   if (!mine) return;
   document.querySelectorAll("[data-cell]:enabled").forEach(

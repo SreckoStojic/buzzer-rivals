@@ -138,6 +138,11 @@ Reakcije|Reactions
 Meč počinje…|Match starting…
 Rival bira odgovor|Opponent is choosing
 Najmanje 5 sezona · Oba kluba u izabranom periodu.|At least 5 seasons · Both clubs within the selected period.
+Lični rekord|Personal best
+Slika rezultata|Result image
+Osvojena polja|Squares claimed
+Mogući odgovori|Possible answers
+Optimalna petorka|Optimal five
 Sve|All
 Nastavi da igraš|Continue playing
 Kvizovi|Quizzes

@@ -172,6 +172,14 @@ const clubCross = (() => {
     const { legal, recap, ...rest } = g;
     return { ...rest, log: [] };
   }
-  return { board, setup, act, view, cpu, lines };
+  function answers(game, i) {
+    if (game.phase !== "done") return [];
+    return (
+      pairs(game.span || [2000, 2026])
+        .get(game.rows[Math.floor(i / 3)])
+        ?.get(game.cols[i % 3]) || []
+    );
+  }
+  return { board, setup, act, view, cpu, lines, answers };
 })();
 if (typeof module !== "undefined") module.exports = clubCross;

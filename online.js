@@ -74,12 +74,11 @@ function renderOnline(voted) {
       const diff = g.score[id] - g.score[opp];
       recordMatch(title, diff);
       html =
-        duelBoard(title, "Kraj igre") +
-        podium(diff) +
+        podium(diff) + duelBoard(title,"Kraj igre") +
         '<div class="solution">Rešenje · ' +
         (q.result || q.choices[q.answer]) +
         "</div>" +
-        (room.ranked?`<h3>${room.change>0?"+":""}${room.change??0} Elo</h3><button class="go" onclick="hub('rank')">Ranked →</button>`:
+        (room.ranked?`<button class="go" onclick="hub('rank')">Ranked →</button>`:
         `<button class="go" onclick="onlineAction('rematch')" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : "Revanš"}</button>`);
     }
   }

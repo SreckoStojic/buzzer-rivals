@@ -76,7 +76,7 @@ function duelBoard(title, subtitle) {
                 : i!==room.id?"Rival bira odgovor":""
               : "";
     const card=g.cards?.[i],flag=playerFlags[card?.country];
-    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n+String(card?.avatar??0))}<div class="score-name">${flag?'<img width="16" src="'+flag[1]+'" alt="'+card.country+'"> ':""}<span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong><div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}${room.ranked?"<small>"+card.elo+" Elo</small>":""}</div>`;
+    return `<div class="score side ${active ? "active" : ""}"><div class="face">${portrait(n+String(card?.avatar??0))}<div class="score-name">${flag?'<img width="16" src="'+flag[1]+'" alt="'+card.country+'"> ':""}<span translate="no">${n}</span>${room.id === i ? " · ti" : ""}</div></div><strong>${g.score[i]}</strong>${g.mode?"":remainingBar(g,i)}<div class="turnTag ${review && g.award?.[i] ? "earned" : ""}">${label}</div>${formStrip(i)}${room.ranked?"<small>"+card.elo+" Elo</small>":""}</div>`;
   });
   return `<div class="arena onlineBoard"><div class="row"><small>${title}</small><span>${subtitle}</span></div><div class="faceoff">${scores[0]}<div class="midClock">${ready || done ? "VS" : '<span id="clock">24</span>'}</div>${scores[1]}</div></div>`;
 }
@@ -141,12 +141,7 @@ function recordMatch(title, diff) {
 }
 function podium(diff) {
   const id = room.id;
-  const figures = g.mode
-    ? g.hits
-    : g.names.map(
-        (n, i) => g.log.filter((l) => l.id === i && l.v > 0 && !l.bust).length,
-      );
-  return `<div class="finish ${diff > 0 ? "winner" : ""}"><div class="medal">${diff > 0 ? "★" : diff === 0 ? "=" : "↻"}</div><h2>${diff > 0 ? "Pobeda!" : diff === 0 ? "Nerešeno" : "Poraz"}</h2>${figures ? `<p>${g.mode ? "Tačni odgovori" : "Uspešni potezi"} · ${figures[id]} / ${figures[1 - id]}<br>Runda · ${g.round}</p>` : ""}</div>${summaryRows()}`;
+  return '<div class="finish">'+matchResult(g,id,diff)+'</div>'+summaryRows();
 }
 function playerCard(){
  return `<div class="playerCard"><div class="preferences">${[
@@ -184,7 +179,7 @@ function formStrip(i){
   }).join("")+'</div>';
 }
 function trainingBoard(){
-  return `<div class="arena drill"><div><small>${formatLabel(g)} · ${g.round}/12</small><strong>${g.score[0]}</strong>${formStrip(0)}</div>
+  return `<div class="arena drill"><div><small>${formatLabel(g)} · ${g.round}/12</small><strong>${g.score[0]}</strong>${remainingBar(g,0)}${formStrip(0)}</div>
   ${g.phase==="done"?"":'<span id="clock"></span>'}</div>`;
 }
 function previewPick(i){

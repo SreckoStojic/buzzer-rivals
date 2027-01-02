@@ -49,6 +49,7 @@ function page(html) {
     '<button class="back" onclick="home()">← Sve igre</button><section>' +
     html +
     '<div id="error" role="alert"></div></section>';
+  stageResult();
   gameChrome();
   gameMotion();
 }
@@ -127,10 +128,14 @@ function watchOverview(){
 }
 
 function save(game, value, text,outcome) {
+  personalBest=false;
   if(me?.guest){resultText=game+" · "+text;return}
   resultText = "Buzzer Rivals • " + game + " • " + text;
   try {
     const list = JSON.parse(localStorage[resultKey()] || "[]");
+    const previousScores=list.filter(r=>r.game===game).map(r=>r.value);
+    personalBest=!room&&previousScores.length>0&&game!=="Klupski iks-oks"&&game!=="Draft Battle"&&
+      (/^(Euro |301 |501 )/.test(game)?value<Math.min(...previousScores):value>Math.max(...previousScores));
     localStorage[resultKey()] = JSON.stringify(
       [
         {
@@ -397,15 +402,14 @@ function render(voted) {
     if(room)recordMatch(formatLabel(g),g.score[1-room.id]-g.score[room.id])
     else if (!voted)
       save(formatLabel(g), g.score[0], title + " · " + g.score.join(" / "));
-    content = (room?podium(g.score[1-room.id]-g.score[room.id]):"<h2>"+title+"</h2>")+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : g.wins&&!g.seriesOver?"Sledeća partija":"Revanš"}</button>${shareBtn}</div>`;
+    content = (room?podium(g.score[1-room.id]-g.score[room.id]):resultCard("euro",g.score[0],0,title,formatLabel(g),g.score[0]===0)+trainingRecap(g))+`<div class="actions"><button class="go" onclick="room?move('rematch'):setup(again)" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala" : g.wins&&!g.seriesOver?"Sledeća partija":"Revanš"}</button>${shareBtn}</div>`;
   } else if (!mine) content = "<p>Na potezu je " + g.names[g.who] + ".</p>";
   else if (!live)
     content = `<h2>${g.names[g.who]}, na potezu si</h2><button class="go" onclick="move('ready')">Pokreni ${g.seconds||24} s →</button>`;
   else
-    content = `<div class="category"><div class="muted">${season}</div><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label></div><div id="pick"></div><div class="actions"><button onclick="move('skip')">Preskoči</button>${g.bonus[g.who] && g.variant!=="blitz" ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
+    content = `<div class="category"><div class="muted">${season}</div><label>${g.score[g.who] <= 50 ? (g.options.length > 1 ? "Završnica · izaberi kategoriju" : "Završnica") : "Kategorija"}<select id="category" ${g.options.length === 1 ? "disabled" : ""}>${g.options.map((k) => `<option value="${k}">${stats[k]}</option>`).join("")}</select></label></div><div id="pick"></div><div class="actions"><button onclick="move('skip')"><span>↷</span> Preskoči</button>${g.bonus[g.who] && g.variant!=="blitz" ? "<button onclick=\"move('bonus')\">Tajm-aut +15 s</button>" : ""}</div>`;
   page(
-    board +
-      content +
+    (done ? content+board : board+content) +
       (history.length && !(done&&room) ? "<h3>Potezi</h3>" + history.join("") : ""),
   );
   if(live)updateClock(Math.ceil((g.until-Date.now()-offset)/1000));
@@ -452,7 +456,7 @@ function higher(a = rand(statPlayers.slice(0, 180)), n = 0, last = "") {
         .slice(0, Math.max(15, 250 - n * 24)),
     );
   page(
-    `<small>Niz ${n} / ${season}</small><h2>${stats[k]}</h2><p class="good">${last}</p>${a[0]}<strong>${a[k]}</strong><p>Da li je ${b[0]} imao više ili manje?</p><div class="grid"><button class="go" onclick="choose(true)">↑ Više</button><button onclick="choose(false)">↓ Manje</button></div>`,
+    `<small>Niz ${n} / ${season}</small><h2>${stats[k]}</h2><p class="good">${last}</p><div class="comparison"><div>${a[0]}<strong>${a[k]}</strong></div><i>VS</i><div>${b[0]}<strong>?</strong></div></div><p>Da li je ${b[0]} imao više ili manje?</p><div class="grid"><button class="go" onclick="choose(true)">↑ Više</button><button onclick="choose(false)">↓ Manje</button></div>`,
   );
   choose = (up) => {
     let msg = b[0] + " · " + stats[k] + " " + b[k];
@@ -461,12 +465,12 @@ function higher(a = rand(statPlayers.slice(0, 180)), n = 0, last = "") {
     else {
       save("Više ili manje", n, "Niz " + n);
       page(
-        `<small>Kraj niza</small><h2>${n} tačnih</h2><p>${stats[k]} · ${a[0]} ${a[k]} / ${b[0]} ${b[k]}</p><div class="actions"><button class="go" onclick="higher()">Ponovi</button>${shareBtn}</div>`,
+        `${resultCard("higher",n,0,"Kraj niza",stats[k])}<p>${stats[k]} · ${a[0]} ${a[k]} / ${b[0]} ${b[k]}</p><div class="actions"><button class="go" onclick="higher()">Ponovi</button>${shareBtn}</div>`,
       );
     }
   };
 }
-function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
+function guess(used = [], pts = 0, last = "",span=[2000,2026],review=[]) {
   reset();
 
   const P = archivePlayers;
@@ -484,7 +488,7 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
  const clues=['Klubovi',posName[b[0]]||'Prva sezona · '+yearName(h[0][1]),country?'<img width="22" height="16" alt="" src="'+country[1]+'"> '+country[0]:'Saigrač · '+(P[teammate?.[0]]?.[0]||'—'),b[1]?b[1]+' cm':'Saigrač · '+(P[teammate?.[0]]?.[0]||'—'),registration?.[2]?'Broj na poslednjem dresu · '+registration[2]:'Poslednji saigrač · '+(P[teammate?.[0]]?.[0]||'—')]
   function show() {
     page(
-      `<small>Pogodi igrača · ${used.length + 1}/5 · <span class="pointsValue">${pts}</span> PTS</small><p>${season}</p>${last ? '<div class="notice">' + last + "</div>" : ""}<div class="cluebox"><div class="row"><small>Klubovi</small><div class="markers" aria-label="Trag ${i + 1} od 5">${clues.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div></div>${timeline(h)}${clues
+      `<small>Pogodi igrača · ${used.length + 1}/5 · <span class="pointsValue">${pts}</span> PTS</small>${stages(used.length+1,5)}<p>${season}</p>${last ? '<div class="notice">' + last + "</div>" : ""}<div class="cluebox"><div class="row"><small>Klubovi</small><div class="markers" aria-label="Trag ${i + 1} od 5">${clues.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div></div>${timeline(h)}${clues
         .slice(1, i + 1)
         .map((h) => `<div class="clueline">${h}</div>`)
         .join(
@@ -505,11 +509,12 @@ function guess(used = [], pts = 0, last = "",span=[2000,2026]) {
         }
         pts += correct ? 100 - i * 20 : 0;
         let msg = (correct ? "Tačno! " : "Rešenje · ") + a[0];
-        if (used.length < 4) guess([...used, a], pts, msg,span);
+        review.push([a[0],correct?100-i*20:0]);
+        if (used.length < 4) guess([...used, a], pts, msg,span,review);
         else {
           save("Pogodi igrača", pts, pts + " / 500");
           page(
-            `<p>${msg}</p><h2>${pts} / 500</h2><div class="actions"><button class="go" onclick="playerSetup(-1)">Ponovi</button>${shareBtn}</div>`,
+            `${resultCard("guess",pts,500)}<p>${msg}</p>${answerBook(review)}<div class="actions"><button class="go" onclick="playerSetup(-1)">Ponovi</button>${shareBtn}</div>`,
           );
         }
       },
@@ -531,7 +536,7 @@ function grid() {
     msg = "";
   function draw() {
     page(
-      `<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button class="${c ? "filled" : ""}" ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${displayClub(rows[Math.floor(i / 3)])}<span>${cols[i % 3]}</span><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? shareBtn : ""}`,
+      `${!tries?resultCard("grid",taken.length,9):""}<small>${season}</small><h2>Dnevna mreža · ${taken.length}/9</h2><p>Izaberi polje pa košarkaša. Svako ime važi jednom. Preostalo pokušaja: ${tries}.</p><div class="matrix">${cells.map((c, i) => `<button class="${c ? "filled" : ""}" ${c || !tries ? "disabled" : ""} onclick="chooseCell(${i})">${displayClub(rows[Math.floor(i / 3)])}<span>${cols[i % 3]}</span><b>${c || "+"}</b></button>`).join("")}</div><p>${msg}</p><div id="pick"></div>${!tries ? '<button class="go" onclick="grid()">Ponovi</button>'+shareBtn : ""}`,
     );
   }
   window.chooseCell = (i) => {
@@ -757,7 +762,7 @@ function lineup(missing) {
             return `<button data-slot="${j}" class="${solved[j] ? "hit" : ""}"><b>${over || solved[j] ? "#" + d : "?"}</b>${over || solved[j] ? P[i][0] : position(j)}</button>`;
           })
           .join("")}</div>`;
-    page(`<div class="match-top"><div><small>${title} · ${yearName(y)}</small><h2>${clubs[c]}</h2><div class="muted">Petorka po broju startova · Regularna sezona</div></div><div class="tally">${points}<span> / ${max}</span></div></div>
+    page(`${over?resultCard(missing?"missing":"lineup",points,max,"Kraj igre",clubs[c]+" · "+yearName(y)):""}<div class="match-top"><div><small>${title} · ${yearName(y)}</small><h2>${clubs[c]}</h2><div class="muted">Petorka po broju startova · Regularna sezona</div></div><div class="tally">${points}<span> / ${max}</span></div></div>
  <div class="formation"><div>${court}<div class="row statusline"><span>${solved.slice(0, 5).filter(Boolean).length} / 5 startera</span><span class="lives">${Array.from({ length: missing ? 3 : 5 }, (_, i) => '<i class="' + (i < tries ? "left" : "") + '">♥</i>').join("")}</span></div>${bench}</div>
  <div class="roster"><div class="row"><h3>${over ? "Kraj igre" : "Ko je u timu?"}</h3>${over ? "" : '<button id="give">Otkrij rešenje</button>'}</div><div id="guide" aria-live="polite"></div>
  ${message ? '<div class="feedback ' + (message.includes("nije traženi") ? "danger" : "good") + '">' + message + "</div>" : ""}
@@ -848,6 +853,7 @@ function lineup(missing) {
   }
 }
 function career(mode,span=[2000,2026]) {
+  const review=[];
   reset();
   const P = archivePlayers,
     archive = league;
@@ -956,8 +962,9 @@ function career(mode,span=[2000,2026]) {
         chosen.map(club).join(" → ") +
         "</p>";
     let done = end && round === 5;
+    if(end)review.push([mode===1?club(answer):mode===3?route.map(club).join(" → "):P[id][0],score-review.reduce((n,r)=>n+r[1],0)]);
     if (done) save(title, score, score + "/500");
-    page(`<small>${title} · ${round}/5 · <span class="pointsValue">${score}</span> pts</small><h2>${promptText}</h2><div class="muted">Evroliga · ${periodText(span)}</div><div class="route">${list}</div>
+    page(`${done?resultCard(["career","hidden","both","order"][mode],score,500)+answerBook(review):stages(round,5)}<small>${title} · ${round}/5 · <span class="pointsValue">${score}</span> pts</small><h2>${promptText}</h2><div class="muted">Evroliga · ${periodText(span)}</div><div class="route">${list}</div>
  ${end ? `<h3>${reveal ? P[id][0] : mode === 1 ? club(answer) : "Redosled klubova"}</h3><p>${feedback}</p><div class="actions"><button id="next" class="go">${done ? "Ponovo" : "Dalje →"}</button>${done ? shareBtn : ""}</div>` : `<div class="row"><b>${feedback || "3 pokušaja"}</b><button id="hint" ${level >= hint.length ? "disabled" : ""}>Trag −20</button></div><p>${hint.slice(0, level).join(" · ")}</p>${reveal ? '<div id="pick"></div>' : '<div class="grid">' + choices.map((c, i) => `<button onclick="choose(${i})" ${chosen.includes(c) ? "disabled" : ""}>${club(c)}</button>`).join("") + "</div>"}<br><button id="give">Otkrij rešenje</button>`}`);
     if (end) {
       $("#next").onclick = () => (done ? playerSetup(mode) : next());
@@ -1057,6 +1064,7 @@ function directory() {
   update();
 }
 function scoreQuiz() {
+  const review=[];
   reset();
   let n = 0,
     points = 0,
@@ -1101,9 +1109,10 @@ function scoreQuiz() {
     choose = (homeWin) => {
       let right = homeWin === x > z; playCue(right);
       if (right) points += 100;
+      review.push([displayClub(h)+" "+x+" : "+z+" "+displayClub(a),right?100:0]);
       if (n === 5) save("Ko je pobedio?", points, points + "/500");
       page(
-        "<small>" +
+        (n===5?resultCard("winner",points,500)+answerBook(review):stages(n,5))+"<small>" +
           (right ? "Tačno!" : "Netačno") +
           " · " +
           points +

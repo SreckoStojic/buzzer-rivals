@@ -31,7 +31,7 @@ function roundScreen(game, voted) {
     return `<div class="roundReview"><small>${j + 1} / 5 · ${hunter ? "Cilj · " + q.target : salary ? "Salary Cap" : displayClub(q.club) + " · " + pos[q.role]}</small>${game.names
       .map((user, i) => {
         const p = pick(j, i);
-        return `<div><span>${room ? '<span translate="no">' + user + "</span> · " : ""}${p ? '<span translate="no">' + p.name + "</span>" : "Isteklo vreme"}${p && hunter ? " · " + p.value + " (Δ " + Math.abs(p.value - q.target) + ")" : p && salary ? " · " + p.cost + " cr" : ""}</span><b>+${game.recap[j].points[i]}</b></div>`;
+        return `<div><span>${room ? '<span translate="no">' + user + "</span> · " : ""}${p ? '<span translate="no">' + p.name + "</span>" : "Isteklo vreme"}${p && hunter ? " · " + p.value + " (Δ " + Math.abs(p.value - q.target) + ")" : p && salary ? " · " + p.cost + " cr" : ""}</span><b>+${game.recap[j].points[i]}</b></div>${hunter&&p?'<progress max="100" value="'+game.recap[j].points[i]+'"></progress>':""}`;
       })
       .join("")}${best}</div>`;
   }
@@ -43,24 +43,18 @@ function roundScreen(game, voted) {
   } else if (!live) {
     const diff = game.score[id] - game.score[other];
     if (room) recordMatch(title, diff);
-    const verdict = room
-      ? diff > 0
-        ? "Pobeda!"
-        : diff < 0
-          ? "Poraz"
-          : "Nerešeno"
-      : game.score[id] + (hunter ? " / 500" : " pts");
-    html += `<div class="pickVerdict"><small>${title}</small><h2>${verdict}</h2></div>${room ? score : ""}
+    html = `<div class="pickVerdict">${room?matchResult(game,id,diff):resultCard(mode,game.score[id],hunter?500:0,"Kraj igre",stats[game.k])}</div>
    ${salary ? '<div class="spent">Potrošeno · ' + (100 - game.balance[id]) + " / 100 cr</div>" : ""}
    <button class="go" onclick="${room ? "onlineAction('rematch')" : "statsSetup('" + mode + "')"}" ${voted ? "disabled" : ""}>${voted ? "Čekamo rivala…" : room ? "Revanš" : "Ponovi"}</button>
-   ${hunter ? "" : teamCourt(game, id)}<h3>Pregled partije</h3>${game.rounds.map((_, i) => review(i)).join("")}`;
+   ${salary?optimalPanel(game):""}${hunter ? "" : teamCourt(game, id)}<h3>Pregled partije</h3>${game.rounds.map((_, i) => review(i)).join("")}`;
   } else {
     const locked = game.answered[id],
       available = rosterRounds.free(game, id);
-    html += score;
+    html +=stages(game.round,5)+score;
     if (!hunter) html += teamCourt(game, id);
     html += `<div class="roundGoal">${salary ? `<div>Budžet <b>${game.balance[id]} cr</b></div><span>Rezerva · ${r.reserve} cr</span>` : hunter ? `<div>Cilj <b>${r.target}</b></div><span>± 0 = 100 pts</span>` : `<div translate="no">${displayClub(r.club)}</div><b>${pos[r.role]}</b>`}</div>
-   ${locked ? '<p class="turnLine">Zaključano · Čekamo rivala…</p>' : ""}
+   ${salary?'<div class="budget"><progress max="100" value="'+game.balance[id]+'"></progress></div>':""}
+    ${locked ? '<p class="turnLine">Zaključano · Čekamo rivala…</p>' : ""}
    <div class="roundChoices">${r.indices
      .map((index) => {
        const p = game.deck[index],

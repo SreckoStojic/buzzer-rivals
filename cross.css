@@ -145,59 +145,119 @@ section:has(.crossGame) {
   border-color: var(--team);
   background: color-mix(in srgb, var(--team) 14%, transparent);
 }
+/* Text never participates in the sizing of a track. */
 #crossBoard {
   display: grid;
-  grid-template-columns: minmax(0, 0.84fr) repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  align-items: stretch;
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  margin: auto;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  gap: clamp(3px, 1vw, 7px);
 }
-.crossClub,
+#crossBoard > * {
+  min-height: 0;
+  min-width: 0;
+}
 #crossBoard button {
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  overflow-wrap: anywhere;
-  text-align: center;
-  line-height: 1.05;
-  font-size: 15px;
-  min-width: 0;
+  gap: 3px;
+  padding: 2px;
+  overflow: hidden;
+  line-height: 1.08;
+}
+#crossBoard .crossClub {
+  background: none;
+  color: var(--ink);
+  border-color: transparent;
+  font-size: clamp(11px, 3.6cqw, 15px);
 }
 .crossClub img {
-  width: 42px;
-  height: 42px;
+  width: clamp(21px, 8cqw, 43px);
+  height: clamp(21px, 8cqw, 43px);
   object-fit: contain;
+  flex: none;
 }
-.crossClub span,
 #crossBoard button span {
-  max-width: 100%;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
-#crossBoard button {
-  padding: 6px 4px;
-  min-height: 102px;
-  font-size: 24px;
+#crossBoard [data-cell] {
+  background: var(--soft, #101622);
   color: var(--mute);
-  border-radius: 13px;
+  border-radius: clamp(9px, 3cqw, 16px);
+  font-size: clamp(22px, 7cqw, 32px);
 }
-#crossBoard button.selected {
-  border-color: var(--orange);
-  background: #ff742516;
-}
-#crossBoard button:disabled {
+#crossBoard [data-cell]:disabled {
   opacity: 1;
 }
-#crossBoard button span {
-  color: var(--ink);
-  font-size: 15px;
+#crossBoard [data-cell]:is(.markX, .markO) {
+  border-color: color-mix(in srgb, var(--team) 46%, var(--line));
+  background: color-mix(in srgb, var(--team) 10%, var(--panel));
 }
-#crossBoard b {
-  font-size: 40px;
+#crossBoard [data-cell] span {
+  font-size: clamp(11px, 3.4cqw, 15px);
+  color: var(--ink);
+}
+#crossBoard [data-cell]:is(.selected, .winCell, :enabled:hover) {
+  border-color: var(--team, var(--orange));
+  box-shadow: inset 0 0 0 1px var(--team, var(--orange));
+}
+.crossCount {
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+  font: 21px D;
+}
+.crossGame svg.token {
+  stroke: var(--team);
+  stroke-width: 6;
+  stroke-linecap: round;
+  fill: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+}
+#crossBoard svg.token {
+  width: clamp(25px, 9.4cqw, 48px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#crossBoard .markX svg.token {
+  width: clamp(28px, 10.2cqw, 53px);
+  stroke-width: 7;
+}
+.winningLine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--team);
+  stroke-width: 0.045;
+  stroke-linecap: round;
+  opacity: 0.78;
+}
+.crossPlayers span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 #crossPair,
 .crossLast {
   text-align: center;
-  font-size: 17px;
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
@@ -205,33 +265,48 @@ section:has(.crossGame) {
   color: var(--mute);
   font-size: 14px;
 }
+.crossLast svg.token {
+  vertical-align: middle;
+  width: 16px;
+  height: 16px;
+}
+.solutions {
+  margin-top: 14px;
+}
+.solutions summary {
+  padding: 12px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.solutions details {
+  border-top: 1px solid var(--line);
+}
+.solutions p {
+  font-size: 15px;
+  color: var(--mute);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fresh .token > *,
+  .winningLine path {
+    stroke-dasharray: 1;
+    animation: drawMark 0.36s ease-out both;
+  }
+  .winningLine path {
+    animation-delay: 0.28s;
+  }
+  @keyframes drawMark {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
 @media (max-width: 600px) {
-  main section:has(.crossGame) {
-    padding: 10px;
-  }
-  #crossBoard {
-    gap: 4px;
-  }
-  .crossClub,
-  .crossPlayers > div {
-    font-size: 13px;
-  }
-  .crossClub img {
-    width: 29px;
-    height: 29px;
-  }
   .crossPlayers > div {
     padding: 7px;
-  }
-  #crossBoard button {
-    min-height: clamp(76px, 22vw, 104px);
-    padding: 4px 2px;
-  }
-  #crossBoard button span {
-    font-size: 12px;
-  }
-  #crossBoard b {
-    font-size: 29px;
+    font-size: 13px;
   }
   .crossGame .pickTop h2 {
     font-size: 22px;
